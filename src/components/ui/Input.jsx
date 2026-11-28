@@ -1,6 +1,7 @@
 import { forwardRef, useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/utils/formatPrice';
+import { fieldProps } from '@/utils/fieldRules';
 
 export const fieldClass = (error) =>
     cn(
@@ -30,7 +31,7 @@ export function Field({ id, label, error, hint, children }) {
     );
 }
 
-const Input = forwardRef(function Input({ className, label, error, hint, id, type, ...props }, ref) {
+const Input = forwardRef(function Input({ className, label, error, hint, id, type, kind, ...props }, ref) {
     const autoId = useId();
     const inputId = id || autoId;
     const [show, setShow] = useState(false);
@@ -39,22 +40,19 @@ const Input = forwardRef(function Input({ className, label, error, hint, id, typ
     // the stored value again.
     const [draft, setDraft] = useState(null);
     const isPassword = type === 'password';
+    // kind="name" | "phone" | "pincode" | "integer" | "amount" | "code" ...: what the field accepts (see utils/fieldRules.js).
+    const guards = fieldProps({ kind, type }, props);
     const numberProps =
         type === 'number' && 'value' in props
             ? {
                   value: draft ?? props.value ?? '',
                   onChange: (e) => {
                       setDraft(e.target.value);
-                      props.onChange?.(e);
+                      (guards.onChange ?? props.onChange)?.(e);
                   },
                   onBlur: (e) => {
                       setDraft(null);
                       props.onBlur?.(e);
-                  },
-                  // A mouse wheel over a focused number box would silently change the value while scrolling the page.
-                  onWheel: (e) => {
-                      if (document.activeElement === e.currentTarget) e.currentTarget.blur();
-                      props.onWheel?.(e);
                   },
               }
             : null;
@@ -70,6 +68,7 @@ const Input = forwardRef(function Input({ className, label, error, hint, id, typ
                     aria-describedby={error ? `${inputId}-error` : undefined}
                     className={cn(fieldClass(error), 'h-11', isPassword && 'pr-12', className)}
                     {...props}
+                    {...guards}
                     {...numberProps}
                 />
                 {isPassword && (

@@ -187,8 +187,8 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleEmailSubmit} className="space-y-4">
-                {panel === 'signup' && <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />}
-                <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                {panel === 'signup' && <Input kind="name" label="Full name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />}
+                <Input kind="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                 <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={panel === 'signin' ? 'current-password' : 'new-password'} />
                 {panel === 'signup' && <Input label="Confirm password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" />}
                 {panel === 'signin' && (

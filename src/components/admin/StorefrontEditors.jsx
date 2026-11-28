@@ -193,7 +193,7 @@ export function BestSellersEditor({ extras, onChange, products }) {
                 </AdminField>
                 {b.mode === 'auto' && (
                     <AdminField label="How many" hint="2 to 8; 4 sits neatly in one row on a computer.">
-                        <Input type="number" min="2" max="8" value={b.count} onChange={(e) => set({ count: e.target.value })} />
+                        <Input kind="integer" type="number" min="2" max="8" value={b.count} onChange={(e) => set({ count: e.target.value })} />
                     </AdminField>
                 )}
             </div>

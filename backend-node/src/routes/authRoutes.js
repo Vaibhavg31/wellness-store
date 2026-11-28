@@ -13,7 +13,7 @@ import * as msg91 from '../services/msg91Service.js';
 import * as emailService from '../services/emailService.js';
 import { UserRepository } from '../repositories/userRepository.js';
 import { accountTokenPayload, activeAccountByEmail, findAccountByEmail, recordAdminLogin, superLogins, verifyAccountLogin } from '../lib/adminAccounts.js';
-import { isValidEmail } from '../lib/validate.js';
+import { isPersonName, isValidEmail } from '../lib/validate.js';
 
 const router = Router();
 const repo = new UserRepository();
@@ -136,6 +136,7 @@ router.post('/auth/register', asyncRoute(async (req, res) => {
     if (!isValidEmail(email)) return sendError(res, 'Enter a valid email address', 400);
     if (!name) return sendError(res, 'Full name is required', 400);
     if (name.length > 100) return sendError(res, 'Name must be 100 characters or fewer', 400);
+    if (!isPersonName(name)) return sendError(res, 'Name can have letters only (no numbers or symbols)', 400);
     if (password.length > 200) return sendError(res, 'Password must be 200 characters or fewer', 400);
     if (password.length < 8) return sendError(res, 'Password must be at least 8 characters', 400);
     if (!confirmPassword || password !== confirmPassword) return sendError(res, 'Passwords do not match', 400);
@@ -385,6 +386,7 @@ router.put('/auth/profile', asyncRoute(async (req, res) => {
     const name = body.name.trim().replace(/\s+/g, ' ');
     if (!name) return sendError(res, 'Please enter your name', 400);
     if (name.length > 100) return sendError(res, 'Your name must be 100 characters or fewer', 400);
+    if (!isPersonName(name)) return sendError(res, 'Your name can have letters only (no numbers or symbols)', 400);
     const user = await repo.getById(String(payload.userId || ''));
     if (!user) return sendError(res, 'User not found', 404);
     const updated = (await repo.update(user.id, { name })) || { ...user, name };

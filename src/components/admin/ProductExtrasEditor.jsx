@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Crown, Film, Image as ImageIcon, Plus, Sparkles, Target, Trash2 } from 'lucide-react';
-import { OptionalSection, FormLabel, fieldClass } from '@/components/admin/AdminFormUi';
+import {OptionalSection, FormLabel, fieldClass, RuleInput } from '@/components/admin/AdminFormUi';
 import { ImageUploadField, VideoUploadField } from '@/components/admin/ContentEditor';
 import { activeConcerns } from '@/utils/concerns';
 import { WELL_SERIES } from '@/utils/wellRange';
@@ -128,7 +128,7 @@ export default function ProductExtrasEditor({ form, update, siteContent, adminTo
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div>
                             <FormLabel>Club price for this product (₹)</FormLabel>
-                            <input type="number" min="0" step="1" value={form.clubPrice} onChange={(e) => update('clubPrice', e.target.value)} className={fieldClass} placeholder={automatic ? `Automatic: ${formatPrice(automatic)} (${club.discountPercent}% off)` : 'Automatic'} />
+                            <RuleInput kind="integer" type="number" min="0" step="1" value={form.clubPrice} onChange={(e) => update('clubPrice', e.target.value)} className={fieldClass} placeholder={automatic ? `Automatic: ${formatPrice(automatic)} (${club.discountPercent}% off)` : 'Automatic'} />
                             <p className="mt-1.5 text-xs text-admin-muted">Leave empty to use the club discount of {club.discountPercent}%. Packs with their own club price (below, under Variants) use that instead.</p>
                         </div>
                     </div>

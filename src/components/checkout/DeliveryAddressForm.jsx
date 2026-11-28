@@ -91,7 +91,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                     animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
                     transition={{ duration: 0.3 }}
                 >
-                    <Input
+                    <Input kind="place"
                         label="City / District"
                         value={value.city}
                         onChange={(e) => update({ city: e.target.value })}
@@ -106,7 +106,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                     animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
                     transition={{ duration: 0.3 }}
                 >
-                    <Input
+                    <Input kind="place"
                         label="State"
                         value={value.state || ''}
                         onChange={(e) => update({ state: e.target.value })}
@@ -119,7 +119,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
             </div>
 
             <div>
-                <Input
+                <Input kind="pincode"
                     label="PIN Code"
                     type="text"
                     inputMode="numeric"

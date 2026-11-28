@@ -69,7 +69,7 @@ export default function AccountDetails() {
                     <h2 id="account-details" className="font-display text-xl text-ink">Your details</h2>
                 </div>
                 <div className="space-y-4">
-                    <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" error={nameError || undefined} />
+                    <Input kind="name" label="Full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" error={nameError || undefined} />
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="min-w-0">
                             <p className="text-small font-medium text-ink">Email</p>

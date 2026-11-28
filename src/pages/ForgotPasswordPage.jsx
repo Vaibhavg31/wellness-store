@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
                 <p className="rounded-lg bg-success-tint p-5 text-center text-ink" role="status">Check your inbox for a reset link. It expires in 1 hour.</p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                    <Input kind="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                     {error && <p className="text-center text-small text-danger" role="alert">{error}</p>}
                     <Button size="lg" className="w-full" type="submit" loading={loading}>Send reset link</Button>
                 </form>

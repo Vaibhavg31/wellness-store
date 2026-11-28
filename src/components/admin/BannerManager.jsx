@@ -293,7 +293,7 @@ export default function BannerManager({ filterTarget, productId }) {
                     <Input label="Subtitle (optional)" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Up to 30% off" />
                     <Input label="Button label (optional)" value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })} placeholder="Shop the Sale" />
                     <Input label="Link (optional)" value={form.ctaHref} onChange={(e) => setForm({ ...form, ctaHref: e.target.value })} placeholder="/shop" />
-                    <Input label="Order" type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
+                    <Input label="Order" kind="integer" type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
                     {productId ? (
                         <p className="text-xs text-admin-muted -mt-2">
                             This banner will only show on this product’s own page.

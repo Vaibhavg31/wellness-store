@@ -1,3 +1,5 @@
+import { isPersonName, isPlaceName } from './validate.js';
+
 /** Shared validation for Indian shipping addresses. Mirrors backend/lib/AddressHelper.php. */
 export function validateAddress(data) {
     const errors = {};
@@ -11,15 +13,21 @@ export function validateAddress(data) {
     }
     if (Object.keys(errors).length > 0) return errors;
     if (!String(data.name || '').trim()) errors.name = 'Name is required';
+    else if (!isPersonName(data.name)) errors.name = 'Name can have letters only (no numbers or symbols)';
     if (!String(data.address || '').trim()) errors.address = 'Street address is required';
     if (!String(data.city || '').trim()) errors.city = 'City is required';
+    else if (!isPlaceName(data.city)) errors.city = 'City can have letters only (no numbers)';
     if (!String(data.state || '').trim()) errors.state = 'State is required';
+    else if (!isPlaceName(data.state)) errors.state = 'State can have letters only (no numbers)';
 
+    // The storefront form takes digits only; a letter here comes from a script, not a person, so it is said plainly.
     const pincode = String(data.pincode || '').replace(/\D/g, '');
-    if (pincode.length !== 6) errors.pincode = 'Enter a valid 6-digit PIN code';
+    if (/\D/.test(String(data.pincode ?? '').trim())) errors.pincode = 'PIN code can have digits only';
+    else if (pincode.length !== 6) errors.pincode = 'Enter a valid 6-digit PIN code';
 
     const phone = String(data.phone || '').replace(/\D/g, '');
-    if (phone && phone.length < 10) errors.phone = 'Enter a valid 10-digit mobile number';
+    if (/[^\d\s+()-]/.test(String(data.phone ?? ''))) errors.phone = 'Mobile number can have digits only';
+    else if (phone && phone.length < 10) errors.phone = 'Enter a valid 10-digit mobile number';
 
     return errors;
 }

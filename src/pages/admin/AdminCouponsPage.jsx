@@ -327,7 +327,7 @@ export default function AdminCouponsPage() {
                 admin
             >
                 <div className="space-y-4">
-                    <Input
+                    <Input kind="code"
                         label="Coupon Code"
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
@@ -367,7 +367,7 @@ export default function AdminCouponsPage() {
                     </div>
 
                     {form.type !== 'free_delivery' && (
-                        <Input
+                        <Input kind="amount"
                             label={form.type === 'percent' ? 'Discount Percentage' : 'Flat Amount (₹)'}
                             type="number"
                             value={form.value}
@@ -376,15 +376,15 @@ export default function AdminCouponsPage() {
                     )}
 
                     <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Min Order (₹)" type="number" value={form.minOrderAmount} onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })} />
+                        <Input label="Min Order (₹)" kind="amount" type="number" value={form.minOrderAmount} onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })} />
                         {form.type === 'percent' && (
-                            <Input label="Max Discount Cap (₹)" type="number" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })} placeholder="0 = no cap" />
+                            <Input label="Max Discount Cap (₹)" kind="amount" type="number" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })} placeholder="0 = no cap" />
                         )}
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Total Uses Limit" type="number" value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: Number(e.target.value) })} placeholder="0 = unlimited" />
-                        <Input label="Uses Per Customer" type="number" value={form.maxUsesPerUser} onChange={(e) => setForm({ ...form, maxUsesPerUser: Number(e.target.value) })} placeholder="0 = unlimited" />
+                        <Input label="Total Uses Limit" kind="integer" type="number" value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: Number(e.target.value) })} placeholder="0 = unlimited" />
+                        <Input label="Uses Per Customer" kind="integer" type="number" value={form.maxUsesPerUser} onChange={(e) => setForm({ ...form, maxUsesPerUser: Number(e.target.value) })} placeholder="0 = unlimited" />
                     </div>
 
                     <div>
@@ -404,7 +404,7 @@ export default function AdminCouponsPage() {
                         </div>
                         {form.audience === 'returning_customers' && (
                             <div className="mt-3">
-                                <Input
+                                <Input kind="integer"
                                     label="Minimum past orders required"
                                     type="number"
                                     min="1"

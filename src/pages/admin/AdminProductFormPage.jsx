@@ -37,6 +37,7 @@ import {
     FormSection,
     OptionalSection,
     SectionHeader,
+    RuleInput,
 } from '@/components/admin/AdminFormUi';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
 import { useUnsavedChangesWarning } from '@/hooks/useUnsavedChangesWarning';
@@ -632,7 +633,8 @@ export default function AdminProductFormPage() {
                         <div className="grid sm:grid-cols-3 gap-3">
                             <div>
                                 <FormLabel required>Price (₹)</FormLabel>
-                                <input
+                                <RuleInput
+                                    kind="amount"
                                     type="number"
                                     min="1"
                                     value={form.price}
@@ -644,7 +646,8 @@ export default function AdminProductFormPage() {
                             </div>
                             <div>
                                 <FormLabel required>Original price (₹)</FormLabel>
-                                <input
+                                <RuleInput
+                                    kind="amount"
                                     type="number"
                                     min="1"
                                     value={form.originalPrice}
@@ -656,7 +659,8 @@ export default function AdminProductFormPage() {
                             </div>
                             <div>
                                 <FormLabel required>Stock</FormLabel>
-                                <input
+                                <RuleInput
+                                    kind="integer"
                                     type="number"
                                     min="0"
                                     value={form.stock}
@@ -749,7 +753,7 @@ export default function AdminProductFormPage() {
                                     <div className="grid gap-3 sm:grid-cols-3">
                                         <div>
                                             <FormLabel>Bottles / packs in this option</FormLabel>
-                                            <input type="number" min="1" max="12" value={v.units} onChange={(e) => updateVariant(i, { units: e.target.value })} className={fieldClass} />
+                                            <RuleInput kind="integer" type="number" min="1" max="12" value={v.units} onChange={(e) => updateVariant(i, { units: e.target.value })} className={fieldClass} />
                                             <p className="mt-1 text-xs text-admin-muted">Shown as that many bottles on the card.</p>
                                         </div>
                                         <div>
@@ -758,7 +762,7 @@ export default function AdminProductFormPage() {
                                         </div>
                                         <div>
                                             <FormLabel>Club price (₹, optional)</FormLabel>
-                                            <input type="number" min="0" value={v.clubPrice} onChange={(e) => updateVariant(i, { clubPrice: e.target.value })} className={fieldClass} placeholder="Automatic" />
+                                            <RuleInput kind="amount" type="number" min="0" value={v.clubPrice} onChange={(e) => updateVariant(i, { clubPrice: e.target.value })} className={fieldClass} placeholder="Automatic" />
                                         </div>
                                     </div>
 
@@ -824,7 +828,8 @@ export default function AdminProductFormPage() {
                                     <div className="grid sm:grid-cols-3 gap-3">
                                         <div>
                                             <FormLabel required>Price (₹)</FormLabel>
-                                            <input
+                                            <RuleInput
+                                                kind="amount"
                                                 type="number"
                                                 min="1"
                                                 value={v.price}
@@ -836,7 +841,8 @@ export default function AdminProductFormPage() {
                                         </div>
                                         <div>
                                             <FormLabel>Original price (₹)</FormLabel>
-                                            <input
+                                            <RuleInput
+                                                kind="amount"
                                                 type="number"
                                                 min="1"
                                                 value={v.originalPrice}
@@ -847,7 +853,8 @@ export default function AdminProductFormPage() {
                                         </div>
                                         <div>
                                             <FormLabel required>Stock</FormLabel>
-                                            <input
+                                            <RuleInput
+                                                kind="integer"
                                                 type="number"
                                                 min="0"
                                                 value={v.stock}

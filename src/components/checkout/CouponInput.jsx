@@ -1,3 +1,4 @@
+import { clean } from '@/utils/fieldRules';
 import { useEffect, useState } from 'react';
 import { Tag, X, Loader2, CheckCircle, Info, TriangleAlert } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
@@ -101,7 +102,7 @@ export default function CouponInput({ compact = false }) {
                 <input
                     type="text"
                     value={input}
-                    onChange={(e) => setInput(e.target.value.toUpperCase())}
+                    onChange={(e) => setInput(clean('code', e.target.value))}
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleApply())}
                     placeholder="Enter code"
                     aria-label="Coupon code"

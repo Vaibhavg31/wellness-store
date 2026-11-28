@@ -1,3 +1,4 @@
+import { fieldProps } from '@/utils/fieldRules';
 import { useEffect, useId, useRef } from 'react';
 export const fieldClass =
     'admin-control w-full text-sm text-ink px-3 py-2.5';
@@ -131,4 +132,12 @@ export function FormSection({ children, className = '' }) {
             {children}
         </section>
     );
+}
+
+/**
+ * A plain <input> that follows a field kind (see utils/fieldRules.js): `kind="phone"` takes digits only, `kind="integer"` on a
+ * number box takes whole numbers only, and so on. Everything else passes straight through to the <input>.
+ */
+export function RuleInput({ kind, type, ...props }) {
+    return <input type={type} {...props} {...fieldProps({ kind, type }, props)} />;
 }

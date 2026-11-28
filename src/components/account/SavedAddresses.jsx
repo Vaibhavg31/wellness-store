@@ -144,8 +144,8 @@ export default function SavedAddresses() {
             {editing ? (
                 <div className="bg-canvas rounded-2xl p-6 border border-line/40 space-y-4">
                     <Input label="Label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Home, Work…" />
-                    <Input label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} required />
-                    <Input
+                    <Input kind="name" label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} required />
+                    <Input kind="phone"
                         label="Phone (optional)"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}

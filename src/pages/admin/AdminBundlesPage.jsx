@@ -7,6 +7,7 @@ import { formatPrice } from '@/utils/formatPrice';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
+import { RuleInput } from '@/components/admin/AdminFormUi';
 import ProductSearchSelect from '@/components/admin/ProductSearchSelect';
 import {
     AdminPageHeader,
@@ -313,7 +314,7 @@ export default function AdminBundlesPage() {
                                             emptyOptionLabel="No product selected"
                                         />
                                     </div>
-                                    <input
+                                    <RuleInput kind="integer"
                                         type="number"
                                         min="1"
                                         value={item.quantity}
@@ -361,7 +362,7 @@ export default function AdminBundlesPage() {
                             ))}
                         </div>
                     </div>
-                    <Input
+                    <Input kind="amount"
                         label={form.discountType === 'percent' ? 'Discount Percentage' : 'Flat Amount (₹)'}
                         type="number"
                         value={form.discountValue}

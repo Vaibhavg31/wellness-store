@@ -74,8 +74,8 @@ function AccountForm({ account, onDone, onCancel }) {
     return (
         <form onSubmit={save} className="grid gap-4 rounded-xl border border-admin-border bg-admin-surface-alt p-4">
             <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="Email (their sign-in)" type="email" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-                <Input label="Name (optional)" value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <Input kind="email" label="Email (their sign-in)" type="email" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+                <Input kind="name" label="Name (optional)" value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <Input
                 label={editing ? 'New password (leave empty to keep the current one)' : 'Password'}

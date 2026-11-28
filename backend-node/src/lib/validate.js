@@ -76,3 +76,18 @@ export function assertDateRange(start, end, { startLabel = 'Start date', endLabe
     const e = parse(end, endLabel);
     if (s !== null && e !== null && e <= s) throw new HttpError(`${endLabel} must be after ${startLabel.toLowerCase()}`, 400);
 }
+
+/** A person's name: letters (any language), spaces, dot, apostrophe and hyphen. No digits or symbols. */
+export const PERSON_NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u;
+/** A city, state or area: letters, spaces and . ' - , ( ) & / . No digits. */
+export const PLACE_NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’,()&/-]*$/u;
+
+export const isPersonName = (value) => PERSON_NAME.test(String(value ?? '').trim());
+export const isPlaceName = (value) => PLACE_NAME.test(String(value ?? '').trim());
+
+/** A name field (required unless told otherwise) that holds letters only. */
+export function assertPersonName(value, label, max = 100, { required = true } = {}) {
+    assertText(value, label, max, { required });
+    if (value === undefined || value === null || String(value).trim() === '') return;
+    if (!isPersonName(value)) throw new HttpError(`${label} can have letters only (no numbers or symbols)`, 400);
+}

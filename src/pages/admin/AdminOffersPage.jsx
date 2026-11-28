@@ -208,8 +208,8 @@ export default function AdminOffersPage() {
                     {form.kind === 'mix_match' && (
                         <div className="space-y-4 rounded-xl border border-admin-border bg-admin-surface-alt p-4">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <Input label="Price for the whole box (₹)" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} />
-                                <Input label="Products in a box" type="number" min="2" max="10" value={form.pickCount} onChange={(e) => set({ pickCount: e.target.value })} />
+                                <Input label="Price for the whole box (₹)" kind="amount" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} />
+                                <Input label="Products in a box" kind="integer" type="number" min="2" max="10" value={form.pickCount} onChange={(e) => set({ pickCount: e.target.value })} />
                             </div>
                             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.allProducts} onChange={(e) => set({ allProducts: e.target.checked })} /> Any product can go in the box</label>
                             <p className="text-xs text-admin-muted">A product can be picked only once per box. If the chosen products would cost less than the box price, the shopper simply pays their normal total. The shop shows the box price against what the products cost one by one (struck through) on the offer poster and page, worked out from your live product prices. A Chikit Club member pays whichever is lower for them: the box price, or the Club prices of the same products. An offer never stacks on top of a Club price.</p>
@@ -236,7 +236,7 @@ export default function AdminOffersPage() {
                         <Input label="Starts (optional)" type="datetime-local" value={form.startsAt} onChange={(e) => set({ startsAt: e.target.value })} />
                         <Input label="Ends (optional)" type="datetime-local" value={form.endsAt} onChange={(e) => set({ endsAt: e.target.value })} />
                     </div>
-                    <Input label="Order in the menu (smaller first)" type="number" value={form.sortOrder} onChange={(e) => set({ sortOrder: e.target.value })} />
+                    <Input label="Order in the menu (smaller first)" kind="integer" type="number" value={form.sortOrder} onChange={(e) => set({ sortOrder: e.target.value })} />
                     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isEnabled} onChange={(e) => set({ isEnabled: e.target.checked })} /> Live on the store (within its dates)</label>
 
                     <div className="sticky bottom-0 -mx-5 mt-6 border-t border-admin-border bg-canvas px-5 pb-2 pt-4 sm:-mx-6 sm:px-6">

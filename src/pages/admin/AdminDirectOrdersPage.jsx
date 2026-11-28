@@ -23,7 +23,7 @@ import { api } from '@/services/api';
 import { formatPrice } from '@/utils/formatPrice';
 import { formatIndianAddress } from '@/utils/formatAddress';
 import Button from '@/components/ui/Button';
-import { fieldClass, FormLabel, OptionalSection } from '@/components/admin/AdminFormUi';
+import {fieldClass, FormLabel, OptionalSection, RuleInput } from '@/components/admin/AdminFormUi';
 import { AdminDateInput } from '@/components/admin/AdminUi';
 import ProductSearchSelect from '@/components/admin/ProductSearchSelect';
 import Drawer from '@/components/ui/Drawer';
@@ -105,7 +105,7 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
                 </div>
                 <div className="lg:col-span-2">
                     <FormLabel required>Price (₹)</FormLabel>
-                    <input
+                    <RuleInput kind="amount"
                         aria-label="Price"
                         type="number"
                         min="0"
@@ -117,7 +117,7 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
                 </div>
                 <div className="lg:col-span-2">
                     <FormLabel required>Qty</FormLabel>
-                    <input
+                    <RuleInput kind="integer"
                         aria-label="Quantity"
                         type="number"
                         min="1"
@@ -503,7 +503,7 @@ export default function AdminDirectOrdersPage() {
                         <div className="grid sm:grid-cols-2 gap-3">
                             <div>
                                 <FormLabel required>Name</FormLabel>
-                                <input
+                                <RuleInput kind="name"
                                     value={form.shipping.name}
                                     onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, name: e.target.value } }))}
                                     className={fieldClass}
@@ -512,7 +512,7 @@ export default function AdminDirectOrdersPage() {
                             </div>
                             <div>
                                 <FormLabel required>Phone</FormLabel>
-                                <input
+                                <RuleInput kind="phone"
                                     value={form.shipping.phone}
                                     onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, phone: e.target.value } }))}
                                     className={fieldClass}
@@ -531,7 +531,7 @@ export default function AdminDirectOrdersPage() {
                             <div className="grid sm:grid-cols-2 gap-3">
                                 <div className="sm:col-span-2">
                                     <FormLabel>Email</FormLabel>
-                                    <input
+                                    <RuleInput kind="email"
                                         type="email"
                                         value={form.email}
                                         onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -550,7 +550,7 @@ export default function AdminDirectOrdersPage() {
                                 </div>
                                 <div>
                                     <FormLabel>City</FormLabel>
-                                    <input
+                                    <RuleInput kind="place"
                                         value={form.shipping.city}
                                         onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, city: e.target.value } }))}
                                         className={fieldClass}
@@ -558,7 +558,7 @@ export default function AdminDirectOrdersPage() {
                                 </div>
                                 <div>
                                     <FormLabel>State</FormLabel>
-                                    <input
+                                    <RuleInput kind="place"
                                         value={form.shipping.state}
                                         onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, state: e.target.value } }))}
                                         className={fieldClass}
@@ -566,7 +566,7 @@ export default function AdminDirectOrdersPage() {
                                 </div>
                                 <div>
                                     <FormLabel>Pincode</FormLabel>
-                                    <input
+                                    <RuleInput kind="pincode"
                                         value={form.shipping.pincode}
                                         onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, pincode: e.target.value } }))}
                                         className={fieldClass}
@@ -670,7 +670,7 @@ export default function AdminDirectOrdersPage() {
                             <div className="grid sm:grid-cols-2 gap-3">
                                 <div>
                                     <FormLabel>Discount (₹)</FormLabel>
-                                    <input
+                                    <RuleInput kind="amount"
                                         aria-label="Discount (₹)"
                                         type="number"
                                         min="0"
@@ -683,7 +683,7 @@ export default function AdminDirectOrdersPage() {
                                 </div>
                                 <div>
                                     <FormLabel>Delivery fee (₹)</FormLabel>
-                                    <input
+                                    <RuleInput kind="amount"
                                         aria-label="Delivery fee (₹)"
                                         type="number"
                                         min="0"
@@ -707,7 +707,7 @@ export default function AdminDirectOrdersPage() {
                             <div className="grid sm:grid-cols-2 gap-3">
                                 <div>
                                     <FormLabel>Tracking number</FormLabel>
-                                    <input
+                                    <RuleInput kind="sku"
                                         value={form.trackingNumber}
                                         onChange={(e) => setForm((f) => ({ ...f, trackingNumber: e.target.value }))}
                                         className={fieldClass}

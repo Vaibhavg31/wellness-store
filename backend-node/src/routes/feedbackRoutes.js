@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAdmin } from '../lib/auth.js';
 import { asyncRoute, sendJson, sendError } from '../lib/response.js';
 import { generateId } from '../lib/db.js';
-import { assertText, isValidEmail } from '../lib/validate.js';
+import { assertPersonName, assertText, isValidEmail } from '../lib/validate.js';
 import { checkRateLimit } from '../lib/rateLimiter.js';
 import { FeedbackRepository } from '../repositories/feedbackRepository.js';
 
@@ -19,7 +19,7 @@ router.post('/feedback', asyncRoute(async (req, res) => {
     if (!(await checkRateLimit(`feedback-${req.ip || req.socket.remoteAddress || '0.0.0.0'}`, MESSAGES_PER_IP_PER_HOUR, 3600))) {
         return sendError(res, 'You have sent several messages already. Please try again in a little while.', 429);
     }
-    assertText(body.name, 'Name', 120);
+    assertPersonName(body.name, 'Name', 120);
     assertText(body.message, 'Message', 5000);
     assertText(body.email, 'Email', 254);
 

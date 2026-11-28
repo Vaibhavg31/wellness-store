@@ -250,7 +250,7 @@ export default function AdminCategoriesPage() {
                         <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description</label>
                         <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="w-full px-4 py-3 border border-line rounded-lg" />
                     </div>
-                    <Input label="Position in the menu (1 is first)" type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
+                    <Input label="Position in the menu (1 is first)" kind="integer" type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
                     <label className="flex items-center gap-2 text-sm">
                         <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} />
                         Show this category on the store
