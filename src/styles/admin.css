@@ -67,3 +67,31 @@
   box-shadow: 1px 0 0 rgb(255 255 255 / 0.04), 6px 0 24px -12px rgb(46 16 46 / 0.35);
 }
 .admin-panel main h1 + p { color: var(--color-admin-muted); }
+
+/* Phones: a wide table becomes one card per row, each value under its column name, so nothing sits off the screen
+   (hooks/useCardTables.js adds the class and the column names). Unlayered so it beats the width and padding utilities. */
+@media (max-width: 767px) {
+  .admin-panel .admin-table-shell:has(table.admin-cards) { overflow: visible; }
+  .admin-panel .overflow-x-auto:has(> table.admin-cards) { overflow: visible; contain: none; }
+  .admin-panel main table.admin-cards,
+  .admin-panel main table.admin-cards tbody { display: block; width: 100%; min-width: 0; }
+  .admin-panel main table.admin-cards thead { display: none; }
+  .admin-panel main table.admin-cards tbody tr { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.875rem 1rem; }
+  .admin-panel main table.admin-cards tbody tr:hover { background: transparent; }
+  .admin-panel main table.admin-cards tbody td { display: block; width: auto; max-width: none; min-width: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
+  .admin-panel main table.admin-cards tbody td:empty { display: none; }
+  /* Nothing is cut off in a card: long emails and descriptions wrap. */
+  .admin-panel main table.admin-cards tbody td .truncate,
+  .admin-panel main table.admin-cards tbody td [class*="line-clamp"] { white-space: normal; overflow: visible; display: block; -webkit-line-clamp: unset; }
+  .admin-panel main table.admin-cards tbody td [class*="max-w-"] { max-width: none; }
+  .admin-panel main table.admin-cards tbody td:not(:first-child)[data-label]:not([data-label=""]) { position: relative; padding-left: 6.5rem; min-height: 1.25rem; }
+  .admin-panel main table.admin-cards tbody td:not(:first-child)[data-label]:not([data-label=""])::before {
+    content: attr(data-label); position: absolute; left: 0; top: 0.15rem; width: 6rem;
+    color: var(--color-admin-muted); font-size: 0.625rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  /* The row's buttons: one line at the bottom of the card, big enough for a thumb. */
+  .admin-panel main table.admin-cards tbody td:last-child > div { justify-content: flex-start; flex-wrap: wrap; }
+  .admin-panel main table.admin-cards tbody td [role="switch"],
+  .admin-panel main table.admin-cards tbody td button,
+  .admin-panel main table.admin-cards tbody td a[href] { min-height: 2.5rem; }
+}

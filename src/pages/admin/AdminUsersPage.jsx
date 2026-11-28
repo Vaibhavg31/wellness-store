@@ -623,10 +623,11 @@ export default function AdminUsersPage() {
                                     </p>
                                     <div className="flex gap-2">
                                         <Input
+                                            kind="phone"
+                                            aria-label="Mobile number"
                                             value={phoneInput}
-                                            onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                                            onChange={(e) => setPhoneInput(e.target.value)}
                                             placeholder="10-digit mobile number"
-                                            maxLength={10}
                                         />
                                         <Button
                                             variant="turmeric"

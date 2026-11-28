@@ -394,20 +394,26 @@ async function buildDirectOrderItems(rawItems) {
         let image = String(line.image || '').trim();
         let isCustom = !productId || productId.startsWith('custom-');
 
+        let product = null;
         if (!isCustom && productId) {
-            const product = await products.getById(productId);
-            if (!image && product?.images?.[0]) image = String(product.images[0]);
+            product = await products.getById(productId);
+            if (!product) throw new HttpError(`"${title}" is no longer in the catalog. Pick the product again.`, 400);
+            if (!image && product.images?.[0]) image = String(product.images[0]);
         } else {
             productId = productId || `custom-${crypto.randomBytes(4).toString('hex')}`;
             isCustom = true;
         }
 
-        const variantId = String(line.variantId || '').trim();
+        // A product sold in pack sizes keeps its stock per size, so the size must be known: without it the sale was saved
+        // but no pack ever left the stock.
+        const variantId = isCustom ? '' : String(line.variantId || '').trim();
         let variantLabel = null;
-        if (variantId && !isCustom) {
-            const variant = await products.getVariant(productId, variantId);
-            variantLabel = variant?.label ?? null;
+        if (!isCustom && (product.variants?.length || 0) > 0) {
+            const variant = variantId ? await products.getVariant(productId, variantId) : null;
+            if (!variant) throw new HttpError(`Choose the pack size for "${title}"`, 400);
+            variantLabel = variant.label ?? null;
         }
+        if (qty > 10000) throw new HttpError(`The quantity for "${title}" looks too high`, 400);
 
         built.push({
             productId, variantId: variantId || null, variantLabel, title,
@@ -497,7 +503,7 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
     if (!name || !phone) return sendError(res, 'Customer name and phone are required', 400);
     // The same rules the storefront form follows: a name is letters only, a phone number is 10 digits, a PIN code is 6 digits.
     if (!isPersonName(name)) return sendError(res, 'Customer name can have letters only (no numbers or symbols)', 400);
-    if (/[^ds+()-]/.test(phone) || phone.replace(/D/g, '').slice(-10).length !== 10) return sendError(res, 'Enter a valid 10-digit mobile number', 400);
+    if (/[^\d\s+()-]/.test(phone) || phone.replace(/\D/g, '').slice(-10).length !== 10) return sendError(res, 'Enter a valid 10-digit mobile number', 400);
     const extraAddress = validateAddress({ name, address: shipping.address || 'x', city: shipping.city || 'x', state: shipping.state || 'x', pincode: shipping.pincode || '000000', landmark: shipping.landmark, phone });
     if (shipping.city && extraAddress.city) return sendError(res, extraAddress.city, 400);
     if (shipping.state && extraAddress.state) return sendError(res, extraAddress.state, 400);

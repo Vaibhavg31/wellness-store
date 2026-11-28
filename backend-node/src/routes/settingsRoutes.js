@@ -50,7 +50,9 @@ function assertValidSettings(c) {
     const contact = sectionOf(c, 'contact');
     if (contact) {
         if (contact.email && !isValidEmail(contact.email)) throw new HttpError('Contact email is not a valid email address', 400);
-        if (contact.whatsappNumber && !/^[+()\d\s-]{6,20}$/.test(String(contact.whatsappNumber))) throw new HttpError('WhatsApp number may only have digits, spaces, + - ( ) (6 to 20 characters)', 400);
+        const wa = String(contact.whatsappNumber ?? '').trim();
+        // Empty hides the WhatsApp button; anything else must be a number WhatsApp can open (country code included).
+        if (wa && (!/^[+()\d\s-]+$/.test(wa) || !/^\d{10,15}$/.test(wa.replace(/\D/g, '')))) throw new HttpError('WhatsApp number must be 10 to 15 digits with the country code, e.g. 919876543210 (leave it empty to hide the WhatsApp button)', 400);
         assertText(contact.whatsappDisplay, 'WhatsApp display number', 50);
         assertText(contact.businessHours, 'Business hours', 255);
     }

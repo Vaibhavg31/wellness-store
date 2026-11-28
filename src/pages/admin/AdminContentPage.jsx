@@ -736,7 +736,7 @@ export default function AdminContentPage() {
                                 <AdminField label="Email address">
                                     <Input kind="email" value={content.contact.email} onChange={(e) => update('contact', { ...content.contact, email: e.target.value })} />
                                 </AdminField>
-                                <AdminField label="WhatsApp number" hint="Digits only, with the country code first: 91 and then the 10-digit number, e.g. 916353259781. A pasted +91 63532 59781 is tidied for you. The chat button opens this number.">
+                                <AdminField label="WhatsApp number" hint="Digits only, with the country code first: 91 and then the 10-digit number, e.g. 916353259781. A pasted +91 63532 59781 is tidied for you. The chat button opens this number. Leave it empty to hide the WhatsApp buttons.">
                                     <Input kind="digits" maxLength={15} inputMode="numeric" placeholder="916353259781" value={content.contact.whatsappNumber} onChange={(e) => update('contact', { ...content.contact, whatsappNumber: e.target.value })} />
                                 </AdminField>
                                 <AdminField label="WhatsApp number as shown on the site" hint="How customers see it written, e.g. +91 63532 59781">

@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Package, Star, MessageSquare, ShoppingBag, IndianRupee, AlertTriangle, TrendingUp, Clock } from 'lucide-react';
+import { CheckCircle2, Package, Star, MessageSquare, ShoppingBag, IndianRupee, AlertTriangle, TrendingUp, Clock, Undo2 } from 'lucide-react';
 import { api } from '@/services/api';
 import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import { formatPrice } from '@/utils/formatPrice';
 import { sumOrderRevenue, orderCountsTowardRevenue } from '@/utils/orderRevenue';
 import DashboardCharts from '@/components/admin/charts/DashboardCharts';
 import { AdminPageHeader, AdminQuickLink, AdminStatusPill, AdminEmptyState } from '@/components/admin/AdminUi';
-import { getStatusLabel, formatOrderDate, shortOrderId, normalizeStatus } from '@/constants/orders';
-
-const LOW_STOCK_THRESHOLD = 5;
+import { getStatusLabel, formatOrderDate, shortOrderId, normalizeStatus, displayStatus, isAwaitingPayment } from '@/constants/orders';
+import { lowStockLines } from '@/utils/stock';
 
 const STATUS_TONE = {
     placed: 'forest',
@@ -18,6 +17,7 @@ const STATUS_TONE = {
     delivered: 'success',
     cancelled: 'danger',
     returned: 'danger',
+    awaiting_payment: 'warning',
 };
 
 export default function AdminDashboardPage() {
@@ -35,6 +35,7 @@ export default function AdminDashboardPage() {
         newOrders: 0,
         toDispatch: 0,
         pendingReviews: 0,
+        openReturns: 0,
     });
     const [products, setProducts] = useState([]);
     const [orders, setOrders] = useState([]);
@@ -76,7 +77,9 @@ export default function AdminDashboardPage() {
                 coupons: Array.isArray(couponArr) ? couponArr.filter((c) => c.isEnabled).length : 0,
                 bundles: Array.isArray(bundleArr) ? bundleArr.filter((b) => b.isPublished).length : 0,
                 unread: Array.isArray(feedbackArr) ? feedbackArr.filter((f) => !f.isRead).length : 0,
-                newOrders: Array.isArray(orderList) ? orderList.filter((o) => normalizeStatus(o.status) === 'placed').length : 0,
+                // An online order still waiting for its payment is not the shop's to confirm yet.
+                newOrders: Array.isArray(orderList) ? orderList.filter((o) => normalizeStatus(o.status) === 'placed' && !isAwaitingPayment(o)).length : 0,
+                openReturns: Array.isArray(orderList) ? orderList.filter((o) => ['requested', 'approved'].includes(o.returnStatus)).length : 0,
                 toDispatch: Array.isArray(orderList) ? orderList.filter((o) => normalizeStatus(o.status) === 'confirmed').length : 0,
                 pendingReviews: Array.isArray(reviewArr) ? reviewArr.filter((r) => !r.isApproved).length : 0,
                 revenue: sumOrderRevenue(Array.isArray(orderList) ? orderList : []),
@@ -97,26 +100,19 @@ export default function AdminDashboardPage() {
             .slice(0, 5);
     }, [orders]);
 
-    const lowStockProducts = useMemo(() => {
-        return products
-            .filter((p) => Number(p.stock ?? 0) <= LOW_STOCK_THRESHOLD)
-            .sort((a, b) => Number(a.stock ?? 0) - Number(b.stock ?? 0))
-            .slice(0, 6);
-    }, [products]);
-
-    const outOfStockCount = useMemo(
-        () => products.filter((p) => Number(p.stock ?? 0) <= 0).length,
-        [products],
-    );
+    // Live products only, each pack size on its own.
+    const lowStock = useMemo(() => lowStockLines(products), [products]);
+    const outOfStockCount = useMemo(() => lowStock.filter((line) => line.stock <= 0).length, [lowStock]);
 
     // Everything that is waiting on the admin, with a deep link that opens the right filtered list.
     const attention = useMemo(() => [
         { key: 'new', count: stats.newOrders, label: 'new orders to confirm', icon: ShoppingBag, to: `${ADMIN_PATH}/orders?status=placed` },
         { key: 'dispatch', count: stats.toDispatch, label: 'confirmed orders to dispatch', icon: Package, to: `${ADMIN_PATH}/orders?status=confirmed` },
+        { key: 'returns', count: stats.openReturns, label: 'returns waiting for your answer', icon: Undo2, to: `${ADMIN_PATH}/orders?view=returns` },
         { key: 'reviews', count: stats.pendingReviews, label: 'reviews awaiting approval', icon: Star, to: `${ADMIN_PATH}/reviews?status=pending` },
         { key: 'feedback', count: stats.unread, label: 'unread messages', icon: MessageSquare, to: `${ADMIN_PATH}/feedback` },
-        { key: 'stock', count: lowStockProducts.length, label: 'products low or out of stock', icon: AlertTriangle, to: `${ADMIN_PATH}/products` },
-    ].filter((item) => item.count > 0), [stats, lowStockProducts.length]);
+        { key: 'stock', count: lowStock.length, label: 'pack sizes low or sold out', icon: AlertTriangle, to: `${ADMIN_PATH}/products?tab=low` },
+    ].filter((item) => item.count > 0), [stats, lowStock.length]);
 
     const bestSellers = useMemo(() => {
         const totals = new Map();
@@ -138,10 +134,10 @@ export default function AdminDashboardPage() {
 
     // Four numbers that matter day to day. Everything else is one click away in the menu on the left.
     const cards = [
-        { label: 'Revenue', value: formatPrice(stats.revenue), icon: IndianRupee, href: `${ADMIN_PATH}/orders`, highlight: true },
+        { label: 'Revenue (all time)', value: formatPrice(stats.revenue), icon: IndianRupee, href: `${ADMIN_PATH}/orders`, highlight: true },
         { label: 'Orders', value: stats.orders, icon: ShoppingBag, href: `${ADMIN_PATH}/orders` },
         { label: 'Products', value: stats.products, icon: Package, href: `${ADMIN_PATH}/products` },
-        { label: 'Low stock', value: lowStockProducts.length, sub: outOfStockCount > 0 ? `${outOfStockCount} out of stock` : undefined, icon: AlertTriangle, href: `${ADMIN_PATH}/products` },
+        { label: 'Low stock', value: lowStock.length, sub: outOfStockCount > 0 ? `${outOfStockCount} sold out` : undefined, icon: AlertTriangle, href: `${ADMIN_PATH}/products?tab=low` },
     ];
 
     return (
@@ -200,7 +196,7 @@ export default function AdminDashboardPage() {
                                 return (
                                     <li key={order.id}>
                                         <Link
-                                            to={`${ADMIN_PATH}/orders`}
+                                            to={`${ADMIN_PATH}/orders?open=${encodeURIComponent(order.id)}`}
                                             className="flex items-center justify-between gap-3 py-2.5 hover:bg-admin-surface-alt -mx-1 px-1 rounded-lg transition-colors"
                                         >
                                             <div className="min-w-0">
@@ -213,8 +209,8 @@ export default function AdminDashboardPage() {
                                             </div>
                                             <div className="text-right shrink-0">
                                                 <p className="text-sm font-semibold text-ink tabular-nums">{formatPrice(order.total)}</p>
-                                                <AdminStatusPill tone={STATUS_TONE[status] ?? 'default'}>
-                                                    {getStatusLabel(status)}
+                                                <AdminStatusPill tone={STATUS_TONE[displayStatus(order)] ?? STATUS_TONE[status] ?? 'default'}>
+                                                    {getStatusLabel(isAwaitingPayment(order) ? 'awaiting_payment' : status)}
                                                 </AdminStatusPill>
                                             </div>
                                         </Link>
@@ -230,27 +226,34 @@ export default function AdminDashboardPage() {
                         <AlertTriangle size={16} className="text-primary" strokeWidth={1.75} />
                         <h3 className="font-semibold text-ink text-sm">Low Stock Alerts</h3>
                     </div>
-                    {lowStockProducts.length === 0 ? (
+                    {lowStock.length === 0 ? (
                         <AdminEmptyState icon={Package} title="All products well stocked" />
                     ) : (
-                        <ul className="divide-y divide-admin-border-light">
-                            {lowStockProducts.map((product) => {
-                                const stock = Number(product.stock ?? 0);
-                                return (
-                                    <li key={product.id}>
+                        <>
+                            <ul className="divide-y divide-admin-border-light">
+                                {lowStock.slice(0, 6).map((line) => (
+                                    <li key={line.key}>
                                         <Link
-                                            to={`${ADMIN_PATH}/products/${product.id}`}
+                                            to={`${ADMIN_PATH}/products?stock=${encodeURIComponent(line.productId)}`}
                                             className="flex items-center justify-between gap-3 py-2.5 hover:bg-admin-surface-alt -mx-1 px-1 rounded-lg transition-colors"
                                         >
-                                            <p className="text-sm font-medium text-ink truncate">{product.title}</p>
-                                            <AdminStatusPill tone={stock <= 0 ? 'danger' : 'warning'}>
-                                                {stock <= 0 ? 'Out of stock' : `${stock} left`}
-                                            </AdminStatusPill>
+                                            <span className="min-w-0">
+                                                <span className="block truncate text-sm font-medium text-ink">{line.title}</span>
+                                                {line.size && <span className="block truncate text-xs text-admin-muted">{line.size}</span>}
+                                            </span>
+                                            <span className="shrink-0 whitespace-nowrap">
+                                                <AdminStatusPill tone={line.stock <= 0 ? 'danger' : 'warning'}>
+                                                    {line.stock <= 0 ? 'Sold out' : `${line.stock} left`}
+                                                </AdminStatusPill>
+                                            </span>
                                         </Link>
                                     </li>
-                                );
-                            })}
-                        </ul>
+                                ))}
+                            </ul>
+                            {lowStock.length > 6 && (
+                                <Link to={`${ADMIN_PATH}/products?tab=low`} className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-primary hover:underline">See all {lowStock.length}</Link>
+                            )}
+                        </>
                     )}
                 </div>
             </div>

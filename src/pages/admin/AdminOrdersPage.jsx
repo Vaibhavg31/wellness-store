@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import {
     ArrowUpDown,
     CheckCircle2,
@@ -404,6 +404,7 @@ export default function AdminOrdersPage() {
     const [searchParams] = useSearchParams();
     // Dashboard links arrive as ?status=placed (new) or ?status=confirmed etc. (in progress).
     const [view, setView] = useState(() => {
+        if (searchParams.get('view') === 'returns') return 'returns';
         const wanted = searchParams.get('status');
         if (!wanted) return 'all';
         if (wanted === 'placed') return 'new';
@@ -477,6 +478,18 @@ export default function AdminOrdersPage() {
     useEffect(() => {
         fetchOrders(filters);
     }, [adminToken, filters.status, filters.payment, filters.source, filters.from, filters.to, filters.sort, filters.order, filters.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // A link to one order (the dashboard's recent orders: ?open=<id>) opens it once the list has arrived.
+    const openedFromLink = useRef(false);
+    useEffect(() => {
+        const wanted = searchParams.get('open');
+        if (!wanted || openedFromLink.current || orders.length === 0) return;
+        const match = orders.find((o) => o.id === wanted);
+        if (match) {
+            openedFromLink.current = true;
+            setDetailOrder(match);
+        }
+    }, [orders, searchParams]);
 
     const groupOf = (order) => {
         const st = normalizeStatus(order.status);

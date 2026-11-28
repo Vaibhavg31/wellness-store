@@ -1,8 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clean, mobileDigits, blocksNumberKey, cleanNumberText } from '../../src/utils/fieldRules.js';
+import { clean, rules, mobileDigits, blocksNumberKey, cleanNumberText } from '../../src/utils/fieldRules.js';
 import { validateAddress } from '../src/lib/addressHelper.js';
 import { assertPersonName, isPersonName, isPlaceName } from '../src/lib/validate.js';
+
+/** What the box holds after someone types `text` one key at a time (each key goes through the rule). */
+const typed = (kind, text) => [...text].reduce((value, key) => clean(kind, value + key), '');
+
+test('every field kind leaves an ordinary value exactly as typed', () => {
+    const good = {
+        name: "Asha D'Souza-Rao", place: 'Navi Mumbai (East)', phone: '9876543210', pincode: '400001', otp: '123456', digits: '916353259781',
+        code: 'WELCOME10', sku: 'ALOE-500ML/2', phoneDisplay: '+91 63532 59781', orderId: 'order-1795866575552-b89986',
+        handle: '@chikit.ayurveda_in', link: '/shop?sort=best-sellers#sizes', email: 'asha.sharma@shop.in', integer: '250', amount: '1499.50', percent: '12.5',
+    };
+    for (const kind of Object.keys(rules)) {
+        assert.ok(kind in good, `no sample for "${kind}"`);
+        assert.equal(clean(kind, good[kind]), good[kind], `pasting into "${kind}"`);
+        if (kind !== 'phoneDisplay') assert.equal(typed(kind, good[kind]), good[kind], `typing into "${kind}"`);
+    }
+});
+
+test('links and web addresses keep every letter and only lose spaces', () => {
+    assert.equal(typed('link', '/shop'), '/shop');
+    assert.equal(clean('link', 'https://instagram.com/ss sisters '), 'https://instagram.com/sssisters');
+    assert.equal(clean('phoneDisplay', '+91 63532 59781 call'), '+91 63532 59781 ');
+});
 
 test('a name field drops digits and symbols, keeps letters in any language', () => {
     assert.equal(clean('name', 'Asha 123 Patil!'), 'Asha Patil');
@@ -11,11 +33,16 @@ test('a name field drops digits and symbols, keeps letters in any language', () 
     assert.equal(clean('place', 'Navi Mumbai 4'), 'Navi Mumbai '); // the space stays while someone is still typing
 });
 
-test('a phone field takes digits only, the last 10 of a pasted +91 number', () => {
+test('a phone field takes digits only, and a +91 or 0 in front is dropped whether pasted or typed', () => {
     assert.equal(clean('phone', 'abc98765xx43210'), '9876543210');
     assert.equal(mobileDigits('+91 98765 43210'), '9876543210');
+    assert.equal(mobileDigits('91 98765 43210'), '9876543210');
     assert.equal(mobileDigits('098765 43210'), '9876543210');
     assert.equal(mobileDigits('98765432101234'), '9876543210');
+    assert.equal(mobileDigits('9198765432'), '9198765432'); // a real number that starts with 91 is left alone
+    assert.equal(typed('phone', '+91 98765 43210'), '9876543210');
+    assert.equal(typed('phone', '09876543210'), '9876543210');
+    assert.equal(typed('phone', '9198765432'), '9198765432');
 });
 
 test('PIN code and OTP take 6 digits, codes become capitals, amounts keep two decimals', () => {

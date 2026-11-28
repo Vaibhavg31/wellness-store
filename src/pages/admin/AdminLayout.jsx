@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ExternalLink, LogOut, Menu, Search } from 'lucide-react';
 import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
@@ -10,6 +10,7 @@ import Logo from '@/components/ui/Logo';
 import Drawer from '@/components/ui/Drawer';
 import AdminNavLinks, { getAdminPageTitle } from '@/components/admin/AdminNavLinks';
 import AdminCommandPalette from '@/components/admin/AdminCommandPalette';
+import { useCardTables } from '@/hooks/useCardTables';
 
 const footerLink = 'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-small font-medium transition-colors';
 const footerLinkLight = `${footerLink} text-ink hover:bg-primary-soft hover:text-primary`;
@@ -57,6 +58,8 @@ export default function AdminLayout() {
     const location = useLocation();
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const pageTitle = getAdminPageTitle(location.pathname);
+    const mainRef = useRef(null);
+    useCardTables(mainRef);
 
     useEffect(() => setMobileNavOpen(false), [location.pathname]);
     // Neutral admin surfaces everywhere while the panel is open, including drawers and bars rendered outside this layout.
@@ -89,7 +92,7 @@ export default function AdminLayout() {
                 </div>
             </Drawer>
 
-            <main className="min-h-screen min-w-0 flex-1 bg-admin-bg lg:ml-[15.5rem]">
+            <main ref={mainRef} className="min-h-screen min-w-0 flex-1 bg-admin-bg lg:ml-[15.5rem]">
                 {/* Mobile top bar */}
                 <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-admin-border bg-accent px-4 py-3 lg:hidden">
                     <button

@@ -379,7 +379,7 @@ export function AdminSaveBar({
  */
 export function AdminTabs({ tabs, value, onChange, label = 'Filter' }) {
     return (
-        <div role="tablist" aria-label={label} className="mb-4 flex flex-wrap gap-1.5">
+        <div role="tablist" aria-label={label} className="mb-4 flex gap-1.5 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:[scrollbar-width:none] sm:flex-wrap">
             {tabs.map((tab) => {
                 const active = tab.value === value;
                 return (
@@ -390,7 +390,7 @@ export function AdminTabs({ tabs, value, onChange, label = 'Filter' }) {
                         aria-selected={active}
                         onClick={() => onChange(tab.value)}
                         className={cn(
-                            'inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
+                            'inline-flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors max-sm:min-h-11',
                             active ? 'border-primary bg-primary text-white' : 'border-admin-border bg-admin-surface text-ink hover:border-primary/50',
                         )}
                     >

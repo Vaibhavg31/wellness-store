@@ -1,10 +1,13 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Copy, Plus, Trash2, Package } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Boxes, Copy, Plus, Trash2, Package } from 'lucide-react';
 import { api, imageUrl } from '@/services/api';
 import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
 import { humanizeSlug } from '@/utils/products';
+import { LOW_STOCK, isLowStock, stockLines } from '@/utils/stock';
+import StockDrawer from '@/components/admin/StockDrawer';
+import { useToast } from '@/contexts/ToastContext';
 import {
     AdminPageHeader,
     AdminTabs,
@@ -18,19 +21,32 @@ import {
     AdminErrorBanner,
 } from '@/components/admin/AdminUi';
 
-/** Same threshold the dashboard uses for "low stock". */
-const LOW_STOCK = 5;
 const titleCase = (text) => String(text ?? '').replace(/\b\w/g, (c) => c.toUpperCase());
 
 /**
- * Stock is shown, never edited, in the list (a stray keystroke here used to change inventory). It is changed in the product's
- * own form, where it sits next to price and the other details.
+ * The stock count is also the button that changes it ("Update stock"), so it cannot be changed by a stray keystroke.
+ * A product with pack sizes shows its total, and says so when one of the sizes is low or sold out.
  */
-function StockLabel({ product }) {
-    const stock = Number(product.stock ?? 0);
-    if (stock <= 0) return <span className="inline-flex rounded-full bg-danger-tint px-2.5 py-0.5 text-xs font-medium text-danger">Out of stock</span>;
-    if (stock <= LOW_STOCK) return <span className="inline-flex rounded-full bg-warning-tint px-2.5 py-0.5 text-xs font-medium text-warning">Low · {stock} left</span>;
-    return <span className="text-sm tabular-nums text-ink">{stock}</span>;
+function StockButton({ product, onClick }) {
+    const lines = stockLines(product);
+    const total = lines.reduce((sum, line) => sum + line.stock, 0);
+    const low = lines.filter((line) => line.stock <= LOW_STOCK).length;
+    const tone = total <= 0 ? 'bg-danger-tint text-danger' : low > 0 ? 'bg-warning-tint text-warning' : 'bg-admin-surface-alt text-ink';
+    const text = total <= 0 ? 'Out of stock' : low > 0 ? (lines.length > 1 ? `${total} · ${low} size${low === 1 ? '' : 's'} low` : `Low · ${total} left`) : `${total} in stock`;
+    return (
+        <button type="button" onClick={onClick} className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium tabular-nums underline-offset-2 hover:underline ${tone}`} aria-label={`Update stock of ${product.title} (${text})`}>
+            <Boxes size={13} aria-hidden="true" /> {text}
+        </button>
+    );
+}
+
+function PriceLabel({ product }) {
+    if (!(Number(product.price) > 0)) return <span className="text-sm text-admin-muted">Price not set</span>;
+    return (
+        <span className="whitespace-nowrap font-medium tabular-nums text-ink">
+            {product.hasVariants && <span className="font-normal text-admin-muted">From </span>}₹{product.price}
+        </span>
+    );
 }
 
 export default function AdminProductsPage() {
@@ -38,14 +54,18 @@ export default function AdminProductsPage() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
-    const [tab, setTab] = useState('all');
+    const [searchParams] = useSearchParams();
+    // The dashboard links here: ?tab=low, or ?stock=<product id> to update that product's stock straight away.
+    const [tab, setTab] = useState(() => (searchParams.get('tab') === 'low' ? 'low' : 'all'));
     const [loadError, setLoadError] = useState('');
+    const [stockFor, setStockFor] = useState(null);
+    const { showToast } = useToast();
 
     const counts = useMemo(() => ({
         all: products.length,
         live: products.filter((p) => p.isPublished).length,
         hidden: products.filter((p) => !p.isPublished).length,
-        low: products.filter((p) => Number(p.stock ?? 0) <= LOW_STOCK).length,
+        low: products.filter(isLowStock).length,
     }), [products]);
 
     const filteredProducts = useMemo(() => {
@@ -53,18 +73,19 @@ export default function AdminProductsPage() {
         return products.filter((p) => {
             if (tab === 'live' && !p.isPublished) return false;
             if (tab === 'hidden' && p.isPublished) return false;
-            if (tab === 'low' && Number(p.stock ?? 0) > LOW_STOCK) return false;
+            if (tab === 'low' && !isLowStock(p)) return false;
             if (!q) return true;
             return p.title?.toLowerCase().includes(q)
                 || p.category?.toLowerCase().includes(q)
                 || p.tags?.some((t) => t.toLowerCase().includes(q))
                 || String(p.price).includes(q);
-        });
+        // What shoppers can see comes first; hidden drafts follow.
+        }).sort((x, y) => Number(y.isPublished) - Number(x.isPublished));
     }, [products, search, tab]);
 
-    const fetchProducts = async () => {
+    const fetchProducts = async ({ silent = false } = {}) => {
         if (!adminToken) return;
-        setLoading(true);
+        if (!silent) setLoading(true);
         try {
             const data = await api.get('/api/products/admin/all', adminToken);
             setProducts(Array.isArray(data) ? data : []);
@@ -80,6 +101,20 @@ export default function AdminProductsPage() {
     useEffect(() => {
         fetchProducts();
     }, [adminToken]);
+
+    const wantedStock = searchParams.get('stock');
+    const [openedFromLink, setOpenedFromLink] = useState(false);
+    useEffect(() => {
+        if (!wantedStock || openedFromLink || products.length === 0) return;
+        setOpenedFromLink(true);
+        setStockFor(products.find((p) => p.id === wantedStock) ?? null);
+    }, [wantedStock, products, openedFromLink]);
+
+    const stockSaved = async (product) => {
+        setStockFor(null);
+        showToast(`Stock saved for ${product.title}`, 'success');
+        await fetchProducts({ silent: true });
+    };
 
     const handleDelete = async (product) => {
         if (!adminToken || !confirm(`Delete "${product.title}"? This cannot be undone.`)) return;
@@ -109,7 +144,15 @@ export default function AdminProductsPage() {
                 variants: (product.variants ?? []).map((v) => ({
                     label: v.label, netQuantity: v.netQuantity ?? null, image: v.image ?? null, price: v.price,
                     originalPrice: v.originalPrice, stock: v.stock, sku: null, isDefault: v.isDefault,
+                    units: v.units, clubPrice: v.clubPrice, tag: v.tag,
                 })),
+                concerns: product.concerns,
+                videos: product.videos,
+                infoBanners: product.infoBanners,
+                highlights: product.highlights,
+                clubEligible: product.clubEligible,
+                clubPrice: product.clubPrice,
+                series: product.series,
                 ingredients: product.ingredients,
                 howToUse: product.howToUse,
                 nutrition: product.nutrition,
@@ -132,13 +175,15 @@ export default function AdminProductsPage() {
         if (!adminToken) return;
         try {
             await api.put(`/api/products/${product.id}`, { isPublished: !product.isPublished }, adminToken);
-            fetchProducts();
+            showToast(product.isPublished ? `${product.title} is now hidden from the store` : `${product.title} is now live on the store`, 'success');
+            fetchProducts({ silent: true });
         } catch (err) {
             setLoadError(err instanceof Error ? err.message : 'Failed to update product');
         }
     };
 
     const menuFor = (product) => [
+        { label: 'Update stock', icon: Boxes, onClick: () => setStockFor(product) },
         { label: 'Duplicate', icon: Copy, onClick: () => duplicateProduct(product) },
         { label: 'Delete', icon: Trash2, danger: true, onClick: () => handleDelete(product) },
     ];
@@ -195,11 +240,9 @@ export default function AdminProductsPage() {
                                         <div className="min-w-0 flex-1">
                                             <Link to={editHref(product)} className="font-medium text-ink hover:text-primary">{product.title}</Link>
                                             <p className="text-xs text-admin-muted">{titleCase(humanizeSlug(product.category))}{optionsNote(product) && ` · ${optionsNote(product)}`}</p>
-                                            <p className="mt-1 font-medium tabular-nums text-ink">
-                                                {product.hasVariants && <span className="font-normal text-admin-muted">From </span>}₹{product.price}
-                                            </p>
+                                            <p className="mt-1"><PriceLabel product={product} /></p>
+                                            <p className="mt-1.5"><StockButton product={product} onClick={() => setStockFor(product)} /></p>
                                         </div>
-                                        <StockLabel product={product} />
                                     </div>
                                     <div className="flex items-center justify-between gap-3">
                                         <AdminSwitch checked={product.isPublished} onChange={() => togglePublish(product)} aria-label={`${product.isPublished ? 'Hide' : 'Show'} ${product.title} on the store`} />
@@ -239,10 +282,8 @@ export default function AdminProductsPage() {
                                                 </div>
                                             </td>
                                             <td className="p-4 text-admin-muted">{titleCase(humanizeSlug(product.category))}</td>
-                                            <td className="p-4 font-medium tabular-nums">
-                                                {product.hasVariants && <span className="font-normal text-admin-muted">From </span>}₹{product.price}
-                                            </td>
-                                            <td className="p-4"><StockLabel product={product} /></td>
+                                            <td className="p-4"><PriceLabel product={product} /></td>
+                                            <td className="p-4"><StockButton product={product} onClick={() => setStockFor(product)} /></td>
                                             <td className="p-4">
                                                 <AdminSwitch checked={product.isPublished} onChange={() => togglePublish(product)} aria-label={`${product.isPublished ? 'Hide' : 'Show'} ${product.title} on the store`} />
                                             </td>
@@ -260,6 +301,7 @@ export default function AdminProductsPage() {
                     </>
                 )}
             </AdminTableShell>
+            <StockDrawer product={stockFor} token={adminToken} onClose={() => setStockFor(null)} onSaved={stockSaved} />
         </div>
     );
 }

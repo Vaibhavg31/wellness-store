@@ -21,6 +21,7 @@ import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { api } from '@/services/api';
 import { formatPrice } from '@/utils/formatPrice';
+import { mobileDigits } from '@/utils/fieldRules';
 import { formatIndianAddress } from '@/utils/formatAddress';
 import Button from '@/components/ui/Button';
 import {fieldClass, FormLabel, OptionalSection, RuleInput } from '@/components/admin/AdminFormUi';
@@ -38,7 +39,7 @@ import {
 } from '@/constants/orders';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
 
-const EMPTY_ITEM = { productId: '', title: '', price: '', quantity: 1, image: '' };
+const EMPTY_ITEM = { productId: '', variantId: '', title: '', price: '', quantity: 1, image: '' };
 
 const PAYMENT_OPTIONS = [
     { value: 'cod', label: 'Cash on Delivery', short: 'COD' },
@@ -50,15 +51,27 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
     const selectProduct = (productId) => {
         const product = products.find((p) => p.id === productId);
         if (!product) {
-            onChange(index, { productId: '', title: '', price: '', image: '' });
+            onChange(index, { productId: '', variantId: '', title: '', price: '', image: '' });
             return;
         }
+        const size = product.variants?.find((v) => v.isDefault) || product.variants?.[0];
         onChange(index, {
             productId: product.id,
+            variantId: size?.id || '',
             title: product.title || '',
-            price: String(product.price ?? ''),
+            price: String(size?.price ?? product.price ?? ''),
             image: product.images?.[0] || '',
         });
+    };
+
+    const product = products.find((p) => p.id === item.productId);
+    const sizes = product?.variants ?? [];
+    const size = sizes.find((v) => v.id === item.variantId);
+    const inStock = product ? Number(size ? size.stock : product.stock) : null;
+    const tooMany = inStock !== null && Number(item.quantity) > inStock;
+    const selectSize = (variantId) => {
+        const next = sizes.find((v) => v.id === variantId);
+        onChange(index, { variantId, price: String(next?.price ?? item.price) });
     };
 
     const lineTotal = (parseFloat(item.price) || 0) * (parseInt(item.quantity, 10) || 0);
@@ -94,6 +107,17 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
                         placeholder="Search by name, category, price…"
                     />
                 </div>
+                {sizes.length > 0 && (
+                    <div className="lg:col-span-12 lg:order-last">
+                        <FormLabel required>Pack size</FormLabel>
+                        <select aria-label={`Pack size, line ${index + 1}`} value={item.variantId} onChange={(e) => selectSize(e.target.value)} className={fieldClass}>
+                            <option value="">Choose a size</option>
+                            {sizes.map((v) => (
+                                <option key={v.id} value={v.id}>{v.label} · {formatPrice(v.price)} · {v.stock > 0 ? `${v.stock} in stock` : 'sold out'}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
                 <div className="lg:col-span-4">
                     <FormLabel required>Title</FormLabel>
                     <input
@@ -125,6 +149,9 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
                         onChange={(e) => onChange(index, { quantity: e.target.value })}
                         className={fieldClass}
                     />
+                    {inStock !== null && (
+                        <p className={`mt-1 text-xs ${tooMany ? 'font-medium text-danger' : 'text-admin-muted'}`}>{tooMany ? `Only ${inStock} in stock` : `${inStock} in stock`}</p>
+                    )}
                 </div>
             </div>
         </div>
@@ -355,20 +382,28 @@ export default function AdminDirectOrdersPage() {
 
         setError('');
 
-        const validItems = form.items.filter((item) => item.title.trim() && parseFloat(item.price) >= 0);
-        if (validItems.length === 0) {
-            setError('Add at least one item with title and price.');
-            return;
+        const fail = (message) => {
+            setError(message);
+            showToast(message, 'error');
+        };
+        // A line someone started filling in must be complete: it used to be left out of the order without a word.
+        const validItems = form.items.filter((item) => item.productId || item.title.trim() || String(item.price).trim() !== '');
+        if (validItems.length === 0) return fail('Add at least one item: pick a product, or type a name and a price.');
+        for (const item of validItems) {
+            const line = `Line ${form.items.indexOf(item) + 1}`;
+            const product = products.find((p) => p.id === item.productId);
+            if (!item.title.trim()) return fail(`${line}: enter the item name.`);
+            if (String(item.price).trim() === '' || !(Number(item.price) >= 0)) return fail(`${line}: enter the price.`);
+            if (!Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1) return fail(`${line}: enter a quantity of 1 or more.`);
+            if (product?.variants?.length && !item.variantId) return fail(`${line}: choose the pack size.`);
         }
 
-        if (!form.shipping.name.trim() || !form.shipping.phone.trim()) {
-            setError('Customer name and phone are required.');
-            return;
-        }
+        if (!form.shipping.name.trim()) return fail('Enter the customer name.');
+        if (mobileDigits(form.shipping.phone).length !== 10) return fail('Enter the customer’s 10-digit mobile number.');
+        if (optional.customerDetails && form.shipping.pincode && form.shipping.pincode.length !== 6) return fail('The PIN code has 6 digits.');
 
-        if (optional.notifications && form.sendEmail && !form.email.trim()) {
-            setError('Turn on email notification only when customer email is filled, or switch notifications off.');
-            return;
+        if (optional.notifications && form.sendEmail && !(optional.customerDetails && form.email.trim())) {
+            return fail('To send the confirmation, add the customer’s email under “Address & email”, or switch the email off.');
         }
 
         setSaving(true);
@@ -376,9 +411,10 @@ export default function AdminDirectOrdersPage() {
             const payload = {
                 items: validItems.map((item) => ({
                     productId: item.productId || '',
+                    variantId: item.variantId || '',
                     title: item.title.trim(),
                     price: parseFloat(item.price) || 0,
-                    quantity: parseInt(item.quantity, 10) || 1,
+                    quantity: Number(item.quantity),
                     image: item.image || '',
                 })),
                 shipping: {
@@ -396,7 +432,7 @@ export default function AdminDirectOrdersPage() {
                 carrier: optional.shippingTracking ? form.carrier.trim() : '',
                 estimatedDelivery: optional.shippingTracking ? form.estimatedDelivery : '',
                 sendEmail: optional.notifications && form.sendEmail,
-                adjustStock: optional.notifications ? form.adjustStock : false,
+                adjustStock: form.adjustStock,
             };
 
             const created = await api.post('/api/orders/admin/create-direct', payload, adminToken);
@@ -404,7 +440,7 @@ export default function AdminDirectOrdersPage() {
             // (a message on the form tab was never seen).
             showToast(`Direct order ${shortOrderId(created.id)} created successfully`, 'success');
             resetForm();
-            await fetchDirectOrders();
+            await Promise.all([fetchDirectOrders(), fetchProducts()]);
             setDetailOrder(created);
             setActiveTab('history');
         } catch (err) {
@@ -603,6 +639,13 @@ export default function AdminDirectOrdersPage() {
                                 <Plus size={14} /> Add line
                             </button>
                         </div>
+                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-admin-border bg-admin-surface-alt p-3">
+                            <input type="checkbox" checked={form.adjustStock} onChange={(e) => setForm((f) => ({ ...f, adjustStock: e.target.checked }))} className="mt-0.5 size-4 accent-primary" />
+                            <span>
+                                <span className="block text-sm font-medium text-ink">Take these items out of stock</span>
+                                <span className="mt-0.5 block text-xs text-admin-muted">Leave this on for a real sale. Switch it off only for an order whose stock is already counted.</span>
+                            </span>
+                        </label>
                         <div className="space-y-3">
                             {form.items.map((item, index) => (
                                 <LineItemRow
@@ -751,47 +794,24 @@ export default function AdminDirectOrdersPage() {
 
                         <OptionalSection
                             icon={Mail}
-                            title="Notifications & stock"
-                            description="Email confirmation and inventory deduction"
+                            title="Email the customer"
+                            description="Send an order confirmation"
                             enabled={optional.notifications}
                             onToggle={(v) => setOptionalSection('notifications', v)}
                         >
-                            <div className="space-y-3">
-                                <label className="flex items-start gap-3 cursor-pointer rounded-lg border border-admin-border p-3 bg-admin-surface-alt">
-                                    <input
-                                        type="checkbox"
-                                        checked={form.sendEmail}
-                                        onChange={(e) => setForm((f) => ({ ...f, sendEmail: e.target.checked }))}
-                                        className="mt-0.5 rounded border-line"
-                                    />
-                                    <span>
-                                        <span className="text-sm font-medium text-ink">Send confirmation email</span>
-                                        <span className="text-xs text-admin-muted block mt-0.5">
-                                            Requires email in Address & email section
-                                        </span>
-                                    </span>
-                                </label>
-                                <label className="flex items-start gap-3 cursor-pointer rounded-lg border border-admin-border p-3 bg-admin-surface-alt">
-                                    <input
-                                        type="checkbox"
-                                        checked={form.adjustStock}
-                                        onChange={(e) => setForm((f) => ({ ...f, adjustStock: e.target.checked }))}
-                                        className="mt-0.5 rounded border-line"
-                                    />
-                                    <span>
-                                        <span className="text-sm font-medium text-ink">Deduct catalog stock</span>
-                                        <span className="text-xs text-admin-muted block mt-0.5">
-                                            Only for catalog line items
-                                        </span>
-                                    </span>
-                                </label>
-                            </div>
+                            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-admin-border bg-admin-surface-alt p-3">
+                                <input type="checkbox" checked={form.sendEmail} onChange={(e) => setForm((f) => ({ ...f, sendEmail: e.target.checked }))} className="mt-0.5 size-4 accent-primary" />
+                                <span>
+                                    <span className="text-sm font-medium text-ink">Send confirmation email</span>
+                                    <span className="mt-0.5 block text-xs text-admin-muted">Needs the email under “Address &amp; email”</span>
+                                </span>
+                            </label>
                         </OptionalSection>
                     </section>
 
-                    <div className="sticky bottom-4 z-10 rounded-2xl border border-admin-border bg-white shadow-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div className="sticky bottom-2 z-10 flex items-center gap-3 rounded-2xl border border-admin-border bg-white p-3 shadow-lg sm:bottom-4 sm:gap-4 sm:p-5">
                         <div className="flex-1 space-y-1">
-                            <div className="flex justify-between text-sm text-admin-muted">
+                            <div className="flex justify-between text-sm text-admin-muted max-sm:hidden">
                                 <span>Subtotal</span>
                                 <span>{formatPrice(lineSubtotal)}</span>
                             </div>
@@ -807,7 +827,7 @@ export default function AdminDirectOrdersPage() {
                                     <span>{formatPrice(form.deliveryFee)}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between items-baseline pt-2 border-t border-admin-border">
+                            <div className="flex items-baseline justify-between gap-3 sm:border-t sm:border-admin-border sm:pt-2">
                                 <span className="text-sm font-medium text-ink">Order total</span>
                                 <span className="font-display text-2xl text-ink">{formatPrice(computedTotal)}</span>
                             </div>
@@ -817,7 +837,7 @@ export default function AdminDirectOrdersPage() {
                             variant="turmeric"
                             loading={saving}
                             size="lg"
-                            className="sm:min-w-[200px] normal-case tracking-normal shrink-0"
+                            className="shrink-0 normal-case tracking-normal sm:min-w-[200px]"
                         >
                             Create order
                         </Button>

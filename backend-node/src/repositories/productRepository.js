@@ -440,6 +440,20 @@ export class ProductRepository extends BaseRepository {
         return this.mapRowsBatched(rows);
     }
 
+    /**
+     * Sets the stock counts the shop typed ("quick stock update"), without rewriting the rest of the product. A product with
+     * pack sizes keeps its stock per size (`variants`: [{ id, stock }]); one without keeps a single count (`stock`).
+     */
+    async setStock(id, { stock, variants = [] }) {
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        for (const v of variants) {
+            await this.pool().query('UPDATE product_variants SET stock = ?, updated_at = ? WHERE id = ? AND product_id = ?', [v.stock, now, v.id, id]);
+        }
+        if (stock !== undefined) await this.pool().query('UPDATE products SET stock = ? WHERE id = ?', [stock, id]);
+        await this.pool().query('UPDATE products SET updated_at = ? WHERE id = ?', [now, id]);
+        return this.getById(id);
+    }
+
     async adjustStock(id, delta) {
         const conn = await this.pool().getConnection();
         try {

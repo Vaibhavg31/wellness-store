@@ -117,7 +117,7 @@ export default function SalesTrendChart({ series, metric, className }) {
 
                     {/* x labels */}
                     {geometry.xLabels.map((p) => (
-                        <text key={p.key} x={p.px} y={HEIGHT - 8} textAnchor="middle" fontSize="11" fill="var(--color-admin-muted)">{dateLabel(p.date)}</text>
+                        <text key={p.key} x={p.px} y={HEIGHT - 8} textAnchor={p.px > width - 40 ? 'end' : 'middle'} fontSize="11" fill="var(--color-admin-muted)">{dateLabel(p.date)}</text>
                     ))}
 
                     {geometry.area && <path d={geometry.area} fill="var(--color-primary)" opacity="0.1" />}

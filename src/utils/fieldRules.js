@@ -12,9 +12,17 @@ const LETTERS = /[^\p{L}\p{M}\s.'’-]/gu; // letters (any language), accent/vow
 const PLACE = /[^\p{L}\p{M}\s.'’,()&/-]/gu; // city, state, area: also , ( ) & /
 const tidy = (text) => text.replace(/^\s+/, '').replace(/\s{2,}/g, ' ');
 
-/** The last 10 digits of whatever was typed or pasted (a +91 or 0 in front is dropped). */
+/**
+ * The 10-digit mobile number in whatever was typed or pasted (a +91 or 0 in front is dropped). While someone is still typing
+ * "+91", the plus is kept so the country code can be recognised and taken off, not counted as part of the number.
+ */
 export function mobileDigits(text) {
-    const digits = String(text ?? '').replace(/\D/g, '');
+    const raw = String(text ?? '').trim();
+    const digits = raw.replace(/\D/g, '');
+    if (raw.startsWith('+')) {
+        if ('91'.startsWith(digits)) return `+${digits}`; // "+", "+9", "+91": the number has not started yet
+        if (digits.startsWith('91')) return digits.slice(2, 12);
+    }
     if (digits.length > 10 && /^(91|0)/.test(digits)) {
         const rest = digits.startsWith('91') && digits.length >= 12 ? digits.slice(2) : digits.replace(/^0+/, '');
         return rest.slice(0, 10);
@@ -33,7 +41,8 @@ export const rules = {
     name: { clean: (t) => tidy(t.replace(LETTERS, '')), maxLength: 100, autoComplete: 'name', hint: 'Letters only' },
     place: { clean: (t) => tidy(t.replace(PLACE, '')), maxLength: 100, hint: 'Letters only' },
     // Numbers typed as text
-    phone: { clean: (t) => mobileDigits(t), maxLength: 14, inputMode: 'numeric', autoComplete: 'tel-national', hint: '10-digit mobile number' },
+    // maxLength is generous on purpose: it applies before the cleaning, and a pasted "+91 98765-43210" must arrive whole.
+    phone: { clean: (t) => mobileDigits(t), maxLength: 20, inputMode: 'numeric', autoComplete: 'tel-national', hint: '10-digit mobile number' },
     pincode: { clean: (t) => t.replace(/\D/g, '').slice(0, 6), maxLength: 6, inputMode: 'numeric', autoComplete: 'postal-code', hint: '6 digits' },
     otp: { clean: (t) => t.replace(/\D/g, '').slice(0, 6), maxLength: 6, inputMode: 'numeric', autoComplete: 'one-time-code' },
     digits: { clean: (t) => t.replace(/\D/g, ''), inputMode: 'numeric' },
@@ -41,10 +50,10 @@ export const rules = {
     code: { clean: (t) => t.toUpperCase().replace(/[^A-Z0-9_-]/g, ''), maxLength: 40 },
     sku: { clean: (t) => t.toUpperCase().replace(/[^A-Z0-9_./-]/g, ''), maxLength: 100 },
     // Contact details
-    phoneDisplay: { clean: (t) => t.replace(/[^d+s()-]/g, '').replace(/s{2,}/g, ' '), maxLength: 24, inputMode: 'tel' },
-    orderId: { clean: (t) => t.replace(/s/g, ''), maxLength: 64 },
+    phoneDisplay: { clean: (t) => t.replace(/[^\d+\s()-]/g, '').replace(/\s{2,}/g, ' '), maxLength: 24, inputMode: 'tel' },
+    orderId: { clean: (t) => t.replace(/\s/g, ''), maxLength: 64 },
     handle: { clean: (t) => t.replace(/[^A-Za-z0-9._@]/g, ''), maxLength: 40 },
-    link: { clean: (t) => t.replace(/s/g, ''), maxLength: 2048 },
+    link: { clean: (t) => t.replace(/\s/g, ''), maxLength: 2048 },
     email: { clean: (t) => t.replace(/\s/g, ''), maxLength: 254, inputMode: 'email', autoComplete: 'email' },
     // Counts and money typed in a plain box (type="number" boxes get the same rules through the Input component)
     integer: { clean: (t) => t.replace(/\D/g, ''), inputMode: 'numeric' },

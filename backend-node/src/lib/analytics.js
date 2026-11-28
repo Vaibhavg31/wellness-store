@@ -455,11 +455,17 @@ export async function buildOverview(rangeKey) {
             [[...productIds]],
         );
         for (const r of infoRows) productInfo.set(r.id, r);
+        // A product deleted since then keeps the name it was sold under (it used to be shown as its internal id).
+        const missing = [...productIds].filter((id) => !productInfo.has(id));
+        if (missing.length > 0) {
+            const [soldRows] = await pool.query('SELECT product_id id, MAX(title) title FROM order_items WHERE product_id IN (?) GROUP BY product_id', [missing]);
+            for (const r of soldRows) productInfo.set(r.id, { id: r.id, title: `${r.title} (removed)`, image: null });
+        }
     }
     const exitsByProduct = new Map(productExitRows.map((r) => [r.id, n(r.exits)]));
     const products = productRows.map((r) => ({
         id: r.id,
-        title: productInfo.get(r.id)?.title ?? r.id,
+        title: productInfo.get(r.id)?.title ?? 'A removed product',
         image: productInfo.get(r.id)?.image ?? null,
         views: n(r.views), viewers: n(r.viewers), adds: n(r.adds), adders: n(r.adders), wishes: n(r.wishes),
         orders: n(r.orders), units: n(r.units), revenue: n(r.revenue), leftHere: exitsByProduct.get(r.id) ?? 0,

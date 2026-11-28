@@ -600,7 +600,7 @@ export default function AdminProductFormPage() {
                                 rows={4}
                                 required
                                 className={`${fieldClass} resize-none rounded-xl`}
-                                placeholder="Describe materials, finish, and occasion…"
+                                placeholder="What it is, who it is for, key ingredients and how it helps…"
                             />
                         </div>
                         <div>

@@ -108,7 +108,7 @@ function MobileStep({ user, token, status, onDone }) {
                     <p className="text-small text-muted">We confirm it with a one-time SMS code.</p>
                 </div>
             </div>
-            <Input kind="phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14} value={phone} disabled={otpActive} onChange={(e) => { setPhone(e.target.value); setError(''); }} error={!otpActive ? error : ''} placeholder="10-digit number" />
+            <Input kind="phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} disabled={otpActive} onChange={(e) => { setPhone(e.target.value); setError(''); }} error={!otpActive ? error : ''} placeholder="10-digit number" />
             {!otpActive && <Button className="mt-4 w-full" size="lg" onClick={start} loading={busy}>{alreadyVerified ? 'Continue' : 'Send OTP'}</Button>}
             <CheckoutInlineOtp phone={digits} token={token} active={otpActive} onCancel={() => setOtpActive(false)} onVerified={(verified) => onDone(verified || digits)} />
         </div>

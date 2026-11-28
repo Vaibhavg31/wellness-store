@@ -511,8 +511,8 @@ function SectionAccordionRow({ itemKey, label, description, tag, enabled, onTogg
             whileDrag={{ scale: 1.015, boxShadow: '0 10px 28px rgba(35,20,20,0.14)', cursor: 'grabbing' }}
             className="relative bg-canvas"
         >
-            <div className="flex items-center justify-between gap-3 p-4 hover:bg-admin-surface-alt">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 p-4 hover:bg-admin-surface-alt sm:flex-nowrap">
+                <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-0">
                     <span
                         onPointerDown={(e) => dragControls.start(e)}
                         className="text-admin-muted hover:text-primary cursor-grab active:cursor-grabbing p-1 -m-1 touch-none flex-shrink-0"
@@ -531,7 +531,7 @@ function SectionAccordionRow({ itemKey, label, description, tag, enabled, onTogg
                     >
                         <span className="min-w-0">
                             <span className="flex items-center gap-2">
-                                <span className="text-sm text-ink truncate font-medium">{label}</span>
+                                <span className="text-sm text-ink font-medium">{label}</span>
                                 {tag && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${tag === 'core' ? 'bg-primary/10 text-primary' : 'bg-admin-surface-alt text-admin-muted ring-1 ring-admin-border'}`}>{tag === 'core' ? 'Core' : 'Optional'}</span>}
                             </span>
                             {description && <span className="mt-0.5 block text-xs text-admin-muted font-normal leading-snug">{description}</span>}
@@ -544,7 +544,7 @@ function SectionAccordionRow({ itemKey, label, description, tag, enabled, onTogg
                         )}
                     </button>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="ml-auto flex shrink-0 items-center gap-2">
                     <span className="flex items-center">
                         <button type="button" onClick={onMoveUp ?? undefined} disabled={!onMoveUp} aria-label={`Move ${label} up`} title="Move up" className="grid size-9 place-items-center rounded-md text-admin-muted hover:bg-admin-surface-alt hover:text-primary disabled:opacity-25 max-sm:size-11"><ArrowUp size={15} aria-hidden="true" /></button>
                         <button type="button" onClick={onMoveDown ?? undefined} disabled={!onMoveDown} aria-label={`Move ${label} down`} title="Move down" className="grid size-9 place-items-center rounded-md text-admin-muted hover:bg-admin-surface-alt hover:text-primary disabled:opacity-25 max-sm:size-11"><ArrowDown size={15} aria-hidden="true" /></button>

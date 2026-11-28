@@ -163,6 +163,28 @@ router.put('/products/:id', asyncRoute(async (req, res) => {
     sendJson(res, updated);
 }, 'Failed to update product'));
 
+// Quick stock update from the product list: only the counts change, nothing else on the product.
+router.put('/products/:id/stock', asyncRoute(async (req, res) => {
+    requireAdmin(req);
+    const body = req.body || {};
+    const product = await repo.getById(req.params.id);
+    if (!product) return sendError(res, 'Product not found', 404);
+    const count = (value, label) => assertWhole(value, label, { min: 0, max: 1000000 });
+
+    if (product.variants?.length > 0) {
+        const list = Array.isArray(body.variants) ? body.variants : [];
+        if (list.length === 0) return sendError(res, 'Enter the stock for each pack size', 400);
+        const known = new Map(product.variants.map((v) => [v.id, v.label]));
+        const variants = list.map((v) => {
+            const id = String(v?.id || '');
+            if (!known.has(id)) throw new HttpError('That pack size is no longer on this product. Close and open it again.', 400);
+            return { id, stock: count(v.stock, `Stock for ${known.get(id)}`) };
+        });
+        return sendJson(res, await repo.setStock(product.id, { variants }));
+    }
+    return sendJson(res, await repo.setStock(product.id, { stock: count(body.stock, 'Stock') }));
+}, 'Failed to update stock'));
+
 router.delete('/products/:id', asyncRoute(async (req, res) => {
     requireAdmin(req);
     const deleted = await repo.delete(req.params.id);
