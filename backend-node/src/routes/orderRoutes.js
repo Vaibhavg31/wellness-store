@@ -8,6 +8,7 @@ import { exportTablePdf } from '../lib/exportHelper.js';
 import { revenueForOrder } from '../lib/orderRevenue.js';
 import * as addressBookHelper from '../lib/addressBookHelper.js';
 import { validateAddress } from '../lib/addressHelper.js';
+import { assertText, isPersonName, isValidEmail } from '../lib/validate.js';
 import * as otpConfig from '../lib/otpConfig.js';
 import { isOtpEnabled } from '../lib/servicesConfig.js';
 import { isEmailVerified } from './authRoutes.js';
@@ -494,10 +495,22 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
     const name = String(shipping.name || '').trim();
     const phone = String(shipping.phone || '').trim();
     if (!name || !phone) return sendError(res, 'Customer name and phone are required', 400);
+    // The same rules the storefront form follows: a name is letters only, a phone number is 10 digits, a PIN code is 6 digits.
+    if (!isPersonName(name)) return sendError(res, 'Customer name can have letters only (no numbers or symbols)', 400);
+    if (/[^ds+()-]/.test(phone) || phone.replace(/D/g, '').slice(-10).length !== 10) return sendError(res, 'Enter a valid 10-digit mobile number', 400);
+    const extraAddress = validateAddress({ name, address: shipping.address || 'x', city: shipping.city || 'x', state: shipping.state || 'x', pincode: shipping.pincode || '000000', landmark: shipping.landmark, phone });
+    if (shipping.city && extraAddress.city) return sendError(res, extraAddress.city, 400);
+    if (shipping.state && extraAddress.state) return sendError(res, extraAddress.state, 400);
+    if (shipping.pincode && extraAddress.pincode) return sendError(res, extraAddress.pincode, 400);
+    const directEmail = String(body.email || shipping.email || '').trim();
+    if (directEmail && !isValidEmail(directEmail)) return sendError(res, 'Enter a valid email address', 400);
+    for (const [value, label, max] of [[body.trackingNumber, 'Tracking number', 100], [body.carrier, 'Carrier', 100], [body.adminNotes, 'Admin notes', 2000]]) assertText(value, label, max);
 
     const discountAmount = Math.max(0, Number(body.discountAmount || 0));
     const deliveryFee = Math.max(0, Number(body.deliveryFee || 0));
     if (!Number.isFinite(discountAmount) || !Number.isFinite(deliveryFee)) return sendError(res, 'Discount and delivery fee must be numbers', 400);
+    if (discountAmount > subtotal) return sendError(res, 'The discount cannot be more than the items total', 400);
+    if (deliveryFee > 100000) return sendError(res, 'Delivery fee looks too high', 400);
     const total = Math.round(Math.max(0, subtotal - discountAmount + deliveryFee) * 100) / 100;
 
     const payment = String(body.payment || 'cod').toLowerCase();
