@@ -24,6 +24,7 @@ async function assertValidBundle(fields, current = null) {
     const type = fields.discountType ?? current?.discountType ?? 'percent';
     const discount = 'discountValue' in fields ? fields.discountValue : (current?.discountValue ?? 0);
     const value = assertAmount(discount, 'Discount', { min: 0, max: type === 'percent' ? 100 : 1000000 });
+    if (type !== 'percent' && !Number.isInteger(value)) throw new HttpError('A flat bundle discount must be in whole rupees (no paise)', 400);
     if (type === 'percent' && value >= 100) throw new HttpError('A percentage discount must be below 100% (a bundle cannot be free)', 400);
 
     let lines = null;

@@ -19,6 +19,7 @@ function validate(body, { creating }) {
     const kind = body.kind;
     if (kind === 'mix_match' && (creating || 'price' in body)) {
         if (!(Number(body.price) > 0)) throw new HttpError('A "pick any" offer needs the price for the whole box', 400);
+        if (!Number.isInteger(Number(body.price))) throw new HttpError('The box price must be in whole rupees (no paise)', 400);
     }
     if (kind === 'bogo' && (creating || 'productIds' in body) && !(body.productIds ?? []).length) {
         throw new HttpError('Add at least one product to a "buy 1 get 1" offer', 400);

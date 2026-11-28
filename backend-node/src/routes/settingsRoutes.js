@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin } from '../lib/auth.js';
 import { asyncRoute, sendJson, HttpError } from '../lib/response.js';
-import { assertText, assertWhole, assertAmount, assertImageUrl, assertLink, isValidEmail } from '../lib/validate.js';
+import { assertText, assertWhole, assertRupees, assertImageUrl, assertLink, isValidEmail } from '../lib/validate.js';
 import { resetClubConfigCache } from '../lib/club.js';
 import { SettingsRepository } from '../repositories/settingsRepository.js';
 import { googleClientId } from '../lib/servicesConfig.js';
@@ -65,8 +65,8 @@ function assertValidSettings(c) {
 
     const delivery = sectionOf(c, 'delivery');
     if (delivery) {
-        if ('fee' in delivery) assertAmount(delivery.fee, 'Delivery fee', { min: 0, max: 100000 });
-        if ('freeThreshold' in delivery) assertAmount(delivery.freeThreshold, 'Free-delivery amount', { min: 0, max: 10000000 });
+        if ('fee' in delivery) assertRupees(delivery.fee, 'Delivery fee', { min: 0, max: 100000 });
+        if ('freeThreshold' in delivery) assertRupees(delivery.freeThreshold, 'Free-delivery amount', { min: 0, max: 10000000 });
         if ('returnDays' in delivery) assertWhole(delivery.returnDays, 'Return days', { min: 0, max: 365 });
     }
 

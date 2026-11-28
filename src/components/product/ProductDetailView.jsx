@@ -201,6 +201,7 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                             {discount > 0 && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-caption font-semibold text-primary-deep">{discount}% off</span>}
                             {youSave > 0 && <span className="text-small font-medium text-success">You save {formatPrice(youSave)}</span>}
                             <ClubPrice memberPrice={memberPrice} className="py-1" />
+                            <p className="basis-full text-caption text-muted">MRP inclusive of all taxes</p>
                         </div>
 
                         {hasVariants && (

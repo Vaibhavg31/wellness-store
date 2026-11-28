@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     AlertCircle,
@@ -19,6 +19,7 @@ import {
     Trash2,
     Upload,
     X,
+    ChevronDown,
 } from 'lucide-react';
 import { api, imageUrl } from '@/services/api';
 import BannerManager from '@/components/admin/BannerManager';
@@ -31,6 +32,8 @@ import ProductContentEditor from '@/components/admin/ProductContentEditor';
 import ProductExtrasEditor from '@/components/admin/ProductExtrasEditor';
 import ProductPreviewDrawer from '@/components/admin/ProductPreviewDrawer';
 import { draftToProduct } from '@/utils/productDraft';
+import { AdminTabs } from '@/components/admin/AdminUi';
+import ReadyChecklist from '@/components/admin/ReadyChecklist';
 import {
     fieldClass,
     FormLabel,
@@ -157,6 +160,16 @@ export default function AdminProductFormPage() {
     const [error, setError] = useState('');
     const [optional, setOptional] = useState(DEFAULT_OPTIONAL);
     const [previewOpen, setPreviewOpen] = useState(false);
+    const [section, setSection] = useState('basics');
+    const errorRef = useRef(null);
+    // Everything a product needs is on the first tab: show the message there, in view.
+    useEffect(() => {
+        if (!error) return undefined;
+        setSection('basics');
+        // After the tab has changed: scrolling at once aimed at the old layout and stopped short of the message.
+        const frame = requestAnimationFrame(() => requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' })));
+        return () => cancelAnimationFrame(frame);
+    }, [error]);
 
     const setOptionalSection = (key, value) => {
         setOptional((o) => ({ ...o, [key]: value }));
@@ -259,6 +272,21 @@ export default function AdminProductFormPage() {
         () => (previewOpen ? draftToProduct(form, { variantsOn: optional.variants }) : { product: null, missing: [] }),
         [previewOpen, form, optional.variants],
     );
+
+    const priced = optional.variants
+        ? form.variants.length >= 2 && form.variants.every((v) => v.label.trim() && Number(v.price) > 0)
+        : Number(form.price) > 0 && Number(form.originalPrice) > 0;
+    const stocked = optional.variants
+        ? form.variants.length > 0 && form.variants.every((v) => String(v.stock).trim() !== '')
+        : String(form.stock).trim() !== '';
+    const checklist = [
+        { label: 'Name', done: Boolean(String(form.title).trim()) },
+        { label: 'Description', done: Boolean(String(form.description).trim()) },
+        { label: 'Category', done: Boolean(form.category) },
+        { label: 'Photo', done: form.images?.length > 0 },
+        { label: 'Price', done: priced },
+        { label: 'Stock', done: stocked },
+    ];
 
     const handleImageUpload = async (e) => {
         if (!adminToken || !e.target.files?.length) return;
@@ -443,7 +471,7 @@ export default function AdminProductFormPage() {
             return;
         }
         if (!Number.isFinite(originalPrice) || originalPrice <= 0) {
-            setError('Please enter a valid original price greater than 0.');
+            setError('Please enter the MRP (a number greater than 0).');
             return;
         }
         if (!Number.isFinite(stock) || stock < 0) {
@@ -567,14 +595,28 @@ export default function AdminProductFormPage() {
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <AdminTabs
+                label="Parts of the product"
+                value={section}
+                onChange={setSection}
+                tabs={[
+                    { value: 'basics', label: '1. Basics' },
+                    { value: 'page', label: '2. Product page' },
+                    { value: 'selling', label: '3. Labels' },
+                ]}
+            />
+
+            {/* noValidate: the checks below name the problem in words, and a required box on another tab cannot block the button silently. */}
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {error && (
-                    <div className="p-4 rounded-xl bg-danger-tint border border-danger/30 text-danger text-sm flex gap-3">
+                    <div ref={errorRef} role="alert" className="scroll-mt-24 p-4 rounded-xl bg-danger-tint border border-danger/30 text-danger text-sm flex gap-3">
                         <AlertCircle size={18} className="flex-shrink-0" />
                         <span>{error}</span>
                     </div>
                 )}
 
+                <div hidden={section !== 'basics'} className="space-y-4">
+                <ReadyChecklist items={checklist} />
                 <FormSection>
                     <SectionHeader
                         icon={Package}
@@ -619,263 +661,6 @@ export default function AdminProductFormPage() {
                             </select>
                         </div>
                     </div>
-                </FormSection>
-
-                <FormSection>
-                    <SectionHeader
-                        icon={Tag}
-                        title="Pricing & stock"
-                        description={optional.variants
-                            ? 'Managed per option below — this product has multiple variants'
-                            : 'Sale price, MRP, and inventory'}
-                    />
-                    {!optional.variants && (
-                        <div className="grid sm:grid-cols-3 gap-3">
-                            <div>
-                                <FormLabel required>Price (₹)</FormLabel>
-                                <RuleInput
-                                    kind="amount"
-                                    type="number"
-                                    min="1"
-                                    value={form.price}
-                                    onChange={(e) => update('price', e.target.value)}
-                                    className={fieldClass}
-                                    placeholder="2499"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <FormLabel required>Original price (₹)</FormLabel>
-                                <RuleInput
-                                    kind="amount"
-                                    type="number"
-                                    min="1"
-                                    value={form.originalPrice}
-                                    onChange={(e) => update('originalPrice', e.target.value)}
-                                    className={fieldClass}
-                                    placeholder="3499"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <FormLabel required>Stock</FormLabel>
-                                <RuleInput
-                                    kind="integer"
-                                    type="number"
-                                    min="0"
-                                    value={form.stock}
-                                    onChange={(e) => update('stock', e.target.value)}
-                                    className={fieldClass}
-                                    placeholder="10"
-                                    required
-                                />
-                            </div>
-                        </div>
-                    )}
-                    {Number.isFinite(price) && price > 0 && Number.isFinite(originalPrice) && originalPrice > 0 && (
-                        <div className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                            <span className="text-admin-muted">
-                                {optional.variants ? `Customer sees (default: "${defaultVariant?.label || '—'}")` : 'Customer sees'}
-                            </span>
-                            <div className="flex items-center gap-3">
-                                <span className="font-semibold text-ink">{formatPrice(price)}</span>
-                                {originalPrice > price && (
-                                    <>
-                                        <span className="text-admin-muted line-through">{formatPrice(originalPrice)}</span>
-                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                                            {computedDiscount}% off
-                                        </span>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-                    <OptionalSection
-                        icon={Boxes}
-                        title="Variants (sizes, packs, durations…)"
-                        description="One product, multiple buyable options — different sizes (Small/Medium/Large, 100ml/250ml/500ml), pack counts, or durations (1/3/6 Month Supply) — each with its own price and stock. The customer picks one on the product page; everything else about the product (photos, description, category) stays shared."
-                        enabled={optional.variants}
-                        onToggle={toggleVariantsSection}
-                    >
-                        <p className="text-xs text-admin-muted -mt-1">
-                            No need to upload separate photos per option — every variant shows the same photos you set above by default. Pick a different cover photo per option below only if it genuinely looks different (e.g. a different color).
-                        </p>
-                        <div className="space-y-3">
-                            {form.variants.map((v, i) => (
-                                <div key={v.key} className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 sm:p-4 space-y-3">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <button
-                                            type="button"
-                                            onClick={() => setDefaultVariant(i)}
-                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-                                                v.isDefault
-                                                    ? 'bg-primary text-canvas border-primary'
-                                                    : 'border-admin-border text-admin-muted hover:border-primary/40 bg-white'
-                                            }`}
-                                            title="Pre-selected option on the product page"
-                                        >
-                                            <Star size={11} fill={v.isDefault ? 'currentColor' : 'none'} />
-                                            {v.isDefault ? 'Default option' : 'Set as default'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => removeVariant(i)}
-                                            className="p-1.5 rounded-lg text-danger hover:bg-danger-tint shrink-0"
-                                            aria-label="Remove option"
-                                        >
-                                            <Trash2 size={15} />
-                                        </button>
-                                    </div>
-
-                                    <div className="grid sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <FormLabel required>Label</FormLabel>
-                                            <input
-                                                value={v.label}
-                                                onChange={(e) => updateVariant(i, { label: e.target.value })}
-                                                className={fieldClass}
-                                                placeholder={VARIANT_LABEL_PLACEHOLDERS[i % VARIANT_LABEL_PLACEHOLDERS.length]}
-                                                required
-                                            />
-                                        </div>
-                                        <div>
-                                            <FormLabel>Size / quantity label</FormLabel>
-                                            <input
-                                                value={v.netQuantity}
-                                                onChange={(e) => updateVariant(i, { netQuantity: e.target.value })}
-                                                className={fieldClass}
-                                                placeholder="e.g. 250ml, 60 capsules, 180g"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="grid gap-3 sm:grid-cols-3">
-                                        <div>
-                                            <FormLabel>Bottles / packs in this option</FormLabel>
-                                            <RuleInput kind="integer" type="number" min="1" max="12" value={v.units} onChange={(e) => updateVariant(i, { units: e.target.value })} className={fieldClass} />
-                                            <p className="mt-1 text-xs text-admin-muted">Shown as that many bottles on the card.</p>
-                                        </div>
-                                        <div>
-                                            <FormLabel>Ribbon (optional)</FormLabel>
-                                            <input value={v.tag} maxLength={40} onChange={(e) => updateVariant(i, { tag: e.target.value })} className={fieldClass} placeholder="e.g. Super saver" />
-                                        </div>
-                                        <div>
-                                            <FormLabel>Club price (₹, optional)</FormLabel>
-                                            <RuleInput kind="amount" type="number" min="0" value={v.clubPrice} onChange={(e) => updateVariant(i, { clubPrice: e.target.value })} className={fieldClass} placeholder="Automatic" />
-                                        </div>
-                                    </div>
-
-                                    {form.images.length > 0 && (
-                                        <div>
-                                            <FormLabel>Cover photo for this option</FormLabel>
-                                            <div className="flex flex-wrap gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => updateVariant(i, { image: '' })}
-                                                    className={`px-3 py-2 rounded-lg border text-xs transition-colors ${
-                                                        !v.image ? 'border-primary bg-primary/5 text-primary' : 'border-admin-border text-admin-muted hover:border-primary/30'
-                                                    }`}
-                                                >
-                                                    Same as product
-                                                </button>
-                                                {form.images.map((img) => (
-                                                    <button
-                                                        key={img}
-                                                        type="button"
-                                                        onClick={() => updateVariant(i, { image: img })}
-                                                        className={`w-11 h-11 rounded-lg overflow-hidden border-2 transition-colors shrink-0 ${
-                                                            v.image === img ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'
-                                                        }`}
-                                                        title="Use this photo for this option"
-                                                    >
-                                                        <img src={imageUrl(img)} alt="" className="w-full h-full object-cover" />
-                                                    </button>
-                                                ))}
-                                                {v.image && !form.images.includes(v.image) && (
-                                                    <button
-                                                        type="button"
-                                                        className="w-11 h-11 rounded-lg overflow-hidden border-2 border-primary shrink-0"
-                                                        title="This option's own uploaded photo"
-                                                    >
-                                                        <img src={imageUrl(v.image)} alt="" className="w-full h-full object-cover" />
-                                                    </button>
-                                                )}
-                                                <label
-                                                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed text-xs cursor-pointer transition-colors ${
-                                                        uploadingVariantPhoto === i
-                                                            ? 'border-admin-border text-admin-muted pointer-events-none'
-                                                            : 'border-primary/40 text-primary hover:bg-primary/5'
-                                                    }`}
-                                                >
-                                                    <Upload size={12} />
-                                                    {uploadingVariantPhoto === i ? 'Uploading…' : 'Upload new'}
-                                                    <input
-                                                        type="file"
-                                                        accept="image/*"
-                                                        className="hidden"
-                                                        onChange={(e) => handleVariantPhotoUpload(i, e)}
-                                                        disabled={uploadingVariantPhoto === i}
-                                                    />
-                                                </label>
-                                            </div>
-                                            <p className="text-[11px] text-admin-muted mt-1.5">
-                                                Pick one of the photos above, or upload a photo just for this option (e.g. a different color) — it won't be added to the main gallery.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    <div className="grid sm:grid-cols-3 gap-3">
-                                        <div>
-                                            <FormLabel required>Price (₹)</FormLabel>
-                                            <RuleInput
-                                                kind="amount"
-                                                type="number"
-                                                min="1"
-                                                value={v.price}
-                                                onChange={(e) => updateVariant(i, { price: e.target.value })}
-                                                className={fieldClass}
-                                                placeholder="1799"
-                                                required
-                                            />
-                                        </div>
-                                        <div>
-                                            <FormLabel>Original price (₹)</FormLabel>
-                                            <RuleInput
-                                                kind="amount"
-                                                type="number"
-                                                min="1"
-                                                value={v.originalPrice}
-                                                onChange={(e) => updateVariant(i, { originalPrice: e.target.value })}
-                                                className={fieldClass}
-                                                placeholder="2697"
-                                            />
-                                        </div>
-                                        <div>
-                                            <FormLabel required>Stock</FormLabel>
-                                            <RuleInput
-                                                kind="integer"
-                                                type="number"
-                                                min="0"
-                                                value={v.stock}
-                                                onChange={(e) => updateVariant(i, { stock: e.target.value })}
-                                                className={fieldClass}
-                                                placeholder="40"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={addVariant}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20"
-                        >
-                            <Plus size={14} /> Add option
-                        </button>
-                    </OptionalSection>
                 </FormSection>
 
                 <FormSection>
@@ -949,11 +734,265 @@ export default function AdminProductFormPage() {
 
                 <FormSection>
                     <SectionHeader
-                        icon={Layers}
-                        title="Store settings"
-                        description="Visibility and optional extras"
+                        icon={Tag}
+                        title="Pricing & stock"
+                        description={optional.variants
+                            ? 'Managed per option below — this product has multiple variants'
+                            : 'Sale price, MRP, and inventory'}
                     />
+                    {!optional.variants && (
+                        <div className="grid sm:grid-cols-3 gap-3">
+                            <div>
+                                <FormLabel required>Price (₹)</FormLabel>
+                                <RuleInput
+                                    kind="integer"
+                                    type="number"
+                                    min="1"
+                                    value={form.price}
+                                    onChange={(e) => update('price', e.target.value)}
+                                    className={fieldClass}
+                                    placeholder="2499"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <FormLabel required>MRP (₹, shown crossed out)</FormLabel>
+                                <RuleInput
+                                    kind="integer"
+                                    type="number"
+                                    min="1"
+                                    value={form.originalPrice}
+                                    onChange={(e) => update('originalPrice', e.target.value)}
+                                    className={fieldClass}
+                                    placeholder="3499"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <FormLabel required>Stock</FormLabel>
+                                <RuleInput
+                                    kind="integer"
+                                    type="number"
+                                    min="0"
+                                    value={form.stock}
+                                    onChange={(e) => update('stock', e.target.value)}
+                                    className={fieldClass}
+                                    placeholder="10"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    )}
+                    {Number.isFinite(price) && price > 0 && Number.isFinite(originalPrice) && originalPrice > 0 && (
+                        <div className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <span className="text-admin-muted">
+                                {optional.variants ? `Customer sees (default: "${defaultVariant?.label || '—'}")` : 'Customer sees'}
+                            </span>
+                            <div className="flex items-center gap-3">
+                                <span className="font-semibold text-ink">{formatPrice(price)}</span>
+                                {originalPrice > price && (
+                                    <>
+                                        <span className="text-admin-muted line-through">{formatPrice(originalPrice)}</span>
+                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                                            {computedDiscount}% off
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
 
+                    <OptionalSection
+                        icon={Boxes}
+                        title="Sold in more than one size?"
+                        description="Switch on to give each size or pack (250 ml, 500 ml, 3-month supply) its own price and stock. Photos and description are shared."
+                        enabled={optional.variants}
+                        onToggle={toggleVariantsSection}
+                    >
+                        <div className="space-y-3">
+                            {form.variants.map((v, i) => (
+                                <div key={v.key} className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 sm:p-4 space-y-3">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => setDefaultVariant(i)}
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                                                v.isDefault
+                                                    ? 'bg-primary text-canvas border-primary'
+                                                    : 'border-admin-border text-admin-muted hover:border-primary/40 bg-white'
+                                            }`}
+                                            title="Pre-selected option on the product page"
+                                        >
+                                            <Star size={11} fill={v.isDefault ? 'currentColor' : 'none'} />
+                                            {v.isDefault ? 'Shown first' : 'Show this first'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeVariant(i)}
+                                            className="p-1.5 rounded-lg text-danger hover:bg-danger-tint shrink-0"
+                                            aria-label="Remove option"
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                        <div className="col-span-2 lg:col-span-1">
+                                            <FormLabel required>Size name</FormLabel>
+                                            <input
+                                                value={v.label}
+                                                onChange={(e) => updateVariant(i, { label: e.target.value })}
+                                                className={fieldClass}
+                                                placeholder={VARIANT_LABEL_PLACEHOLDERS[i % VARIANT_LABEL_PLACEHOLDERS.length]}
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <FormLabel required>Price (₹)</FormLabel>
+                                            <RuleInput
+                                                kind="integer"
+                                                type="number"
+                                                min="1"
+                                                value={v.price}
+                                                onChange={(e) => updateVariant(i, { price: e.target.value })}
+                                                className={fieldClass}
+                                                placeholder="1799"
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <FormLabel>MRP (₹)</FormLabel>
+                                            <RuleInput
+                                                kind="integer"
+                                                type="number"
+                                                min="1"
+                                                value={v.originalPrice}
+                                                onChange={(e) => updateVariant(i, { originalPrice: e.target.value })}
+                                                className={fieldClass}
+                                                placeholder="2697"
+                                            />
+                                        </div>
+                                        <div>
+                                            <FormLabel required>Stock</FormLabel>
+                                            <RuleInput
+                                                kind="integer"
+                                                type="number"
+                                                min="0"
+                                                value={v.stock}
+                                                onChange={(e) => updateVariant(i, { stock: e.target.value })}
+                                                className={fieldClass}
+                                                placeholder="40"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <details className="group rounded-lg border border-admin-border-light bg-white">
+                                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-primary">
+                                            <span>More options<span className="ml-1.5 font-normal text-admin-muted">{[v.netQuantity, v.tag, Number(v.clubPrice) > 0 ? `Club ₹${v.clubPrice}` : '', v.image ? 'own photo' : ''].filter(Boolean).join(' · ') || 'size text, ribbon, club price, photo'}</span></span>
+                                            <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                        </summary>
+                                        <div className="space-y-3 border-t border-admin-border-light p-3">
+                                    <div>
+                                            <FormLabel>Size / quantity label</FormLabel>
+                                            <input
+                                                value={v.netQuantity}
+                                                onChange={(e) => updateVariant(i, { netQuantity: e.target.value })}
+                                                className={fieldClass}
+                                                placeholder="e.g. 250ml, 60 capsules, 180g"
+                                            />
+                                    </div>
+                                    <div className="grid gap-3 sm:grid-cols-3">
+                                        <div>
+                                            <FormLabel>Bottles / packs in this option</FormLabel>
+                                            <RuleInput kind="integer" type="number" min="1" max="12" value={v.units} onChange={(e) => updateVariant(i, { units: e.target.value })} className={fieldClass} />
+                                            <p className="mt-1 text-xs text-admin-muted">Shown as that many bottles on the card.</p>
+                                        </div>
+                                        <div>
+                                            <FormLabel>Ribbon (optional)</FormLabel>
+                                            <input value={v.tag} maxLength={40} onChange={(e) => updateVariant(i, { tag: e.target.value })} className={fieldClass} placeholder="e.g. Super saver" />
+                                        </div>
+                                        <div>
+                                            <FormLabel>Club price (₹, optional)</FormLabel>
+                                            <RuleInput kind="integer" type="number" min="0" value={v.clubPrice} onChange={(e) => updateVariant(i, { clubPrice: e.target.value })} className={fieldClass} placeholder="Automatic" />
+                                        </div>
+                                    </div>
+
+                                    {form.images.length > 0 && (
+                                        <div>
+                                            <FormLabel>Cover photo for this option</FormLabel>
+                                            <div className="flex flex-wrap gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updateVariant(i, { image: '' })}
+                                                    className={`px-3 py-2 rounded-lg border text-xs transition-colors ${
+                                                        !v.image ? 'border-primary bg-primary/5 text-primary' : 'border-admin-border text-admin-muted hover:border-primary/30'
+                                                    }`}
+                                                >
+                                                    Same as product
+                                                </button>
+                                                {form.images.map((img) => (
+                                                    <button
+                                                        key={img}
+                                                        type="button"
+                                                        onClick={() => updateVariant(i, { image: img })}
+                                                        className={`w-11 h-11 rounded-lg overflow-hidden border-2 transition-colors shrink-0 ${
+                                                            v.image === img ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'
+                                                        }`}
+                                                        title="Use this photo for this option"
+                                                    >
+                                                        <img src={imageUrl(img)} alt="" className="w-full h-full object-cover" />
+                                                    </button>
+                                                ))}
+                                                {v.image && !form.images.includes(v.image) && (
+                                                    <button
+                                                        type="button"
+                                                        className="w-11 h-11 rounded-lg overflow-hidden border-2 border-primary shrink-0"
+                                                        title="This option's own uploaded photo"
+                                                    >
+                                                        <img src={imageUrl(v.image)} alt="" className="w-full h-full object-cover" />
+                                                    </button>
+                                                )}
+                                                <label
+                                                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed text-xs cursor-pointer transition-colors ${
+                                                        uploadingVariantPhoto === i
+                                                            ? 'border-admin-border text-admin-muted pointer-events-none'
+                                                            : 'border-primary/40 text-primary hover:bg-primary/5'
+                                                    }`}
+                                                >
+                                                    <Upload size={12} />
+                                                    {uploadingVariantPhoto === i ? 'Uploading…' : 'Upload new'}
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={(e) => handleVariantPhotoUpload(i, e)}
+                                                        disabled={uploadingVariantPhoto === i}
+                                                    />
+                                                </label>
+                                            </div>
+                                            <p className="text-[11px] text-admin-muted mt-1.5">
+                                                Pick one of the photos above, or upload a photo just for this option (e.g. a different color) — it won't be added to the main gallery.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                        </div>
+                                    </details>
+                                </div>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={addVariant}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20"
+                        >
+                            <Plus size={14} /> Add option
+                        </button>
+                    </OptionalSection>
+                </FormSection>
+
+                <FormSection>
+                    <SectionHeader icon={Eye} title="Show on the store" description="You can also switch this from the product list." />
                     <div>
                         <FormLabel>Visibility</FormLabel>
                         <div className="grid sm:grid-cols-2 gap-3">
@@ -983,6 +1022,88 @@ export default function AdminProductFormPage() {
                             </button>
                         </div>
                     </div>
+
+                </FormSection>
+
+                </div>
+
+                <div hidden={section !== 'page'} className="space-y-4">
+                <FormSection>
+                    <SectionHeader
+                        icon={ListChecks}
+                        title="What the product page says"
+                        description="All optional. Each block appears on the product page only when you switch it on and fill it."
+                    />
+                    <OptionalSection
+                        icon={ListChecks}
+                        title="Product features"
+                        description="Bullet points shown on the product page"
+                        enabled={optional.features}
+                        onToggle={(v) => setOptionalSection('features', v)}
+                    >
+                        <div className="space-y-2">
+                            {form.features.map((feat, i) => (
+                                <div key={i} className="flex gap-2">
+                                    <input
+                                        value={feat}
+                                        onChange={(e) => {
+                                            const next = [...form.features];
+                                            next[i] = e.target.value;
+                                            update('features', next);
+                                        }}
+                                        className={fieldClass}
+                                        placeholder={`Feature ${i + 1}`}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => update('features', form.features.filter((_, j) => j !== i))}
+                                        className="p-2.5 rounded-lg text-danger hover:bg-danger-tint shrink-0"
+                                        aria-label="Remove feature"
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => update('features', [...form.features, ''])}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20"
+                        >
+                            <Plus size={14} /> Add feature
+                        </button>
+                    </OptionalSection>
+
+                    <ProductContentEditor form={form} update={update} optional={optional} setOptional={setOptionalSection} adminToken={adminToken} />
+
+                    <ProductExtrasEditor form={form} update={update} siteContent={siteContent} adminToken={adminToken} basePrice={price} />
+
+                </FormSection>
+
+                <FormSection>
+                    <SectionHeader
+                        icon={ImageIcon}
+                        title="Product page banners"
+                        description="Promo images shown only on this product's own page — separate from the homepage banner sections"
+                    />
+                    {isNew ? (
+                        <p className="text-sm text-admin-muted bg-admin-surface-alt border border-admin-border-light rounded-xl p-4">
+                            Save this product first — page banners are attached to a real product id.
+                        </p>
+                    ) : (
+                        <BannerManager productId={id} />
+                    )}
+                </FormSection>
+
+                </div>
+
+                <div hidden={section !== 'selling'} className="space-y-4">
+                <FormSection>
+                    <SectionHeader
+                        icon={Layers}
+                        title="Labels, badges & payment"
+                        description="All optional. Switch on only what this product needs."
+                    />
 
                     <OptionalSection
                         icon={Sparkles}
@@ -1176,50 +1297,6 @@ export default function AdminProductFormPage() {
                     </OptionalSection>
 
                     <OptionalSection
-                        icon={ListChecks}
-                        title="Product features"
-                        description="Bullet points shown on the product page"
-                        enabled={optional.features}
-                        onToggle={(v) => setOptionalSection('features', v)}
-                    >
-                        <div className="space-y-2">
-                            {form.features.map((feat, i) => (
-                                <div key={i} className="flex gap-2">
-                                    <input
-                                        value={feat}
-                                        onChange={(e) => {
-                                            const next = [...form.features];
-                                            next[i] = e.target.value;
-                                            update('features', next);
-                                        }}
-                                        className={fieldClass}
-                                        placeholder={`Feature ${i + 1}`}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => update('features', form.features.filter((_, j) => j !== i))}
-                                        className="p-2.5 rounded-lg text-danger hover:bg-danger-tint shrink-0"
-                                        aria-label="Remove feature"
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => update('features', [...form.features, ''])}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20"
-                        >
-                            <Plus size={14} /> Add feature
-                        </button>
-                    </OptionalSection>
-
-                    <ProductContentEditor form={form} update={update} optional={optional} setOptional={setOptionalSection} adminToken={adminToken} />
-
-                    <ProductExtrasEditor form={form} update={update} siteContent={siteContent} adminToken={adminToken} basePrice={price} />
-
-                    <OptionalSection
                         icon={CreditCard}
                         title="Payment options"
                         description="COD and online checkout for this product"
@@ -1255,20 +1332,7 @@ export default function AdminProductFormPage() {
                     </OptionalSection>
                 </FormSection>
 
-                <FormSection>
-                    <SectionHeader
-                        icon={ImageIcon}
-                        title="Product page banners"
-                        description="Promo images shown only on this product's own page — separate from the homepage banner sections"
-                    />
-                    {isNew ? (
-                        <p className="text-sm text-admin-muted bg-admin-surface-alt border border-admin-border-light rounded-xl p-4">
-                            Save this product first — page banners are attached to a real product id.
-                        </p>
-                    ) : (
-                        <BannerManager productId={id} />
-                    )}
-                </FormSection>
+                </div>
 
                 {/* One slim bar with the two things you can do here. (It used to repeat the price, category and image count that are
                     already on the page, and a second "Preview page" button that is already at the top.) */}

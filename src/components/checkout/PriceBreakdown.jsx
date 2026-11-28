@@ -83,6 +83,7 @@ export default function PriceBreakdown({ showUpsell = true, totalClassName = 'te
                 <span className="text-base font-sans font-semibold text-ink">Total amount</span>
                 <span className={totalClassName}>{formatPrice(total)}</span>
             </div>
+            <p className="-mt-2 text-right text-caption text-muted">Inclusive of all taxes</p>
             {eta && <p className="flex items-center gap-2 text-caption text-muted"><Truck size={13} className="text-primary" aria-hidden="true" /> Estimated delivery {eta}</p>}
         </div>
     );

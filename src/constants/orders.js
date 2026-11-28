@@ -1,3 +1,4 @@
+import { formatPrice } from '../utils/formatPrice.js';
 /** Single source of truth for order statuses across admin & customer UIs */
 
 export const ORDER_STATUSES = [
@@ -135,6 +136,12 @@ export function paymentLabel(order) {
         return 'Waiting for payment';
     }
     return refund ? `COD · ${refund}` : 'Cash on Delivery';
+}
+
+/** The delivery row of an order: the fee, or "Free" (naming the coupon when a free-delivery coupon is why). */
+export function deliveryText(order) {
+    if (Number(order?.deliveryFee) > 0) return formatPrice(order.deliveryFee);
+    return order?.couponType === 'free_delivery' && order?.couponCode ? `Free with ${order.couponCode}` : 'Free';
 }
 
 export function formatOrderDate(iso, options = {}) {

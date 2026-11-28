@@ -19,6 +19,7 @@ class ApiError extends Error {
         this.email = extra.email;
         this.order = extra.order; // e.g. the order as it now stands, sent with a 409 from the payment routes
         this.usedIn = extra.usedIn; // where a media file is still shown (409 from DELETE /media/:id)
+        this.quote = extra.quote; // the bag re-priced, sent with the 409 when a price changed before an order was placed
     }
 }
 

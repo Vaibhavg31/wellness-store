@@ -208,7 +208,7 @@ export default function AdminOffersPage() {
                     {form.kind === 'mix_match' && (
                         <div className="space-y-4 rounded-xl border border-admin-border bg-admin-surface-alt p-4">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <Input label="Price for the whole box (₹)" kind="amount" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} />
+                                <Input label="Price for the whole box (₹)" kind="integer" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} />
                                 <Input label="Products in a box" kind="integer" type="number" min="2" max="10" value={form.pickCount} onChange={(e) => set({ pickCount: e.target.value })} />
                             </div>
                             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.allProducts} onChange={(e) => set({ allProducts: e.target.checked })} /> Any product can go in the box</label>

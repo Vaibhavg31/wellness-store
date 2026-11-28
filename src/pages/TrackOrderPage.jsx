@@ -8,9 +8,10 @@ import Button from '@/components/ui/Button';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
 import OrderJourney from '@/components/orders/OrderJourney';
 import OrderLineItems from '@/components/orders/OrderLineItems';
+import ParcelDetails from '@/components/orders/ParcelDetails';
 import { api } from '@/services/api';
 import { formatPrice } from '@/utils/formatPrice';
-import { formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
+import { deliveryText, formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
 
 /** Public order lookup: order ID + the email or phone used on the order. No sign-in required. */
 export default function TrackOrderPage() {
@@ -59,13 +60,14 @@ export default function TrackOrderPage() {
                             </div>
 
                             <OrderJourney order={order} />
+                            <ParcelDetails order={order} />
 
                             <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
                                 <OrderLineItems items={order.items} />
                                 <dl className="mt-4 space-y-2 border-t border-line pt-4 text-small">
                                     <div className="flex justify-between text-muted"><dt>Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
                                     {order.discountAmount > 0 && <div className="flex justify-between text-success"><dt>Discount{order.couponCode ? ` (${order.couponCode})` : ''}</dt><dd>−{formatPrice(order.discountAmount)}</dd></div>}
-                                    <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'Free'}</dd></div>
+                                    <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{deliveryText(order)}</dd></div>
                                     <div className="flex justify-between pt-1 font-display text-h4 text-ink"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
                                     <p className="pt-1 text-caption text-muted">{paymentLabel(order)} · Delivering to {[order.shipping.city, order.shipping.state, order.shipping.pincode].filter(Boolean).join(', ')}</p>
                                 </dl>

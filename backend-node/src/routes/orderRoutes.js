@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
-import { requireCustomer, requireAdmin } from '../lib/auth.js';
+import { requireCustomer, requireAdmin, optionalCustomer } from '../lib/auth.js';
 import { asyncRoute, sendJson, sendError, sendCsv, HttpError } from '../lib/response.js';
 import { generateId } from '../lib/db.js';
 import { checkRateLimit } from '../lib/rateLimiter.js';
@@ -374,6 +374,44 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
     return { items: built, subtotal: round2(subtotal) };
 }
 
+/**
+ * What a bag costs, worked out the way it is charged: every line priced from the database, then the coupon, then delivery.
+ * Placing an order and "what will this cost?" (/orders/quote) both use this, so the two can never disagree. A coupon that
+ * does not apply is reported in `couponError` and left out of the figures.
+ */
+async function priceBag(body, userId, who = {}) {
+    const buyer = userId ? await users.getById(userId) : null;
+    const { items, subtotal } = await validateAndBuildItems(body.items, { isMember: Boolean(buyer?.clubMember) });
+    const delivery = await couponService.deliverySettings();
+    const baseDeliveryFee = subtotal >= delivery.freeThreshold ? 0 : delivery.fee;
+    // A coupon only discounts regular-priced lines: offer and bundle lines already carry their own deal.
+    const eligibleSubtotal = CouponService.eligibleSubtotalOf(items);
+
+    const couponCode = CouponService.normalizeCode(body.couponCode || '');
+    const bag = { items, subtotal, couponCode, couponRecord: null, couponType: '', couponError: '', discountAmount: 0, deliveryFee: baseDeliveryFee, deliverySaved: 0 };
+    if (couponCode) {
+        const validation = await couponService.validate(couponCode, subtotal, userId || null, eligibleSubtotal, who);
+        if (!validation.valid) {
+            bag.couponError = validation.message || 'Invalid coupon';
+        } else {
+            bag.couponRecord = await coupons.findByCode(couponCode);
+            const breakdown = validation.breakdown || (await couponService.calculateBreakdown(subtotal, bag.couponRecord || {}, eligibleSubtotal));
+            bag.discountAmount = Number(breakdown.discountAmount || 0);
+            bag.deliveryFee = Number(breakdown.deliveryFee ?? baseDeliveryFee);
+            bag.couponType = breakdown.couponType || '';
+            if (breakdown.freeDeliveryFromCoupon && baseDeliveryFee > 0) bag.deliverySaved = baseDeliveryFee;
+        }
+    }
+    bag.total = round2(Math.max(0, subtotal - bag.discountAmount + bag.deliveryFee));
+    return bag;
+}
+
+/** The priced bag as the shopper may see it. The lines are in the order they were sent. */
+const quoteView = (bag) => ({
+    lines: bag.items.map((i) => ({ productId: i.productId, variantId: i.variantId || null, bundleId: i.bundleId || null, offerId: i.offerId || null, title: i.title, price: i.price, quantity: i.quantity })),
+    subtotal: bag.subtotal, discountAmount: bag.discountAmount, deliveryFee: bag.deliveryFee, total: bag.total, couponCode: bag.couponError ? '' : bag.couponCode, couponError: bag.couponError,
+});
+
 async function buildDirectOrderItems(rawItems) {
     if (rawItems.length === 0) throw new HttpError('At least one item is required', 400);
 
@@ -390,6 +428,7 @@ async function buildDirectOrderItems(rawItems) {
 
         if (!title || !Number.isInteger(qty) || qty < 1) throw new HttpError('Each item needs a title and a whole-number quantity ≥ 1', 400);
         if (!Number.isFinite(price) || price < 0) throw new HttpError('Item price must be a number that is not negative', 400);
+        if (!Number.isInteger(price)) throw new HttpError(`The price of "${title}" must be in whole rupees (no paise)`, 400);
 
         let image = String(line.image || '').trim();
         let isCustom = !productId || productId.startsWith('custom-');
@@ -515,6 +554,7 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
     const discountAmount = Math.max(0, Number(body.discountAmount || 0));
     const deliveryFee = Math.max(0, Number(body.deliveryFee || 0));
     if (!Number.isFinite(discountAmount) || !Number.isFinite(deliveryFee)) return sendError(res, 'Discount and delivery fee must be numbers', 400);
+    if (!Number.isInteger(discountAmount) || !Number.isInteger(deliveryFee)) return sendError(res, 'Discount and delivery fee must be in whole rupees (no paise)', 400);
     if (discountAmount > subtotal) return sendError(res, 'The discount cannot be more than the items total', 400);
     if (deliveryFee > 100000) return sendError(res, 'Delivery fee looks too high', 400);
     const total = Math.round(Math.max(0, subtotal - discountAmount + deliveryFee) * 100) / 100;
@@ -633,10 +673,14 @@ router.put('/orders/:id/details', asyncRoute(async (req, res) => {
 
     const body = req.body || {};
     const changes = { updatedAt: new Date().toISOString() };
-    if ('trackingNumber' in body) changes.trackingNumber = String(body.trackingNumber).trim();
-    if ('carrier' in body) changes.carrier = String(body.carrier).trim();
-    if ('estimatedDelivery' in body) changes.estimatedDelivery = String(body.estimatedDelivery).trim();
-    if ('adminNotes' in body) changes.adminNotes = String(body.adminNotes).trim();
+    // The customer sees the courier, tracking number and expected date, so each is checked before it is saved.
+    for (const [key, label, max] of [['trackingNumber', 'Tracking number', 100], ['carrier', 'Courier name', 100], ['estimatedDelivery', 'Expected delivery date', 20], ['adminNotes', 'Notes', 2000]]) {
+        if (!(key in body)) continue;
+        assertText(body[key] ?? '', label, max);
+        changes[key] = String(body[key] ?? '').trim();
+    }
+    if (changes.trackingNumber && !/^[A-Za-z0-9 ._/#-]+$/.test(changes.trackingNumber)) return sendError(res, 'A tracking number can have letters, numbers, spaces and . _ / # - only', 400);
+    if (changes.estimatedDelivery && !(/^\d{4}-\d{2}-\d{2}$/.test(changes.estimatedDelivery) && !Number.isNaN(Date.parse(changes.estimatedDelivery)))) return sendError(res, 'Choose the expected delivery date from the calendar', 400);
 
     const updated = await repo.update(req.params.id, changes);
     if (!updated) return sendError(res, 'Order not found', 404);
@@ -919,7 +963,11 @@ function publicTrackingView(order) {
         discountAmount: o.discountAmount,
         deliveryFee: o.deliveryFee,
         couponCode: o.couponCode,
+        couponType: o.couponType,
         total: o.total,
+        trackingNumber: o.trackingNumber || '',
+        carrier: o.carrier || '',
+        estimatedDelivery: o.estimatedDelivery || '',
         items: (o.items ?? []).map((i) => ({ title: i.title, image: i.image, quantity: i.quantity, price: i.price, variantLabel: i.variantLabel })),
         shipping: { city: o.shipping?.city ?? '', state: o.shipping?.state ?? '', pincode: o.shipping?.pincode ?? '' },
     };
@@ -1054,6 +1102,18 @@ router.post('/orders/cancel-pending', asyncRoute(async (req, res) => {
     sendJson(res, customerView(result.order));
 }, 'Failed to cancel order'));
 
+// "What will this bag cost?" for the checkout page: the same figures an order would be charged. Nothing is saved.
+router.post('/orders/quote', asyncRoute(async (req, res) => {
+    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    if (!(await checkRateLimit(`quote-${ip}`, 600, 600))) return sendError(res, 'Too many requests. Please try again in a few minutes.', 429);
+    const body = req.body || {};
+    if (!Array.isArray(body.items) || body.items.length === 0) return sendError(res, 'Your bag is empty', 400);
+    if (body.items.length > 100) return sendError(res, 'There are too many items in your bag', 400);
+    const payload = optionalCustomer(req);
+    const userId = payload ? String(payload.userId || '') : '';
+    sendJson(res, quoteView(await priceBag(body, userId, { phone: String(body.phone || '') })));
+}, 'Failed to price your bag'));
+
 router.post('/orders', asyncRoute(async (req, res) => {
     const payload = await requireCustomer(req);
     const body = req.body || {};
@@ -1071,44 +1131,21 @@ router.post('/orders', asyncRoute(async (req, res) => {
     const firstAddressError = Object.values(addressErrors)[0];
     if (firstAddressError) return sendError(res, firstAddressError, 400);
 
-    const buyer = await users.getById(payload.userId || '');
-    const validated = await validateAndBuildItems(body.items, { isMember: Boolean(buyer?.clubMember) });
-    await validatePaymentMethod(payment, validated.items);
-    const { subtotal, items } = validated;
-
     const shipping = body.shipping && typeof body.shipping === 'object' ? body.shipping : {};
+    // The delivery number counts too: a first-order coupon is not given again to a new account that delivers to a number which has ordered before.
+    const bag = await priceBag(body, payload.userId || '', { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || '') });
+    await validatePaymentMethod(payment, bag.items);
     await requireVerifiedEmail(payload.userId || '');
     await requireVerifiedPhone(payload.userId || '', String(shipping.phone || ''));
+    if (bag.couponError) throw new HttpError(bag.couponError, 400);
 
-    const couponCode = CouponService.normalizeCode(body.couponCode || '');
-    let couponRecord = null;
-    let discountAmount = 0;
-    let deliveryFee = 0;
-    let deliverySaved = 0;
-    let couponType = '';
-
-    const deliverySettings = await couponService.deliverySettings();
-    const baseDeliveryFee = subtotal >= deliverySettings.freeThreshold ? 0 : deliverySettings.fee;
-    // A coupon only discounts regular-priced lines: offer and bundle lines already carry their own deal.
-    const eligibleSubtotal = CouponService.eligibleSubtotalOf(items);
-
-    if (couponCode) {
-        // The delivery number counts too: a first-order coupon is not given again to a new account that delivers to a number which has ordered before.
-        const validation = await couponService.validate(couponCode, subtotal, payload.userId || '', eligibleSubtotal, { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || '') });
-        if (!validation.valid) throw new HttpError(validation.message || 'Invalid coupon', 400);
-
-        couponRecord = await coupons.findByCode(couponCode);
-        const breakdown = validation.breakdown || (await couponService.calculateBreakdown(subtotal, couponRecord || {}, eligibleSubtotal));
-        discountAmount = Number(breakdown.discountAmount || 0);
-        deliveryFee = Number(breakdown.deliveryFee ?? baseDeliveryFee);
-        couponType = breakdown.couponType || '';
-
-        if (breakdown.freeDeliveryFromCoupon && baseDeliveryFee > 0) deliverySaved = baseDeliveryFee;
-    } else {
-        deliveryFee = baseDeliveryFee;
+    const { items, subtotal, couponCode, couponRecord, couponType, discountAmount, deliveryFee, deliverySaved, total } = bag;
+    // The storefront sends the total it showed. If a price changed since (an offer ended, the shop edited a price), the shopper
+    // is shown the new figures and asked to confirm, instead of being charged an amount they never saw.
+    const expected = Number(body.expectedTotal);
+    if (body.expectedTotal !== undefined && body.expectedTotal !== null && Number.isFinite(expected) && Math.abs(expected - total) >= 0.01) {
+        return res.status(409).json({ error: `A price in your bag has changed. The total is now ₹${new Intl.NumberFormat('en-IN').format(total)}. Please check your bag and place the order again.`, code: 'PRICE_CHANGED', quote: quoteView(bag) });
     }
-
-    const total = Math.round(Math.max(0, subtotal - discountAmount + deliveryFee) * 100) / 100;
 
     // Reserve coupon usage atomically BEFORE touching stock — closes the race where two
     // concurrent checkouts both pass validate()'s now-stale usage_count read.

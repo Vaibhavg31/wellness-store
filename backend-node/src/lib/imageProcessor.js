@@ -15,7 +15,9 @@ export async function processImage(filePath, ext) {
     ext = ext.toLowerCase();
     if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) return ext;
 
-    let image = sharp(filePath).rotate(); // auto-orient from EXIF, then strip it
+    // Read into memory first: handed a path, sharp keeps the file open, and on Windows writing the result back to the same
+    // name then fails (every .webp upload, and small JPG / PNG pictures, answered "Failed to upload").
+    let image = sharp(await fs.readFile(filePath)).rotate(); // auto-orient from EXIF, then strip it
     const metadata = await image.metadata();
     const width = metadata.width || 0;
     const height = metadata.height || 0;

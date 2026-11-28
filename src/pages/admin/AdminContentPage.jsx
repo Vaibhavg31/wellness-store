@@ -115,6 +115,22 @@ const SECTION_META = {
     promoBanner: { tag: 'optional', title: 'Announcement bar', desc: 'A thin text strip at the very top (for example a coupon). Needs: one short line of text.' },
 };
 
+/** Dates outside "now" hide a popup that is switched on, so the page says so (it used to look broken). */
+function PopupDateNote({ startsAt, endsAt }) {
+    const now = Date.now();
+    const ended = endsAt && new Date(endsAt).getTime() < now;
+    const waiting = !ended && startsAt && new Date(startsAt).getTime() > now;
+    if (!ended && !waiting) return null;
+    const when = (value) => new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return (
+        <p role="alert" className="rounded-lg bg-warning-tint px-3 py-2 text-sm text-warning">
+            {ended
+                ? `The popup is switched on, but its stop date (${when(endsAt)}) has passed, so shoppers will not see it. Clear the date or choose a later one.`
+                : `The popup will start showing on ${when(startsAt)}.`}
+        </p>
+    );
+}
+
 export default function AdminContentPage() {
     const { adminToken } = useAdminAuth();
     const { refetch } = useSiteContent();
@@ -944,6 +960,9 @@ export default function AdminContentPage() {
                             <label className="flex items-center gap-3 cursor-pointer">
                                 <button
                                     type="button"
+                                    role="switch"
+                                    aria-checked={Boolean(content.popup.enabled)}
+                                    aria-label="Show announcement popup"
                                     onClick={() => update('popup', { ...content.popup, enabled: !content.popup.enabled })}
                                     className={`relative w-12 h-6 rounded-full transition-colors ${content.popup.enabled ? 'bg-primary' : 'bg-muted/30'}`}
                                 >
@@ -1090,6 +1109,7 @@ export default function AdminContentPage() {
                                     <Input type="datetime-local" value={content.extras.popup.endsAt} onChange={(e) => updateExtras({ popup: { ...content.extras.popup, endsAt: e.target.value } })} />
                                 </AdminField>
                             </div>
+                            {content.popup.enabled && <PopupDateNote startsAt={content.extras.popup.startsAt} endsAt={content.extras.popup.endsAt} />}
 
                             <AdminField label="Where it appears" hint="It never shows in checkout, sign-in or this admin.">
                                 <AdminSelect
@@ -1181,10 +1201,10 @@ export default function AdminContentPage() {
                             <AdminSection title="Delivery fee & returns" description="What delivery costs, when it becomes free, and how many days customers have to return an item.">
                                 <div className="grid sm:grid-cols-3 gap-4">
                                     <AdminField label="Delivery Fee (₹)">
-                                        <Input kind="amount" type="number" value={content.delivery.fee} onChange={(e) => update('delivery', { ...content.delivery, fee: Number(e.target.value) })} />
+                                        <Input kind="integer" type="number" value={content.delivery.fee} onChange={(e) => update('delivery', { ...content.delivery, fee: Number(e.target.value) })} />
                                     </AdminField>
                                     <AdminField label="Free Delivery Threshold (₹)">
-                                        <Input kind="amount" type="number" value={content.delivery.freeThreshold} onChange={(e) => update('delivery', { ...content.delivery, freeThreshold: Number(e.target.value) })} />
+                                        <Input kind="integer" type="number" value={content.delivery.freeThreshold} onChange={(e) => update('delivery', { ...content.delivery, freeThreshold: Number(e.target.value) })} />
                                     </AdminField>
                                     <AdminField label="Return Policy (Days)" hint="Shown on product pages. Set to 0 to hide returns badge.">
                                         <Input kind="integer" type="number" min={0} value={content.delivery.returnDays ?? 7} onChange={(e) => update('delivery', { ...content.delivery, returnDays: Number(e.target.value) })} />

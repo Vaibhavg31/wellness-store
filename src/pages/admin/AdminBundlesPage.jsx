@@ -362,7 +362,7 @@ export default function AdminBundlesPage() {
                             ))}
                         </div>
                     </div>
-                    <Input kind="amount"
+                    <Input kind={form.discountType === 'percent' ? 'percent' : 'integer'}
                         label={form.discountType === 'percent' ? 'Discount Percentage' : 'Flat Amount (₹)'}
                         type="number"
                         value={form.discountValue}

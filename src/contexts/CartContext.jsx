@@ -5,7 +5,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 import { trackEvent } from '@/utils/analytics';
-import { bogoUnitPrice, mixBoxPricing, repriceMixBoxes } from '@/utils/pricing';
+import { bogoUnitPrice, bundleUnitPrices, mixBoxPricing, repriceMixBoxes } from '@/utils/pricing';
 
 const CartContext = createContext(null);
 const AUTO_SKIP_KEY = 'chikit-auto-coupon-skipped';
@@ -81,11 +81,11 @@ const sameLine = (a, b) =>
  * which is what actually gets charged; this is only for display/local state.
  */
 function bundleItemUnitPrice(bundle, productId) {
-    const item = bundle.items?.find((i) => i.productId === productId);
-    if (!item) return 0;
+    const index = bundle.items?.findIndex((i) => i.productId === productId) ?? -1;
+    if (index < 0) return 0;
     const { subtotal, bundlePrice } = bundle.pricing || {};
-    if (!subtotal) return item.product.price;
-    return Math.round(item.product.price * (bundlePrice / subtotal) * 100) / 100;
+    if (!subtotal) return bundle.items[index].product.price;
+    return bundleUnitPrices(bundle.items.map((i) => ({ price: i.product.price, quantity: i.quantity })), bundlePrice)[index];
 }
 
 export function CartProvider({ children }) {
@@ -359,6 +359,28 @@ export function CartProvider({ children }) {
             .filter((item) => item.quantity > 0));
     }, [items, setItems, isMember]);
 
+    /**
+     * Takes the server's prices (from /api/orders/quote, in the order the lines were sent) for every line that differs,
+     * offers and bundles included, so the shopper sees exactly what an order would be charged. Returns how many changed.
+     */
+    const applyServerPrices = useCallback((lines) => {
+        const current = itemsRef.current;
+        if (!Array.isArray(lines) || lines.length !== current.length) return 0;
+        let changed = 0;
+        const next = current.map((item, i) => {
+            const line = lines[i];
+            if (line.productId !== item.product.id || (line.variantId || null) !== (item.product.variantId || line.variantId || null)) return item;
+            if (Math.abs(Number(line.price) - Number(item.product.price)) < 0.01) return item;
+            changed += 1;
+            return { ...item, product: { ...item.product, price: line.price } };
+        });
+        if (changed) {
+            itemsRef.current = next;
+            setItems(next);
+        }
+        return changed;
+    }, [setItems]);
+
     const removeFromCart = useCallback((productId, { variantId = null, bundleId = null, offerId = null, offerGroup = null } = {}) => {
         const ref = { id: productId, variantId, bundleId, offerId, offerGroup };
         const line = itemsRef.current.find((item) => sameLine(item.product, ref));
@@ -560,6 +582,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         clearCart,
         syncPrices,
+        applyServerPrices,
         itemCount,
         cartPulse,
         isDrawerOpen,
@@ -603,6 +626,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         clearCart,
         syncPrices,
+        applyServerPrices,
         itemCount,
         cartPulse,
         isDrawerOpen,

@@ -10,7 +10,7 @@ export function bogoUnitPrice(listPrice) {
     return round2(Number(listPrice) / 2);
 }
 
-/** "Pick any N for one price": unit prices that add up to the box price, or to the plain total when that is lower. */
+/** "Pick any N for one price": whole-rupee unit prices that add up to the box price, or to the plain total when that is lower. */
 export function mixUnitPrices(listPrices, boxPrice) {
     const total = round2(listPrices.reduce((sum, p) => sum + Number(p), 0));
     if (total <= 0) return listPrices.map(() => 0);
@@ -18,10 +18,23 @@ export function mixUnitPrices(listPrices, boxPrice) {
     const units = [];
     let allocated = 0;
     listPrices.forEach((price, i) => {
-        const unit = i === listPrices.length - 1 ? round2(target - allocated) : round2((Number(price) * target) / total);
+        const unit = i === listPrices.length - 1 ? round2(target - allocated) : Math.round((Number(price) * target) / total);
         allocated = round2(allocated + unit);
         units.push(unit);
     });
+    return units;
+}
+
+/** A bundle's price shared over its products ({ price, quantity }) in whole rupees per unit; one line takes the difference. */
+export function bundleUnitPrices(lines, bundlePrice) {
+    const total = round2(lines.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0));
+    if (total <= 0) return lines.map(() => 0);
+    let rest = -1;
+    lines.forEach((l, i) => { if (Number(l.quantity) === 1) rest = i; });
+    if (rest < 0) rest = lines.length - 1;
+    const units = lines.map((l) => Math.round((Number(l.price) * Number(bundlePrice)) / total));
+    const others = lines.reduce((sum, l, i) => (i === rest ? sum : sum + units[i] * Number(l.quantity)), 0);
+    units[rest] = round2((Number(bundlePrice) - others) / Number(lines[rest].quantity));
     return units;
 }
 

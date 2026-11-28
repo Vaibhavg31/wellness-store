@@ -63,8 +63,21 @@ function isAccountPhoneVerified(user, phoneDigits) {
     return normalizePhone(user.phone || '') === phoneDigits;
 }
 
+/** The bag as the order and quote routes read it. */
+const orderLines = (items) => items.map((item) => ({
+    productId: item.product.id,
+    variantId: item.product.variantId || undefined,
+    bundleId: item.product.bundleId || undefined,
+    offerId: item.product.offerId || undefined,
+    offerGroup: item.product.offerGroup || undefined,
+    title: item.product.title,
+    price: item.product.price,
+    quantity: item.quantity,
+    image: item.product.images?.[0],
+}));
+
 export default function CheckoutPage() {
-    const { items, total, couponCode, clearCart, syncPrices } = useCart();
+    const { items, total, couponCode, clearCart, syncPrices, applyServerPrices } = useCart();
     const { user, token, isAuthenticated, updateUser, logout } = useAuth();
 
     // Fresh prices and stock before paying, and a product the shop removed meanwhile is taken out with a note (BagNotice),
@@ -73,6 +86,21 @@ export default function CheckoutPage() {
         syncPrices();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // The server prices the bag the way an order is charged; any line that differs (an offer or bundle price too) is
+    // brought up to date before the shopper pays. Asked again whenever the bag's contents change.
+    const bagKey = items.map((i) => [i.product.id, i.product.variantId || '', i.product.bundleId || '', i.product.offerId || '', i.product.offerGroup || '', i.quantity].join(':')).join('|');
+    useEffect(() => {
+        if (!bagKey) return undefined;
+        let stale = false;
+        const timer = setTimeout(() => {
+            api.post('/api/orders/quote', { items: orderLines(items) }, token || undefined)
+                .then((quote) => { if (!stale) applyServerPrices(quote.lines); })
+                .catch(() => { /* a sold-out or ended item is explained when the order is placed */ });
+        }, 600);
+        return () => { stale = true; clearTimeout(timer); };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [bagKey, token]);
     const { content } = useSiteContent();
     const { razorpayKeyId, razorpayReady: RAZORPAY_ENABLED } = useIntegrations();
 
@@ -349,18 +377,10 @@ export default function CheckoutPage() {
             : form.address.trim();
 
         const order = await api.post('/api/orders', {
-            items: items.map((item) => ({
-                productId: item.product.id,
-                variantId: item.product.variantId || undefined,
-                bundleId: item.product.bundleId || undefined,
-                offerId: item.product.offerId || undefined,
-                offerGroup: item.product.offerGroup || undefined,
-                title: item.product.title,
-                price: item.product.price,
-                quantity: item.quantity,
-                image: item.product.images[0],
-            })),
+            items: orderLines(items),
             couponCode: couponCode || undefined,
+            // What this page showed: the server refuses to charge a different total without asking again.
+            expectedTotal: Math.round(total * 100) / 100,
             customerEmail: form.email,
             addressBook: {
                 selectedId: selectedAddressId || undefined,
@@ -412,7 +432,7 @@ export default function CheckoutPage() {
         setPlaced(order);
         clearCart();
         await refreshUser();
-    }, [items, couponCode, form, token, clearCart, selectedAddressId, updateUser, razorpayKeyId]);
+    }, [items, total, couponCode, form, token, clearCart, selectedAddressId, updateUser, razorpayKeyId]);
 
     // An earlier unpaid order resumed here may hold different items from the bag; the bag is only emptied when it is that order.
     const bagMatches = useCallback((order) => {
@@ -537,6 +557,7 @@ export default function CheckoutPage() {
                 setError('Your session expired. Please sign in again to place your order.');
                 return;
             }
+            if (err instanceof ApiError && err.code === 'PRICE_CHANGED') applyServerPrices(err.quote?.lines);
             setError(err instanceof Error ? err.message : 'Failed to place order');
         } finally {
             submittingRef.current = false;

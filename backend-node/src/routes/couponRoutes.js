@@ -17,6 +17,9 @@ function assertValidCoupon(c) {
     if (!/^[A-Z0-9_-]{2,40}$/.test(c.code)) throw new HttpError('Coupon code must be 2-40 letters, numbers, dashes or underscores (no spaces)', 400);
     const money = (v, label) => { if (!Number.isFinite(v) || v < 0 || v > 10000000) throw new HttpError(`${label} must be a number from 0 to 10,000,000`, 400); };
     money(c.value, 'Discount value'); money(c.minOrderAmount, 'Minimum order'); money(c.maxDiscount, 'Maximum discount');
+    const rupees = (v, label) => { if (!Number.isInteger(v)) throw new HttpError(`${label} must be in whole rupees (no paise)`, 400); };
+    if (c.type === 'flat') rupees(c.value, 'The amount off');
+    rupees(c.minOrderAmount, 'Minimum order'); rupees(c.maxDiscount, 'Maximum discount');
     if (c.type === 'percent' && (c.value <= 0 || c.value > 100)) throw new HttpError('A percentage coupon must be between 1% and 100%', 400);
     if (c.type === 'flat' && c.value <= 0) throw new HttpError('A flat coupon needs an amount above 0', 400);
     for (const [v, label] of [[c.maxUses, 'Total uses'], [c.maxUsesPerUser, 'Uses per customer']]) {

@@ -1,5 +1,6 @@
 import { BaseRepository } from './base.js';
 import { ProductRepository } from './productRepository.js';
+import { bundleUnitPrices } from '../lib/pricing.js';
 
 /** Bundles — `bundles` + `bundle_items`, with price always computed live from current product prices. Mirrors BundleRepository.php. */
 export class BundleRepository extends BaseRepository {
@@ -61,10 +62,11 @@ export class BundleRepository extends BaseRepository {
 
     static computePricing(subtotal, discountType, discountValue) {
         subtotal = Math.round(subtotal * 100) / 100;
+        // The saving is a whole number of rupees, so the bundle price and every line shown for it add up exactly.
         let discountAmount = discountType === 'flat'
-            ? Math.min(discountValue, subtotal)
-            : Math.round((subtotal * Math.max(0, Math.min(100, discountValue)) / 100) * 100) / 100;
-        discountAmount = Math.max(0, Math.round(discountAmount * 100) / 100);
+            ? Math.round(discountValue)
+            : Math.round(subtotal * Math.max(0, Math.min(100, discountValue)) / 100);
+        discountAmount = Math.max(0, Math.min(discountAmount, subtotal));
         const bundlePrice = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
         const savingsPercent = subtotal > 0 ? Math.round((discountAmount / subtotal) * 100) : 0;
         return { subtotal, discountAmount, bundlePrice, savingsPercent };
@@ -158,12 +160,11 @@ export class BundleRepository extends BaseRepository {
         const bundle = await this.getPublicById(bundleId);
         if (!bundle) return null;
 
-        const line = bundle.items.find((item) => item.productId === productId);
+        const index = bundle.items.findIndex((item) => item.productId === productId);
+        const line = bundle.items[index];
         if (!line || bundle.pricing.subtotal <= 0) return null;
 
-        const catalogUnitPrice = Number(line.product.price);
-        const ratio = bundle.pricing.bundlePrice / bundle.pricing.subtotal;
-        const unitPrice = Math.round(catalogUnitPrice * ratio * 100) / 100;
+        const unitPrice = bundleUnitPrices(bundle.items.map((item) => ({ price: item.product.price, quantity: item.quantity })), bundle.pricing.bundlePrice)[index];
 
         const fullProduct = await this.products().getPublicById(productId);
         let variantId = null;

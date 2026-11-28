@@ -129,11 +129,10 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
                 </div>
                 <div className="lg:col-span-2">
                     <FormLabel required>Price (₹)</FormLabel>
-                    <RuleInput kind="amount"
+                    <RuleInput kind="integer"
                         aria-label="Price"
                         type="number"
                         min="0"
-                        step="0.01"
                         value={item.price}
                         onChange={(e) => onChange(index, { price: e.target.value })}
                         className={fieldClass}
@@ -713,11 +712,10 @@ export default function AdminDirectOrdersPage() {
                             <div className="grid sm:grid-cols-2 gap-3">
                                 <div>
                                     <FormLabel>Discount (₹)</FormLabel>
-                                    <RuleInput kind="amount"
+                                    <RuleInput kind="integer"
                                         aria-label="Discount (₹)"
                                         type="number"
                                         min="0"
-                                        step="0.01"
                                         value={form.discountAmount}
                                         onChange={(e) => setForm((f) => ({ ...f, discountAmount: e.target.value }))}
                                         className={fieldClass}
@@ -726,11 +724,10 @@ export default function AdminDirectOrdersPage() {
                                 </div>
                                 <div>
                                     <FormLabel>Delivery fee (₹)</FormLabel>
-                                    <RuleInput kind="amount"
+                                    <RuleInput kind="integer"
                                         aria-label="Delivery fee (₹)"
                                         type="number"
                                         min="0"
-                                        step="0.01"
                                         value={form.deliveryFee}
                                         onChange={(e) => setForm((f) => ({ ...f, deliveryFee: e.target.value }))}
                                         className={fieldClass}

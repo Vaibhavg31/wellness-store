@@ -51,7 +51,13 @@ async function saveImageFile(file) {
 
     // processImage may convert (e.g. a large PNG/JPG becomes WebP) and has already moved the file to the new
     // extension, so the public name must follow it — otherwise the saved URL points at a file that doesn't exist.
-    const finalExt = await processImage(dest, ext);
+    let finalExt;
+    try {
+        finalExt = await processImage(dest, ext);
+    } catch (err) {
+        await fs.unlink(dest).catch(() => {}); // a picture that could not be processed is not left behind
+        throw err;
+    }
     if (finalExt !== ext) {
         filename = filename.replace(/\.[^.]+$/, `.${finalExt}`);
         dest = path.join(uploadsDirPath(), filename);

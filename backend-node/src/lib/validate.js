@@ -31,6 +31,13 @@ export function assertWhole(value, label, { min = 0, max = 1000000 } = {}) {
     return Number(value);
 }
 
+/** A price in whole rupees. The shop shows and charges whole rupees, so rows of a bill always add up. */
+export function assertRupees(value, label, { min = 0, max = 10000000 } = {}) {
+    const amount = assertAmount(value, label, { min, max });
+    if (!Number.isInteger(amount)) throw new HttpError(`${label} must be in whole rupees (no paise)`, 400);
+    return amount;
+}
+
 /** A finite amount within [min, max]. */
 export function assertAmount(value, label, { min = 0, max = 10000000 } = {}) {
     const ok = ['number', 'string'].includes(typeof value) && String(value).trim() !== '' && Number.isFinite(Number(value));

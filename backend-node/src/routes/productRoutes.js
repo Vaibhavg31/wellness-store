@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAdmin } from '../lib/auth.js';
 import { asyncRoute, sendJson, sendError, HttpError } from '../lib/response.js';
 import { generateId } from '../lib/db.js';
-import { assertAmount, assertImageUrl, assertText, assertWhole } from '../lib/validate.js';
+import { assertImageUrl, assertRupees, assertText, assertWhole } from '../lib/validate.js';
 import { ProductRepository } from '../repositories/productRepository.js';
 
 const router = Router();
@@ -28,10 +28,10 @@ function validateProduct(body, creating) {
     if ('description' in body) assertText(body.description, 'Description', 20000);
     if ('category' in body) assertText(body.category, 'Category', 64, { required: true });
     if ('series' in body) assertText(body.series ?? '', 'Series', 120);
-    if ('price' in body) assertAmount(body.price, 'Selling price', { max: MAX_RUPEES });
-    if ('originalPrice' in body) assertAmount(body.originalPrice, 'MRP', { max: MAX_RUPEES });
+    if ('price' in body) assertRupees(body.price, 'Selling price', { max: MAX_RUPEES });
+    if ('originalPrice' in body) assertRupees(body.originalPrice, 'MRP', { max: MAX_RUPEES });
     if ('stock' in body) assertWhole(body.stock, 'Stock', { min: 0, max: MAX_RUPEES });
-    if ('clubPrice' in body && body.clubPrice !== null && body.clubPrice !== '') assertAmount(body.clubPrice, 'Club price', { max: MAX_RUPEES });
+    if ('clubPrice' in body && body.clubPrice !== null && body.clubPrice !== '') assertRupees(body.clubPrice, 'Club price', { max: MAX_RUPEES });
     if ('images' in body) {
         if (!Array.isArray(body.images) || body.images.length > 20) throw new HttpError('A product can have 1 to 20 photos', 400);
         body.images.forEach((url) => assertImageUrl(url, 'Product photo', { required: true }));
@@ -41,8 +41,8 @@ function validateProduct(body, creating) {
         for (const v of body.variants) {
             if (!v || typeof v !== 'object') throw new HttpError('Each option needs a name and a price', 400);
             assertText(v.label, 'Option name', 150, { required: true });
-            assertAmount(v.price, `Price of "${v.label}"`, { max: MAX_RUPEES });
-            if (v.originalPrice !== undefined && v.originalPrice !== null && v.originalPrice !== '') assertAmount(v.originalPrice, `MRP of "${v.label}"`, { max: MAX_RUPEES });
+            assertRupees(v.price, `Price of "${v.label}"`, { max: MAX_RUPEES });
+            if (v.originalPrice !== undefined && v.originalPrice !== null && v.originalPrice !== '') assertRupees(v.originalPrice, `MRP of "${v.label}"`, { max: MAX_RUPEES });
             assertWhole(v.stock ?? 0, `Stock of "${v.label}"`, { min: 0, max: MAX_RUPEES });
             assertText(v.sku ?? '', 'SKU', 100);
             assertText(v.netQuantity ?? '', 'Net quantity', 100);

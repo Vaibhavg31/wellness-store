@@ -7,11 +7,12 @@ import { api } from '@/services/api';
 import { useAdminAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { formatPrice } from '@/utils/formatPrice';
+import { couponExample, couponHeadline, couponRules, couponStatus, toLocalInput } from '@/utils/couponText';
+import { useSiteContent } from '@/contexts/SiteContentContext';
 import { copyText } from '@/utils/copyText';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
-import Badge from '@/components/ui/Badge';
 import {
     AdminPageHeader,
     AdminMenu,
@@ -51,28 +52,39 @@ const DELIVERY_MODES = [
 ];
 
 const AUDIENCE_OPTIONS = [
-    { value: 'everyone', label: 'Everyone', icon: Users },
-    { value: 'new_customers', label: 'First order only', icon: UserPlus },
-    { value: 'returning_customers', label: 'Returning customers', icon: Repeat },
+    { value: 'everyone', label: 'Everyone', text: 'Any customer who meets the rules.', icon: Users },
+    { value: 'new_customers', label: 'First order only', text: 'Only on a customer’s very first order. We check their account, email and mobile number, so a second account does not get it again.', icon: UserPlus },
+    { value: 'returning_customers', label: 'Returning customers', text: 'A thank-you for people who have ordered before.', icon: Repeat },
 ];
+
+/** One tap fills the form; every value can be changed before saving. */
+const TEMPLATES = [
+    { name: 'Welcome: first order', form: { code: 'WELCOME10', title: 'Welcome offer', description: '10% off on your first order', type: 'percent', value: 10, maxDiscount: 150, minOrderAmount: 499, audience: 'new_customers', maxUsesPerUser: 1 } },
+    { name: '₹100 off', form: { code: 'SAVE100', title: '₹100 off', description: '₹100 off on bags of ₹999 or more', type: 'flat', value: 100, minOrderAmount: 999 } },
+    { name: 'Free delivery', form: { code: 'FREEDEL', title: 'Free delivery', description: 'No delivery fee on this order', type: 'free_delivery', value: 0, minOrderAmount: 499 } },
+    { name: 'Come back: 10% off', form: { code: 'COMEBACK10', title: 'Welcome back', description: 'A thank-you for ordering again', type: 'percent', value: 10, audience: 'returning_customers', minPreviousOrders: 1, maxUsesPerUser: 1 } },
+];
+
+const STATUS_STYLE = {
+    live: 'bg-success-tint text-success', scheduled: 'bg-warning-tint text-warning', ended: 'bg-admin-surface-alt text-admin-muted',
+    used: 'bg-admin-surface-alt text-admin-muted', off: 'bg-admin-surface-alt text-admin-muted',
+};
+
+const DELIVERY_LABEL = (c) => (c.autoApply ? 'Added to the bag automatically' : c.showOnWebsite ? 'Listed in the bag and checkout' : 'Hidden: only people you give the code to');
+
+function StepTitle({ n, children }) {
+    return (
+        <h4 className="flex items-center gap-2 border-t border-admin-border-light pt-4 text-sm font-semibold text-ink">
+            <span className="grid size-6 place-items-center rounded-full bg-primary text-xs text-white" aria-hidden="true">{n}</span>
+            {children}
+        </h4>
+    );
+}
 
 function typeIcon(type) {
     if (type === 'free_delivery') return Truck;
     if (type === 'flat') return IndianRupee;
     return Percent;
-}
-
-function discountSummary(coupon) {
-    if (coupon.type === 'free_delivery') {
-        return coupon.minOrderAmount > 0
-            ? `Free delivery above ${formatPrice(coupon.minOrderAmount)}`
-            : 'Free delivery on all orders';
-    }
-    if (coupon.type === 'flat') {
-        return `${formatPrice(coupon.value)} off`;
-    }
-    const cap = coupon.maxDiscount > 0 ? `, max ${formatPrice(coupon.maxDiscount)}` : '';
-    return `${coupon.value}% off${cap}`;
 }
 
 export default function AdminCouponsPage() {
@@ -87,6 +99,9 @@ export default function AdminCouponsPage() {
     const formDirty = useDirtyOnOpen(modalOpen, form);
     const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState('');
+    const [formError, setFormError] = useState('');
+    const { content } = useSiteContent();
+    const delivery = content.delivery ?? { fee: 0, freeThreshold: 0 };
 
     const filteredCoupons = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -117,12 +132,14 @@ export default function AdminCouponsPage() {
     }, [adminToken]);
 
     const openNew = () => {
+        setFormError('');
         setEditing(null);
         setForm(EMPTY_FORM);
         setModalOpen(true);
     };
 
     const openEdit = (coupon) => {
+        setFormError('');
         setEditing(coupon);
         setForm({
             code: coupon.code,
@@ -139,19 +156,24 @@ export default function AdminCouponsPage() {
             autoApply: coupon.autoApply === true,
             audience: coupon.audience || 'everyone',
             minPreviousOrders: coupon.minPreviousOrders || 1,
-            startsAt: coupon.startsAt ? coupon.startsAt.slice(0, 16) : '',
-            expiresAt: coupon.expiresAt ? coupon.expiresAt.slice(0, 16) : '',
+            startsAt: toLocalInput(coupon.startsAt),
+            expiresAt: toLocalInput(coupon.expiresAt),
         });
         setModalOpen(true);
     };
 
     const handleSave = useSingleFlight(async () => {
-        if (!adminToken || !form.code.trim()) return;
+        if (!adminToken) return;
+        setFormError('');
+        if (!form.code.trim()) return setFormError('Enter a coupon code, for example SAVE100.');
+        if (form.type !== 'free_delivery' && !(Number(form.value) > 0)) return setFormError(form.type === 'percent' ? 'Enter the percentage off.' : 'Enter the amount off in rupees.');
+        if (form.startsAt && form.expiresAt && new Date(form.expiresAt) <= new Date(form.startsAt)) return setFormError('The end date must be after the start date.');
         setSaving(true);
         try {
             const payload = {
                 ...form,
                 code: form.code.trim().toUpperCase(),
+                title: form.title.trim() || couponHeadline(form),
                 value: Number(form.value),
                 minOrderAmount: Number(form.minOrderAmount),
                 maxDiscount: Number(form.maxDiscount),
@@ -167,9 +189,10 @@ export default function AdminCouponsPage() {
                 await api.post('/api/coupons', payload, adminToken);
             }
             setModalOpen(false);
+            showToast(editing ? 'Coupon saved' : 'Coupon created', 'success');
             fetchCoupons();
         } catch (err) {
-            alert(err instanceof Error ? err.message : 'Failed to save coupon');
+            setFormError(err instanceof Error ? err.message : 'Failed to save coupon');
         } finally {
             setSaving(false);
         }
@@ -196,13 +219,11 @@ export default function AdminCouponsPage() {
         }
     };
 
-    const enabledCount = coupons.filter((c) => c.isEnabled).length;
-
     return (
         <div>
             <AdminPageHeader
                 title="Coupons"
-                subtitle={`${enabledCount} of ${coupons.length} ${coupons.length === 1 ? 'coupon' : 'coupons'} active`}
+                subtitle={`${coupons.filter((c) => couponStatus(c).key === 'live').length} of ${coupons.length} ${coupons.length === 1 ? 'coupon' : 'coupons'} working now. One coupon per order; offer boxes, pairs and bundles are never discounted again.`}
                 actions={<Button variant="turmeric" onClick={openNew}><Plus size={16} /> New coupon</Button>}
             />
 
@@ -228,8 +249,8 @@ export default function AdminCouponsPage() {
                         <table className="w-full min-w-[760px] text-sm">
                             <thead>
                                 <tr className="border-b border-admin-border text-left bg-admin-surface-alt">
-                                    <th className="p-4 font-medium text-admin-muted min-w-[220px]">Coupon</th>
-                                    <th className="p-4 font-medium text-admin-muted min-w-[180px]">Offer</th>
+                                    <th className="p-4 font-medium text-admin-muted min-w-[180px]">Coupon</th>
+                                    <th className="p-4 font-medium text-admin-muted min-w-[260px]">Customer gets</th>
                                     <th className="min-w-[140px] p-4 font-medium text-admin-muted">Used</th>
                                     <th className="w-32 p-4 font-medium text-admin-muted">Active</th>
                                     <th className="w-36 p-4"><span className="sr-only">Actions</span></th>
@@ -248,46 +269,15 @@ export default function AdminCouponsPage() {
                                                     </div>
                                                     <div className="min-w-0">
                                                         <p className="font-mono text-sm font-semibold text-ink tracking-wide">{coupon.code}</p>
-                                                        <p className="text-sm text-ink mt-0.5">{coupon.title}</p>
-                                                        <div className="flex flex-wrap gap-1.5 mt-2">
-                                                            {coupon.showOnWebsite && !coupon.autoApply && coupon.isEnabled && (
-                                                                <Badge variant="bestseller">On website</Badge>
-                                                            )}
-                                                            {!coupon.showOnWebsite && !coupon.autoApply && coupon.isEnabled && (
-                                                                <Badge variant="default">Hidden code</Badge>
-                                                            )}
-                                                            {coupon.autoApply && coupon.isEnabled && (
-                                                                <Badge variant="new">Auto apply</Badge>
-                                                            )}
-                                                            {coupon.audience && coupon.audience !== 'everyone' && (
-                                                                <Badge variant="default">
-                                                                    {coupon.audience === 'returning_customers'
-                                                                        ? (coupon.minPreviousOrders > 1
-                                                                            ? `${coupon.minPreviousOrders}+ orders`
-                                                                            : 'Returning customers')
-                                                                        : 'First order only'}
-                                                                </Badge>
-                                                            )}
-                                                        </div>
+                                                        <p className="mt-0.5 text-xs text-admin-muted">{coupon.title}</p>
+                                                        <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[couponStatus(coupon).key]}`}>{couponStatus(coupon).label}</span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="p-4 align-top">
-                                                <p className="text-ink">{discountSummary(coupon)}</p>
-                                                {coupon.description && (
-                                                    <p className="text-xs text-admin-muted mt-1 line-clamp-2">{coupon.description}</p>
-                                                )}
-                                                <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-admin-muted">
-                                                    {coupon.minOrderAmount > 0 && (
-                                                        <span>Min {formatPrice(coupon.minOrderAmount)}</span>
-                                                    )}
-                                                    {coupon.maxUses > 0 && (
-                                                        <span>{coupon.usageCount || 0}/{coupon.maxUses} uses</span>
-                                                    )}
-                                                    {coupon.maxUsesPerUser > 0 && (
-                                                        <span>{coupon.maxUsesPerUser} per customer</span>
-                                                    )}
-                                                </div>
+                                                <p className="font-medium text-ink">{couponHeadline(coupon)}</p>
+                                                <p className="mt-1 text-xs text-admin-muted">{couponRules(coupon).join(' · ') || 'No conditions'}</p>
+                                                <p className="mt-1 text-xs text-admin-muted">{DELIVERY_LABEL(coupon)}</p>
                                             </td>
                                             <td className="p-4 align-top">
                                                 {(stats.totalOrders || 0) > 0 ? (
@@ -321,124 +311,93 @@ export default function AdminCouponsPage() {
                 isOpen={modalOpen}
                 onClose={() => setModalOpen(false)}
                 confirmClose={formDirty}
-                title={editing ? 'Edit Coupon' : 'Create Coupon'}
+                title={editing ? 'Edit coupon' : 'New coupon'}
                 side="right"
                 wide
                 admin
             >
                 <div className="space-y-4">
-                    <Input kind="code"
-                        label="Coupon Code"
-                        value={form.code}
-                        onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                        placeholder="SPARKLE10"
-                    />
-                    <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="10% Off" />
-                    <div>
-                        <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description</label>
-                        <textarea
-                            value={form.description}
-                            onChange={(e) => setForm({ ...form, description: e.target.value })}
-                            rows={2}
-                            className="w-full px-4 py-3 border border-line rounded-lg text-sm"
-                            placeholder="Shown to customers in the bag"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Discount Type</label>
-                        <div className="grid grid-cols-3 gap-2">
-                            {[
-                                { value: 'percent', label: '% Off', icon: Percent },
-                                { value: 'flat', label: 'Flat ₹', icon: IndianRupee },
-                                { value: 'free_delivery', label: 'Free Del.', icon: Truck },
-                            ].map(({ value, label, icon: TIcon }) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => setForm({ ...form, type: value })}
-                                    className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-xs transition-colors ${form.type === value ? 'border-primary bg-primary/10 text-primary' : 'border-line hover:border-primary/40'}`}
-                                >
-                                    <TIcon size={16} />
-                                    {label}
-                                </button>
-                            ))}
+                    {!editing && (
+                        <div>
+                            <p className="mb-2 text-xs font-semibold text-ink">Start from a ready-made offer (optional)</p>
+                            <div className="flex flex-wrap gap-2">
+                                {TEMPLATES.map((t) => (
+                                    <button key={t.name} type="button" onClick={() => { setForm({ ...EMPTY_FORM, ...t.form }); setFormError(''); }} className="min-h-10 rounded-full border border-admin-border bg-white px-3 text-sm text-ink hover:border-primary">
+                                        {t.name}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
-                    </div>
-
-                    {form.type !== 'free_delivery' && (
-                        <Input kind="amount"
-                            label={form.type === 'percent' ? 'Discount Percentage' : 'Flat Amount (₹)'}
-                            type="number"
-                            value={form.value}
-                            onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
-                        />
                     )}
 
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Min Order (₹)" kind="amount" type="number" value={form.minOrderAmount} onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })} />
+                    <section aria-label="What your customer gets" className="rounded-xl border border-primary/25 bg-primary/5 p-4" aria-live="polite">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-admin-muted">What your customer gets</p>
+                        <p className="mt-1 text-lg font-semibold text-ink">{couponHeadline(form)}{form.code ? <span className="ml-2 font-mono text-sm text-primary">{form.code}</span> : null}</p>
+                        <p className="mt-1 text-sm text-ink">{[...couponRules(form), DELIVERY_LABEL(form)].join(' · ')}</p>
+                        <p className="mt-1 text-sm text-admin-muted">{couponExample(form, delivery)}</p>
+                        {!form.isEnabled && <p className="mt-1 text-sm font-medium text-warning">Switched off: customers cannot use it until you switch it on.</p>}
+                    </section>
+
+                    <StepTitle n="1">The discount</StepTitle>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Input kind="code" label="Coupon code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="SAVE100" hint="What the customer types. Letters and numbers." />
+                        <Input label="Name (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Diwali offer" />
+                    </div>
+                    <div role="group" aria-label="Type of discount" className="grid grid-cols-3 gap-2">
+                        {[
+                            { value: 'percent', label: 'Percentage off', icon: Percent },
+                            { value: 'flat', label: 'Rupees off', icon: IndianRupee },
+                            { value: 'free_delivery', label: 'Free delivery', icon: Truck },
+                        ].map(({ value, label, icon: TIcon }) => (
+                            <button key={value} type="button" aria-pressed={form.type === value} onClick={() => setForm({ ...form, type: value })} className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-center text-xs transition-colors ${form.type === value ? 'border-primary bg-primary/10 text-primary' : 'border-line hover:border-primary/40'}`}>
+                                <TIcon size={16} aria-hidden="true" />
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {form.type !== 'free_delivery' && (
+                            <Input kind={form.type === 'percent' ? 'percent' : 'integer'} label={form.type === 'percent' ? 'Percentage off (%)' : 'Amount off (₹)'} type="number" value={form.value} onChange={(e) => setForm({ ...form, value: Number(e.target.value) })} />
+                        )}
                         {form.type === 'percent' && (
-                            <Input label="Max Discount Cap (₹)" kind="amount" type="number" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })} placeholder="0 = no cap" />
+                            <Input label="Most it can take off (₹)" kind="integer" type="number" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })} hint="0 = no limit" />
                         )}
+                        <Input label="Smallest bag (₹)" kind="integer" type="number" value={form.minOrderAmount} onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })} hint="0 = any bag" />
                     </div>
-
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Total Uses Limit" kind="integer" type="number" value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: Number(e.target.value) })} placeholder="0 = unlimited" />
-                        <Input label="Uses Per Customer" kind="integer" type="number" value={form.maxUsesPerUser} onChange={(e) => setForm({ ...form, maxUsesPerUser: Number(e.target.value) })} placeholder="0 = unlimited" />
-                    </div>
-
-                    <div>
-                        <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Who can use this</label>
-                        <div className="grid grid-cols-3 gap-2">
-                            {AUDIENCE_OPTIONS.map(({ value, label, icon: AIcon }) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => setForm({ ...form, audience: value, ...(value === 'new_customers' && !form.maxUsesPerUser ? { maxUsesPerUser: 1 } : {}) })}
-                                    className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-xs text-center transition-colors ${form.audience === value ? 'border-primary bg-primary/10 text-primary' : 'border-line hover:border-primary/40'}`}
-                                >
-                                    <AIcon size={16} />
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                        {form.audience === 'returning_customers' && (
-                            <div className="mt-3">
-                                <Input kind="integer"
-                                    label="Minimum past orders required"
-                                    type="number"
-                                    min="1"
-                                    value={form.minPreviousOrders}
-                                    onChange={(e) => setForm({ ...form, minPreviousOrders: Number(e.target.value) })}
-                                />
-                                <p className="text-xs text-admin-muted mt-1.5">
-                                    1 = anyone who has ordered before. Raise it to reward customers further into their journey with you — e.g. 3 targets their 4th order onward.
-                                </p>
-                            </div>
-                        )}
-                        {form.audience === 'new_customers' && (
-                            <p className="text-xs text-admin-muted mt-2">
-                                For a customer&apos;s very first order. It stops working as soon as they have a past order that is not cancelled, and it is not listed for them any more. We look at their account, their email and the mobile number they deliver to, so a second account does not get it again. A visitor who has not signed in yet can still see it; the check runs when they place the order.
-                            </p>
-                        )}
-                        {form.audience === 'returning_customers' && form.autoApply && (
-                            <p className="text-xs text-accent-ink mt-2 bg-accent/10 border border-accent/20 rounded-lg px-3 py-2">
-                                With auto-apply on, this appears by itself in the bag the moment a qualifying repeat customer signs in — no code to remember or share.
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Starts At" type="datetime-local" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
-                        <Input label="Expires At" type="datetime-local" value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} />
-                    </div>
-
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={form.isEnabled} onChange={(e) => setForm({ ...form, isEnabled: e.target.checked })} />
-                        Enabled (customers can use this code)
+                    <label className="block">
+                        <span className="mb-1.5 block text-small font-medium text-ink">Line shown to customers (optional)</span>
+                        <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} maxLength={255} className="w-full rounded-lg border border-line px-4 py-3 text-sm" placeholder="10% off on your first order" />
                     </label>
+
+                    <StepTitle n="2">Who can use it, and when</StepTitle>
+                    <div role="radiogroup" aria-label="Who can use this" className="grid gap-2">
+                        {AUDIENCE_OPTIONS.map(({ value, label, text, icon: AIcon }) => (
+                            <button key={value} type="button" role="radio" aria-checked={form.audience === value} onClick={() => setForm({ ...form, audience: value, ...(value === 'new_customers' ? { maxUsesPerUser: 1 } : {}) })} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${form.audience === value ? 'border-primary bg-primary/10' : 'border-line hover:border-primary/40'}`}>
+                                <AIcon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                                <span><span className="block text-sm font-medium text-ink">{label}</span><span className="mt-0.5 block text-xs text-admin-muted">{text}</span></span>
+                            </button>
+                        ))}
+                    </div>
+                    {form.audience === 'returning_customers' && (
+                        <Input kind="integer" label="Past orders needed" type="number" min="1" value={form.minPreviousOrders} onChange={(e) => setForm({ ...form, minPreviousOrders: Number(e.target.value) })} hint="1 = anyone who has ordered before. 3 = from their 4th order." />
+                    )}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {form.audience === 'new_customers' ? (
+                            <p className="rounded-lg bg-admin-surface-alt p-3 text-sm text-ink">Each customer can use it <strong>once</strong>, on their first order.</p>
+                        ) : (
+                            <Input label="Times per customer" kind="integer" type="number" value={form.maxUsesPerUser} onChange={(e) => setForm({ ...form, maxUsesPerUser: Number(e.target.value) })} hint="0 = no limit" />
+                        )}
+                        <Input label="Total uses, all customers" kind="integer" type="number" value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: Number(e.target.value) })} hint="0 = no limit" />
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <Input label="Starts (optional)" type="datetime-local" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
+                        <Input label="Ends (optional)" type="datetime-local" value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} />
+                    </div>
+
+                    <StepTitle n="3">Where customers find it</StepTitle>
                     <fieldset>
-                        <legend className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">How do customers get this coupon?</legend>
+                        <legend className="sr-only">How do customers get this coupon?</legend>
                         <div className="grid gap-2">
                             {DELIVERY_MODES.map(({ value, title, text }) => {
                                 const mode = form.autoApply ? 'auto' : form.showOnWebsite ? 'public' : 'hidden';
@@ -479,13 +438,15 @@ export default function AdminCouponsPage() {
                         </div>
                     )}
 
-                    <p className="text-xs text-admin-muted">
-                        Every coupon: one per order, and it only discounts regular-priced products. Offer boxes, Buy 1 Get 1 pairs and bundles are never discounted again.
-                    </p>
+                    <label className="flex items-center gap-3 rounded-lg border border-admin-border p-3 text-sm">
+                        <input type="checkbox" className="size-5 accent-primary" checked={form.isEnabled} onChange={(e) => setForm({ ...form, isEnabled: e.target.checked })} />
+                        <span><span className="block font-medium text-ink">Switched on</span><span className="block text-xs text-admin-muted">Customers can use this code</span></span>
+                    </label>
 
                     <div className="sticky bottom-0 pt-4 pb-2 bg-canvas border-t border-admin-border -mx-5 px-5 sm:-mx-6 sm:px-6 mt-6">
+                        {formError && <p role="alert" className="mb-2 rounded-lg bg-danger-tint px-3 py-2 text-sm text-danger">{formError}</p>}
                         <Button variant="turmeric" className="w-full" onClick={handleSave} disabled={saving}>
-                            {saving ? 'Saving…' : editing ? 'Update Coupon' : 'Create Coupon'}
+                            {saving ? 'Saving…' : editing ? 'Save coupon' : 'Create coupon'}
                         </Button>
                     </div>
                 </div>

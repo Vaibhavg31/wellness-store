@@ -322,9 +322,7 @@ export default function LoginPage() {
 
                 {googleSignInEnabled ? (
                     <GoogleSignInButton {...googleProps} />
-                ) : GOOGLE_ENABLED ? (
-                    <p className={notice}>Google sign-in is turned off in store settings.</p>
-                ) : !isAdminAccess && import.meta.env.DEV ? (
+                ) : GOOGLE_ENABLED ? null : !isAdminAccess && import.meta.env.DEV ? (
                     <p className={notice}>Add <code className="rounded bg-surface px-1 text-caption">GOOGLE_CLIENT_ID</code> to config.json (and restart) to enable Google sign-in.</p>
                 ) : null}
 

@@ -182,12 +182,14 @@ export default function AdminCategoriesPage() {
                                             </div>
                                         </td>
                                         <td className="p-4 text-center">
+                                            {/* What shoppers can see, with hidden drafts counted apart (one total used to look wrong next to the shop). */}
                                             <span
-                                                className={`inline-flex min-w-[1.75rem] items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium ${cat.productCount > 0 ? 'bg-primary/10 text-primary' : 'bg-admin-surface-alt text-admin-muted'}`}
-                                                title={cat.productCount === 0 ? 'No products yet, so it will not show on the store until it has at least one' : undefined}
+                                                className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${cat.liveCount > 0 ? 'bg-primary/10 text-primary' : 'bg-admin-surface-alt text-admin-muted'}`}
+                                                title={cat.liveCount === 0 ? 'No live product, so it will not show on the store until it has at least one' : undefined}
                                             >
-                                                {cat.productCount}
+                                                {cat.liveCount} live
                                             </span>
+                                            {cat.productCount > cat.liveCount && <span className="ml-1.5 whitespace-nowrap text-xs text-admin-muted">+{cat.productCount - cat.liveCount} hidden</span>}
                                         </td>
                                         <td className="p-4">
                                             <AdminSwitch checked={cat.isPublished} onChange={() => togglePublish(cat)} aria-label={`${cat.isPublished ? 'Hide' : 'Show'} ${cat.label} on the store`} />

@@ -103,13 +103,15 @@ export class CouponService {
         const freeDeliveryFromThreshold = subtotal >= delivery.freeThreshold;
         const freeDeliveryFromCoupon = type === 'free_delivery';
 
+        // A coupon takes off whole rupees: with paise the screen showed rounded figures that did not add up to the total
+        // (545 - 55 + 49 shown next to a total of 540).
         if (type === 'percent') {
-            discountAmount = Math.round((eligible * value / 100) * 100) / 100;
+            discountAmount = Math.round(eligible * value / 100);
             uncapped = discountAmount;
-            if (maxDiscount > 0) discountAmount = Math.min(discountAmount, maxDiscount);
+            if (maxDiscount > 0) discountAmount = Math.min(discountAmount, Math.floor(maxDiscount));
             discountAmount = Math.min(discountAmount, eligible);
         } else if (type === 'flat') {
-            discountAmount = Math.min(value, eligible);
+            discountAmount = Math.min(Math.round(value), eligible);
         }
 
         let deliveryFee = delivery.fee;

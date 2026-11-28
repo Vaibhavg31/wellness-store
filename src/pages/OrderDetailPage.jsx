@@ -13,12 +13,13 @@ import SignInPrompt from '@/components/auth/SignInPrompt';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
 import OrderJourney from '@/components/orders/OrderJourney';
 import OrderLineItems from '@/components/orders/OrderLineItems';
+import ParcelDetails from '@/components/orders/ParcelDetails';
 import OrderReasonDialog, { useOrderReasons } from '@/components/orders/OrderReasonDialog';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useCart } from '@/contexts/CartContext';
 import { useProducts } from '@/hooks/useApi';
 import { reorderItems, reorderSummaryMessage } from '@/utils/reorder';
-import { RETURN_STATUS_LABELS, displayStatus, formatOrderDate, isAwaitingPayment, isTerminalStatus, normalizeStatus, paymentLabel, shortOrderId } from '@/constants/orders';
+import { RETURN_STATUS_LABELS, displayStatus, formatOrderDate, isAwaitingPayment, isTerminalStatus, normalizeStatus, paymentLabel, shortOrderId, deliveryText } from '@/constants/orders';
 import PaymentDue from '@/components/checkout/PaymentDue';
 import { useToast } from '@/contexts/ToastContext';
 import { useSiteContent } from '@/contexts/SiteContentContext';
@@ -82,7 +83,8 @@ export default function OrderDetailPage() {
 
     const delivered = normalizeStatus(order.status) === 'delivered';
     const shipping = order.shipping || {};
-    const eta = !isTerminalStatus(order.status) ? deliveryWindow(content.extras.delivery, new Date(order.createdAt)) : null;
+    // The date the shop set for this parcel (shown with the parcel details) replaces the general estimate.
+    const eta = !isTerminalStatus(order.status) && !order.estimatedDelivery ? deliveryWindow(content.extras.delivery, new Date(order.createdAt)) : null;
     const status = normalizeStatus(order.status);
     const awaitingPayment = isAwaitingPayment(order);
     const productById = new Map((products || []).map((p) => [p.id, p]));
@@ -148,6 +150,7 @@ export default function OrderDetailPage() {
                 )}
 
                 <div className="mb-8"><OrderJourney order={order} /></div>
+                <ParcelDetails order={order} className="mb-8" />
 
                 {status === 'cancelled' && (order.cancelReason || order.cancelledBy) && (
                     <section className={`${card} mb-8`} aria-labelledby="order-cancelled">
@@ -205,10 +208,10 @@ export default function OrderDetailPage() {
                         <OrderLineItems items={order.items} />
                         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-small">
                             <div className="flex justify-between text-muted"><dt>Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
-                            {(order.discountAmount > 0 || order.couponCode) && (
+                            {order.discountAmount > 0 && (
                                 <div className="flex justify-between text-success"><dt>Coupon{order.couponCode ? ` (${order.couponCode})` : ''}</dt><dd>−{formatPrice(order.discountAmount || 0)}</dd></div>
                             )}
-                            <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'Free'}</dd></div>
+                            <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{deliveryText(order)}</dd></div>
                             <div className="flex justify-between pt-1 font-display text-h4 text-ink"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
                             <p className="pt-1 text-caption text-muted">{paymentLabel(order)}</p>
                         </dl>

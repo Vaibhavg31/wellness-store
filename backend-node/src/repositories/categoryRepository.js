@@ -50,13 +50,14 @@ export class CategoryRepository extends BaseRepository {
 
     async getAllWithProductCount() {
         const [rows] = await this.pool().query(
-            `SELECT c.*, COUNT(p.id) AS product_count
+            `SELECT c.*, COUNT(p.id) AS product_count, SUM(p.is_published = 1) AS live_count
              FROM categories c
              LEFT JOIN products p ON p.category_id = c.id
              GROUP BY c.id
              ORDER BY c.sort_order ASC`,
         );
-        return rows.map((r) => ({ ...this.rowToArray(r), productCount: Number(r.product_count) }));
+        // liveCount is what shoppers can see; productCount also counts hidden drafts (and decides whether it can be deleted).
+        return rows.map((r) => ({ ...this.rowToArray(r), productCount: Number(r.product_count), liveCount: Number(r.live_count || 0) }));
     }
 
     async countProducts(categoryId) {

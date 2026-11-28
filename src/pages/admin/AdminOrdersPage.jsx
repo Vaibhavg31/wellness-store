@@ -7,6 +7,8 @@ import {
     FileText,
     Package,
     Printer,
+    Phone,
+    MessageCircle,
     RefreshCw,
     RotateCcw,
     Truck,
@@ -55,8 +57,12 @@ import {
     paymentLabel,
     refundLabel,
     shortOrderId,
+    deliveryText,
 } from '@/constants/orders';
 import { printOrderStickers } from '@/utils/printOrderStickers';
+import OrderShippingCard from '@/components/admin/OrderShippingCard';
+import { mobileDigits } from '@/utils/fieldRules';
+import { whatsappUrl } from '@/utils/whatsapp';
 import { openInvoice } from '@/utils/invoice';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 
@@ -84,6 +90,20 @@ function SectionCard({ title, children }) {
                 {children}
             </div>
         </section>
+    );
+}
+
+/** One tap to reach the customer about this order. */
+function ContactCustomer({ order }) {
+    const mobile = mobileDigits(order.shipping?.phone || '');
+    if (mobile.length !== 10) return null;
+    const hello = `Hello ${order.shipping?.name || ''}, this is Chikit about your order ${shortOrderId(order.id)}.`.replace('Hello ,', 'Hello,');
+    const link = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-soft';
+    return (
+        <div className="mt-4 flex flex-wrap gap-2">
+            <a href={`tel:+91${mobile}`} className={link}><Phone size={15} aria-hidden="true" /> Call</a>
+            <a href={whatsappUrl(hello, `91${mobile}`)} target="_blank" rel="noopener noreferrer" className={link}><MessageCircle size={15} aria-hidden="true" /> WhatsApp</a>
+        </div>
     );
 }
 
@@ -338,7 +358,10 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
 
             <SectionCard title="Customer">
                 <CustomerSummary order={order} />
+                <ContactCustomer order={order} />
             </SectionCard>
+
+            <OrderShippingCard order={order} adminToken={adminToken} onUpdated={onUpdated} />
 
             <SectionCard title="Items">
                 <OrderLineItems items={order.items} plain />
@@ -347,7 +370,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                         <span>Subtotal</span>
                         <span>{formatPrice(order.subtotal)}</span>
                     </div>
-                    {(order.discountAmount > 0 || order.couponCode) && (
+                    {order.discountAmount > 0 && (
                         <div className="flex justify-between text-primary">
                             <span>Coupon{order.couponCode ? ` (${order.couponCode})` : ''}</span>
                             <span>−{formatPrice(order.discountAmount || 0)}</span>
@@ -355,7 +378,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                     )}
                     <div className="flex justify-between text-admin-muted">
                         <span>Delivery</span>
-                        <span>{order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'Free'}</span>
+                        <span>{deliveryText(order)}</span>
                     </div>
                     <div className="flex justify-between font-semibold text-ink pt-1 border-t border-admin-border-light">
                         <span>Total</span>

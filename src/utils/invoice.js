@@ -1,5 +1,5 @@
 import { formatIndianAddress } from '@/utils/formatAddress';
-import { formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
+import { deliveryText, formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
 import { formatPrice } from '@/utils/formatPrice';
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -27,7 +27,7 @@ export function invoiceHtml(order, content) {
     const rows = [
         ['Subtotal', formatPrice(order.subtotal)],
         ...(order.discountAmount > 0 ? [[`Discount${order.couponCode ? ` (${order.couponCode})` : ''}`, `− ${formatPrice(order.discountAmount)}`]] : []),
-        ['Delivery', order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'Free'],
+        ['Delivery', deliveryText(order)],
     ].map(([label, value]) => `<tr><td>${esc(label)}</td><td class="num">${esc(value)}</td></tr>`).join('');
 
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

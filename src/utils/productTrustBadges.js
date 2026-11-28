@@ -1,3 +1,4 @@
+import { formatPrice } from './formatPrice';
 import { Shield, Truck, RotateCcw, Sparkles, Leaf, Wheat, Droplet, BadgeCheck } from 'lucide-react';
 import { FREE_DELIVERY_THRESHOLD } from '@/constants';
 
@@ -28,7 +29,7 @@ export function resolveBadgeLabel(label, content) {
 
     if (label === 'Free Delivery') {
         const threshold = Number(delivery.freeThreshold ?? FREE_DELIVERY_THRESHOLD);
-        return Number.isFinite(threshold) && threshold > 0 ? `Free Delivery ₹${threshold}+` : 'Free Delivery';
+        return Number.isFinite(threshold) && threshold > 0 ? `Free Delivery ${formatPrice(threshold)}+` : 'Free Delivery';
     }
 
     if (label === 'Fast Returns') {
