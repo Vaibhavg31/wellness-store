@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
             <section aria-labelledby="needs-attention" className="rounded-xl border border-admin-border bg-admin-surface p-4 shadow-xs sm:p-5">
                 <h2 id="needs-attention" className="mb-3 font-sans text-body font-semibold">Needs your attention</h2>
                 {attention.length === 0 ? (
-                    <p className="flex items-center gap-2 text-small text-success"><CheckCircle2 size={18} aria-hidden="true" /> You&apos;re all caught up — nothing is waiting on you.</p>
+                    <p className="flex items-center gap-2 text-small text-success"><CheckCircle2 size={18} aria-hidden="true" /> You&apos;re all caught up. Nothing is waiting on you.</p>
                 ) : (
                     <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {attention.map(({ key, count, label, icon: Icon, to }) => (

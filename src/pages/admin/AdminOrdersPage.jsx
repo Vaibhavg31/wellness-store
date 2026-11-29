@@ -116,20 +116,20 @@ function CustomerSummary({ order }) {
             <div className="grid sm:grid-cols-2 gap-3.5">
                 <div>
                     <dt className="text-[10px] uppercase tracking-wider text-admin-muted mb-0.5">Name</dt>
-                    <dd className="text-ink font-medium">{s.name || '—'}</dd>
+                    <dd className="text-ink font-medium">{s.name || 'Not given'}</dd>
                 </div>
                 <div>
                     <dt className="text-[10px] uppercase tracking-wider text-admin-muted mb-0.5">Phone</dt>
-                    <dd className="text-ink">{s.phone || '—'}</dd>
+                    <dd className="text-ink">{s.phone || 'Not given'}</dd>
                 </div>
             </div>
             <div>
                 <dt className="text-[10px] uppercase tracking-wider text-admin-muted mb-0.5">Email</dt>
-                <dd className="text-ink break-all">{order.email || '—'}</dd>
+                <dd className="text-ink break-all">{order.email || 'Not given'}</dd>
             </div>
             <div>
                 <dt className="text-[10px] uppercase tracking-wider text-admin-muted mb-0.5">Address</dt>
-                <dd className="text-ink leading-relaxed">{addressLine || '—'}</dd>
+                <dd className="text-ink leading-relaxed">{addressLine || 'Not given'}</dd>
             </div>
         </dl>
     );
@@ -813,8 +813,8 @@ export default function AdminOrdersPage() {
                                                     {isDirectOrder(order) && <span className="rounded border border-primary/20 bg-primary-tint px-1.5 py-0.5 text-[10px] text-primary-deep">Direct</span>}
                                                     <span className="text-xs text-admin-muted">{formatOrderDate(order.createdAt, { time: false })}</span>
                                                 </span>
-                                                <span className="mt-1 block truncate font-medium text-ink">{order.shipping?.name || '—'}</span>
-                                                <span className="block truncate text-xs text-admin-muted">{first?.title || '—'}{more > 0 ? ` + ${more} more` : ''}</span>
+                                                <span className="mt-1 block truncate font-medium text-ink">{order.shipping?.name || 'Not given'}</span>
+                                                <span className="block truncate text-xs text-admin-muted">{first?.title || 'No items'}{more > 0 ? ` + ${more} more` : ''}</span>
                                                 <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                                                     <span className="font-semibold text-ink">{formatPrice(order.total)}</span>
                                                     <span className="text-xs text-admin-muted">{paymentLabel(order)}</span>
@@ -909,11 +909,11 @@ export default function AdminOrdersPage() {
                                                 )}
                                             </td>
                                             <td className="p-4">
-                                                <p className="font-medium text-ink truncate max-w-[10rem]">{order.shipping?.name || '—'}</p>
+                                                <p className="font-medium text-ink truncate max-w-[10rem]">{order.shipping?.name || 'Not given'}</p>
                                                 <p className="text-xs text-admin-muted truncate max-w-[10rem]">{order.email}</p>
                                             </td>
                                             <td className="p-4">
-                                                <p className="text-ink line-clamp-1 max-w-[12rem]">{itemPreview?.title || '—'}</p>
+                                                <p className="text-ink line-clamp-1 max-w-[12rem]">{itemPreview?.title || 'No items'}</p>
                                                 <p className="text-xs text-admin-muted">
                                                     {itemCount} item{itemCount === 1 ? '' : 's'}
                                                 </p>

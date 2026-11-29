@@ -39,7 +39,7 @@ export function useAdminDirtySave(data) {
 
     /**
      * Merges specific top-level keys into the baseline WITHOUT touching the
-     * rest — for a field that just saved itself instantly (e.g. a toggle
+     * rest, for a field that just saved itself instantly (e.g. a toggle
      * that PUTs immediately rather than waiting for the big Save button).
      * Using resetBaseline for this would wrongly mark every other pending
      * edit as "saved" too, since it replaces the whole baseline with

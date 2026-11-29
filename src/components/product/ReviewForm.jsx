@@ -76,11 +76,11 @@ export default function ReviewForm({ product, onSubmitted }) {
     } else if (eligibility.loading) {
         body = <div className="skeleton h-24 rounded-lg" aria-hidden="true" />;
     } else if (eligibility.reason === 'already_reviewed') {
-        body = <p className="text-muted">You have already reviewed this product — thank you for sharing your experience!</p>;
+        body = <p className="text-muted">You have already reviewed this product. Thank you!</p>;
     } else if (eligibility.reason === 'signed_out') {
         body = (
             <div className="max-w-lg">
-                <p className="mb-4 text-muted">Sign in and purchase this product to write a review — reviews here are only from verified buyers.</p>
+                <p className="mb-4 text-muted">Sign in and purchase this product to write a review. Reviews here come only from verified buyers.</p>
                 <Button to={loginUrl(pathname)}>Sign in</Button>
             </div>
         );

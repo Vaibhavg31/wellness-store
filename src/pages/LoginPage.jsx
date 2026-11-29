@@ -181,7 +181,7 @@ export default function LoginPage() {
                 {mode === panel ? <h1 className="text-h2">{panel === 'signin' ? (isCheckoutLogin ? 'Sign in to buy' : 'Sign in') : 'Create account'}</h1> : <p className="text-h2 font-display">{panel === 'signin' ? 'Sign in' : 'Create account'}</p>}
                 <p className="mt-2 text-small text-muted">
                     {panel === 'signup'
-                        ? 'Enter your details — we will email you a secure link to verify and sign in'
+                        ? 'Enter your details and we will email you a secure link to verify and sign in'
                         : 'Use email and password, or continue with Google'}
                 </p>
             </div>
@@ -260,7 +260,7 @@ export default function LoginPage() {
             ? { signin: checkoutCopy, signup: checkoutCopy }
             : {
                 signin: { eyebrow: 'Welcome back', title: 'Good to see you again', body: 'Sign in to pick up right where you left off.' },
-                signup: { eyebrow: 'New to Chikit?', title: 'Start your wellness ritual', body: 'Create an account and unlock:' },
+                signup: { eyebrow: 'New to Chikit?', title: 'Create your account', body: 'With an account you can:' },
             };
         return (
             <AuthPhone mode={mode} onMode={switchMode} copy={copy} {...backProps}>

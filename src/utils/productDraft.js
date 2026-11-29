@@ -4,7 +4,7 @@
  * variants decide the headline price and stock, and the discount is worked out from the two prices.
  * Missing pieces get harmless stand-ins so the page never breaks while the admin is still filling the form in.
  *
- * Returns { product, missing } — `missing` lists what a customer would still need to see (shown as a hint).
+ * Returns { product, missing }, `missing` lists what a customer would still need to see (shown as a hint).
  */
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 const number = (value) => {

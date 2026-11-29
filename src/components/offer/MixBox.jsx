@@ -48,7 +48,7 @@ function PickTile({ product, picked, full, onToggle, isMember }) {
 function Slot({ product, index, onRemove, compact = false }) {
     if (!product) {
         return (
-            <li className={cn('flex items-center gap-3 rounded-xl border-2 border-dashed border-primary/35 text-muted', compact ? 'size-12 justify-center' : 'p-3')}>
+            <li className={cn('flex items-center gap-3 rounded-xl border-2 border-dashed border-primary/35 text-muted', compact ? 'size-12 shrink-0 justify-center' : 'p-3')}>
                 <span className={cn('grid shrink-0 place-items-center rounded-full bg-primary-tint font-display text-small font-semibold text-primary', compact ? 'size-7' : 'size-9')}>{index + 1}</span>
                 {!compact && <span className="text-small">Pick product {index + 1}</span>}
             </li>
@@ -56,7 +56,7 @@ function Slot({ product, index, onRemove, compact = false }) {
     }
     if (compact) {
         return (
-            <li>
+            <li className="shrink-0">
                 <button type="button" onClick={() => onRemove(product)} aria-label={`Remove ${product.title} from the box`} className="relative block size-12 overflow-hidden rounded-xl border-2 border-primary bg-canvas-alt">
                     <img src={imageUrl(product.images?.[0], 120)} alt="" width="48" height="48" className="size-full object-contain mix-blend-multiply" />
                     <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-primary text-white"><X size={10} aria-hidden="true" /></span>
@@ -129,11 +129,16 @@ export default function MixBox({ offer, products }) {
         }
     };
 
+    // "Any 1 for ₹99" is the same offer with one place to fill, so it is worded for one product, not a box of several.
+    const single = slots === 1;
+    const priceName = single ? 'Offer price' : 'Box price';
+    const addLabel = single ? 'Add to bag' : 'Add box to bag';
+    const pickLabel = single ? 'Choose a product' : `Pick ${remaining} more`;
     const message = short
-        ? `Your picks come to ${formatPrice(worth)}. Choose products worth at least ${formatPrice(offer.price)} in total to unlock the box price.`
+        ? `${single ? 'This product costs' : 'Your picks come to'} ${formatPrice(worth)}. Choose ${single ? 'a product worth' : 'products worth'} at least ${formatPrice(offer.price)}${single ? '' : ' in total'} to get the ${priceName.toLowerCase()}.`
         : full
-            ? (pricing.byClub ? 'Priced at your Chikit Club prices, which beat the box price.' : isMember ? 'The box price is your best price for these picks.' : 'Your box is ready.')
-            : `Pick ${remaining} more. Together they must be worth at least ${formatPrice(offer.price)} to unlock the box price.`;
+            ? (pricing.byClub ? `Priced at your Chikit Club prices, which beat the ${priceName.toLowerCase()}.` : isMember ? `The ${priceName.toLowerCase()} is your best price for ${single ? 'this product' : 'these picks'}.` : single ? 'Your pick is ready.' : 'Your box is ready.')
+            : single ? `Choose any product worth ${formatPrice(offer.price)} or more.` : `Pick ${remaining} more. Together they must be worth at least ${formatPrice(offer.price)} to get the box price.`;
 
     const panelBody = (
         <>
@@ -145,11 +150,11 @@ export default function MixBox({ offer, products }) {
                 <p className="flex items-baseline justify-between"><span className="text-muted">{full ? 'Worth, bought one by one' : 'Worth so far'}</span><span className={cn(unlocked && saving > 0 && 'text-muted line-through')}>{formatPrice(worth)}</span></p>
                 {unlocked ? (
                     <>
-                        <p className="flex items-baseline justify-between"><span className="font-semibold text-ink">{pricing.byClub ? 'Your Chikit Club prices' : 'Box price'}</span><span className="font-display text-h3 text-primary">{formatPrice(pay)}</span></p>
+                        <p className="flex items-baseline justify-between"><span className="font-semibold text-ink">{pricing.byClub ? 'Your Chikit Club prices' : priceName}</span><span className="font-display text-h3 text-primary">{formatPrice(pay)}</span></p>
                         {saving > 0 && <p className="flex items-baseline justify-between font-semibold text-success"><span>You save</span><span>{formatPrice(saving)}</span></p>}
                     </>
                 ) : (
-                    <p className="flex items-baseline justify-between"><span className="font-semibold text-ink">{short ? 'Needed for the box price' : 'Box price'}</span><span className={cn('font-display text-h3', short ? 'text-ink' : 'text-primary')}>{short ? `${formatPrice(offer.price)}+` : formatPrice(offer.price)}</span></p>
+                    <p className="flex items-baseline justify-between"><span className="font-semibold text-ink">{short ? `Needed for the ${priceName.toLowerCase()}` : priceName}</span><span className={cn('font-display text-h3', short ? 'text-ink' : 'text-primary')}>{short ? `${formatPrice(offer.price)}+` : formatPrice(offer.price)}</span></p>
                 )}
             </div>
 
@@ -165,7 +170,7 @@ export default function MixBox({ offer, products }) {
             )}
 
             <div className="mt-4 grid gap-2">
-                <button type="button" disabled={!unlocked} onClick={commit} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-subtle"><ShoppingBag size={17} aria-hidden="true" /> {unlocked ? `Add box to bag · ${formatPrice(pay)}` : short ? 'Pick pricier' : `Pick ${remaining} more`}</button>
+                <button type="button" disabled={!unlocked} onClick={commit} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-subtle"><ShoppingBag size={17} aria-hidden="true" /> {unlocked ? `${addLabel} · ${formatPrice(pay)}` : short ? 'Swap an item' : pickLabel}</button>
             </div>
         </>
     );
@@ -177,9 +182,9 @@ export default function MixBox({ offer, products }) {
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
                         <div>
                             <p className="text-caption font-semibold uppercase tracking-[0.16em] text-accent-ink">Step 1</p>
-                            <h2 className="mt-1 text-h3">Choose any {slots} products</h2>
+                            <h2 className="mt-1 text-h3">{single ? 'Choose a product' : `Choose any ${slots} products`}</h2>
                         </div>
-                        <p className="text-small text-muted"><strong className="font-semibold text-ink">{picked.length} of {slots}</strong> picked. Each product once, together worth {formatPrice(offer.price)} or more.</p>
+                        <p className="text-small text-muted"><strong className="font-semibold text-ink">{picked.length} of {slots}</strong> picked. {single ? `Worth ${formatPrice(offer.price)} or more.` : `Each product once, together worth ${formatPrice(offer.price)} or more.`}</p>
                     </div>
                     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                         {products.map((product) => (
@@ -214,16 +219,17 @@ export default function MixBox({ offer, products }) {
                             </>
                         ) : (
                             <>
-                                <p className="text-small font-semibold text-ink">Pick {remaining} more</p>
+                                <p className="text-small font-semibold text-ink">{pickLabel}</p>
                                 <p className="text-caption text-muted">any {slots} for <strong className="text-ink">{formatPrice(offer.price)}</strong></p>
                             </>
                         )}
                     </div>
-                    <div className="flex items-center gap-3">
-                        <ul className="flex shrink-0 items-center gap-1.5">
+                    {/* Up to three places sit beside the button; a bigger box gets its own scrolling row so a phone is never too narrow. */}
+                    <div className={cn('flex items-center gap-3', slots > 3 && 'flex-col items-stretch gap-2.5')}>
+                        <ul className={cn('flex items-center gap-1.5', slots > 3 ? 'overflow-x-auto py-0.5' : 'shrink-0')}>
                             {Array.from({ length: slots }, (_, i) => <Slot key={picked[i]?.id ?? `bar-${i}`} product={picked[i]} index={i} onRemove={toggle} compact />)}
                         </ul>
-                        <button type="button" disabled={!unlocked} onClick={commit} className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-subtle"><ShoppingBag size={16} aria-hidden="true" /> {short ? 'Pick pricier' : 'Add box to bag'}</button>
+                        <button type="button" disabled={!unlocked} onClick={commit} className={cn('inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-subtle', slots <= 3 && 'flex-1')}><ShoppingBag size={16} aria-hidden="true" /> {short ? 'Swap an item' : addLabel}</button>
                     </div>
                 </div>
                 {clubOffer != null && unlocked && <Link to="/club" className="flex items-center justify-center gap-1.5 bg-accent px-4 py-1.5 text-caption font-semibold text-primary-deep"><Crown size={13} aria-hidden="true" /> Become a Chikit Club member, free: this box costs {formatPrice(clubOffer)}</Link>}

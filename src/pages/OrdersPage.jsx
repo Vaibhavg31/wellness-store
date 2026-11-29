@@ -111,7 +111,7 @@ export default function OrdersPage() {
             <PageHeader
                 crumbs={[{ label: 'Account', href: '/account' }, { label: 'Orders' }]}
                 title="Your orders"
-                description={activeCount > 0 ? `${activeCount} order${activeCount === 1 ? '' : 's'} on the way. Follow each journey below.` : 'Every order, all in one place.'}
+                description={activeCount > 0 ? `${activeCount} order${activeCount === 1 ? '' : 's'} on the way. Track each one below.` : 'Every order, all in one place.'}
             />
             <div className="container-page py-8 lg:py-12">
                 <div className="mx-auto max-w-3xl">
@@ -127,8 +127,8 @@ export default function OrdersPage() {
                         <EmptyState
                             icon={Package}
                             title={filter === 'all' ? 'No orders yet' : `No ${filter} orders`}
-                            description={filter === 'all' ? "When you place an order, you'll see a live journey here." : 'Try a different filter to see other orders.'}
-                            actionLabel={filter === 'all' ? 'Discover products' : undefined}
+                            description={filter === 'all' ? "When you place an order, you can track it here." : 'Try a different filter to see other orders.'}
+                            actionLabel={filter === 'all' ? 'Browse products' : undefined}
                             actionHref="/shop"
                         />
                     ) : (

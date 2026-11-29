@@ -29,7 +29,7 @@ function suggestKeywords(products, limit = 10) {
     };
     ranked.forEach((p) => (p.ingredients ?? []).forEach((i) => add(i.name)));
     ranked.forEach((p) => {
-        const head = String(p.title).split(/[,&:(–—]|\s-\s/)[0];
+        const head = String(p.title).split(/[,&:(\u2013\u2014]|\s-\s/)[0];
         const lead = normalize(head).split(' ').filter((w) => !FILLER.has(w)).slice(0, 2).join(' ');
         add(lead);
     });

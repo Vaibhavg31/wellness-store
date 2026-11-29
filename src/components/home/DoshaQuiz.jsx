@@ -125,8 +125,8 @@ export default function DoshaQuiz({ products = [], loading = false }) {
                 <Reveal className="grid gap-8 overflow-hidden rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-10 lg:grid-cols-[5fr_7fr] lg:gap-14 lg:p-14">
                     <div className="flex flex-col justify-center">
                         <p className="eyebrow mb-3">Ayurveda, made personal</p>
-                        <h2 id="prakriti-heading">Find the ritual your body is asking for</h2>
-                        <p className="mt-4 text-lead text-muted">In Ayurveda, no two people are the same. Answer four quick questions to discover your Prakriti and get a shortlist chosen for you.</p>
+                        <h2 id="prakriti-heading">Find the routine that suits you</h2>
+                        <p className="mt-4 text-lead text-muted">In Ayurveda, no two people are the same. Answer four quick questions to find your Prakriti and see the products that suit it.</p>
                         <p className="mt-6 inline-flex items-center gap-2 text-small font-medium text-primary-deep">
                             <Clock size={16} aria-hidden="true" /> Takes about 30 seconds · No sign-up
                         </p>

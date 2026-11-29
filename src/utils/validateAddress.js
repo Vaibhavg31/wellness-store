@@ -1,7 +1,7 @@
 import { isValidPincode } from '@/utils/pincodeLookup';
 
 /**
- * Shared delivery-address validation — used by checkout and saved addresses
+ * Shared delivery-address validation, used by checkout and saved addresses
  * so both enforce the same rules instead of drifting apart.
  * @returns {{ address?: string, city?: string, state?: string, pincode?: string }}
  */

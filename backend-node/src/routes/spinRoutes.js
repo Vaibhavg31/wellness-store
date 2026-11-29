@@ -16,7 +16,7 @@ const SPINS_PER_IP_PER_DAY = 5;
 const clientIp = (req) => req.ip || req.socket.remoteAddress || '0.0.0.0';
 
 /**
- * Spin-the-wheel. The server — not the browser — decides the outcome, so a prize can't be picked by editing the
+ * Spin-the-wheel. The server, not the browser, decides the outcome, so a prize can't be picked by editing the
  * page. Segments with a coupon only win while that coupon is still valid (enabled, in date, not used up);
  * otherwise they are skipped for this spin. The coupon code is only ever sent to the winner.
  */

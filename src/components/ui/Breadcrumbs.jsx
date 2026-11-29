@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
-/** crumbs = [{ label, href? }] — the last crumb is the current page. */
+/** crumbs = [{ label, href? }], the last crumb is the current page. */
 export default function Breadcrumbs({ crumbs, className }) {
     return (
         <nav aria-label="Breadcrumb" className={className}>

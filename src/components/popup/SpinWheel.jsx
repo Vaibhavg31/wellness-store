@@ -42,7 +42,7 @@ const MISS_STYLE = { fill: 'var(--color-canvas-alt)', text: 'var(--color-muted)'
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * The wheel and its "Spin" button. `onSpin()` must resolve to `{ index }` — the slice to land on (decided by the
+ * The wheel and its "Spin" button. `onSpin()` must resolve to `{ index }`, the slice to land on (decided by the
  * server); the wheel then turns to that slice and calls `onDone(result)` when it stops.
  */
 export default function SpinWheel({ segments, onSpin, onDone, disabled = false }) {

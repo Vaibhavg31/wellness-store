@@ -137,7 +137,7 @@ function makeVariant(patch = {}) {
 }
 
 // Cycled through so a fresh row's placeholder isn't always the same example
-// — makes it obvious variants aren't only for "month supply" durations.
+// makes it obvious variants aren't only for "month supply" durations.
 const VARIANT_LABEL_PLACEHOLDERS = ['e.g. Small', 'e.g. Large', 'e.g. 3 Month Supply', 'e.g. 250ml'];
 
 export default function AdminProductFormPage() {
@@ -249,7 +249,7 @@ export default function AdminProductFormPage() {
     };
 
     // Once pack-size variants are on, the base Price/Original Price/Stock
-    // fields are hidden and derived from the default variant instead — the
+    // fields are hidden and derived from the default variant instead, the
     // rest of the app (product cards, search, cart) still just reads the
     // product's own price/stock fields, so this is what keeps them accurate.
     const defaultVariant = optional.variants
@@ -304,7 +304,7 @@ export default function AdminProductFormPage() {
     };
 
     // A variant's cover photo doesn't have to already be one of the
-    // product's own gallery images — this uploads a brand-new photo
+    // product's own gallery images, this uploads a brand-new photo
     // dedicated to just this one option (e.g. a different color/flavor
     // never shown elsewhere on the product).
     const [uploadingVariantPhoto, setUploadingVariantPhoto] = useState(null);
@@ -395,10 +395,10 @@ export default function AdminProductFormPage() {
         setForm((prev) => ({ ...prev, showTrustBadges: v, badges: v ? prev.badges : [] }));
     };
 
-    // ---- Variants: one product, multiple buyable options — different
+    // ---- Variants: one product, multiple buyable options, different
     // sizes (Small/Medium/Large, 100ml/250ml/500ml), pack counts, or
     // durations (1/3/6 Month Supply). All options share the same photos,
-    // description, and category as the product above — only label,
+    // description, and category as the product above, only label,
     // quantity label, price, and stock differ per option. ----------------
 
     const toggleVariantsSection = (v) => {
@@ -428,7 +428,7 @@ export default function AdminProductFormPage() {
         setForm((prev) => {
             const next = prev.variants.filter((_, i) => i !== index);
             // Keep exactly one default so the storefront always has a
-            // pre-selected option — promote the first remaining variant if
+            // pre-selected option, promote the first remaining variant if
             // the one just removed was it.
             if (next.length > 0 && !next.some((v) => v.isDefault)) {
                 next[0] = { ...next[0], isDefault: true };
@@ -480,7 +480,7 @@ export default function AdminProductFormPage() {
         }
         if (optional.variants) {
             if (form.variants.length < 2) {
-                setError('Add at least 2 options (e.g. "Small" / "Large", or "100ml" / "250ml") — or turn Variants off if this product only comes one way.');
+                setError('Add at least 2 options (e.g. "Small" / "Large", or "100ml" / "250ml"). If this product comes in only one size, switch sizes off.');
                 return;
             }
             for (const v of form.variants) {
@@ -737,7 +737,7 @@ export default function AdminProductFormPage() {
                         icon={Tag}
                         title="Pricing & stock"
                         description={optional.variants
-                            ? 'Managed per option below — this product has multiple variants'
+                            ? 'Managed per option below, because this product has more than one size'
                             : 'Sale price, MRP, and inventory'}
                     />
                     {!optional.variants && (
@@ -786,7 +786,7 @@ export default function AdminProductFormPage() {
                     {Number.isFinite(price) && price > 0 && Number.isFinite(originalPrice) && originalPrice > 0 && (
                         <div className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                             <span className="text-admin-muted">
-                                {optional.variants ? `Customer sees (default: "${defaultVariant?.label || '—'}")` : 'Customer sees'}
+                                {optional.variants ? `Customer sees (default: "${defaultVariant?.label || 'not chosen'}")` : 'Customer sees'}
                             </span>
                             <div className="flex items-center gap-3">
                                 <span className="font-semibold text-ink">{formatPrice(price)}</span>
@@ -971,7 +971,7 @@ export default function AdminProductFormPage() {
                                                 </label>
                                             </div>
                                             <p className="text-[11px] text-admin-muted mt-1.5">
-                                                Pick one of the photos above, or upload a photo just for this option (e.g. a different color) — it won't be added to the main gallery.
+                                                Pick one of the photos above, or upload a photo just for this option (e.g. a different color). It won't be added to the main gallery.
                                             </p>
                                         </div>
                                     )}
@@ -1018,7 +1018,7 @@ export default function AdminProductFormPage() {
                                 }`}
                             >
                                 <p className="text-sm font-semibold text-ink">Hidden</p>
-                                <p className="text-[11px] text-admin-muted mt-0.5">Draft — not shown to customers</p>
+                                <p className="text-[11px] text-admin-muted mt-0.5">Draft: not shown to customers</p>
                             </button>
                         </div>
                     </div>
@@ -1084,11 +1084,11 @@ export default function AdminProductFormPage() {
                     <SectionHeader
                         icon={ImageIcon}
                         title="Product page banners"
-                        description="Promo images shown only on this product's own page — separate from the homepage banner sections"
+                        description="Promo images shown only on this product's own page, separate from the homepage banners"
                     />
                     {isNew ? (
                         <p className="text-sm text-admin-muted bg-admin-surface-alt border border-admin-border-light rounded-xl p-4">
-                            Save this product first — page banners are attached to a real product id.
+                            Save this product first. Then you can add banners to its page.
                         </p>
                     ) : (
                         <BannerManager productId={id} />
@@ -1220,7 +1220,7 @@ export default function AdminProductFormPage() {
                     <OptionalSection
                         icon={ShieldCheck}
                         title="Trust badges"
-                        description="The whole badge row on the product page — quality highlights, free delivery, and returns. Turn off to hide it entirely for this product."
+                        description="The whole badge row on the product page: quality highlights, free delivery, and returns. Turn off to hide it entirely for this product."
                         enabled={optional.badges}
                         onToggle={toggleBadgesSection}
                     >
@@ -1291,7 +1291,7 @@ export default function AdminProductFormPage() {
                         </div>
                         {form.badges.length === 0 && (
                             <p className="text-xs text-admin-muted">
-                                No quality badges picked yet — the Free Delivery and Returns badges will still show below them. Turn the whole section off above to hide the row completely.
+                                No quality badges picked yet. The Free Delivery and Returns badges will still show. Turn the whole section off above to hide the row completely.
                             </p>
                         )}
                     </OptionalSection>

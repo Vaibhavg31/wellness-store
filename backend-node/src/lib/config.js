@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 /**
  * Loads config.json's active environment block into process.env, mirroring
- * backend/lib/ConfigLoader.php exactly — same file, same "environment" key
+ * backend/lib/ConfigLoader.php exactly, same file, same "environment" key
  * picks which block, same "real env var always wins over the file" rule.
  */
 export function loadConfig(configPath) {

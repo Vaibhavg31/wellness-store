@@ -12,7 +12,7 @@ export default function OffersList() {
     if (coupons.length === 0) return null;
 
     const copy = async (code) => {
-        if (!(await copyText(code))) return; // blocked everywhere — the code stays visible to type
+        if (!(await copyText(code))) return; // blocked everywhere, the code stays visible to type
         setCopied(code);
         setTimeout(() => setCopied(''), 2000);
     };

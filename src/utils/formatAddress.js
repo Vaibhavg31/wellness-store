@@ -1,6 +1,6 @@
 /**
  * Indian address layout:
- * Street → Landmark → City, State — PIN
+ * Street → Landmark → City, State, PIN
  */
 
 export function formatIndianAddress(shipping, { multiline = false } = {}) {

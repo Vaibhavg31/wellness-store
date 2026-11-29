@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/ui/LegalPage';
 import { useSiteContent } from '@/contexts/SiteContentContext';
-import { formatPrice } from '@/utils/formatPrice';
+import { deliveryRule } from '@/utils/delivery';
 
 export default function TermsPage() {
     const { content } = useSiteContent();
@@ -24,7 +24,7 @@ export default function TermsPage() {
                 },
                 {
                     title: 'Shipping & delivery',
-                    body: <p>Delivery times vary by location. Free delivery applies on orders above {formatPrice(delivery.freeThreshold)}. A delivery fee of {formatPrice(delivery.fee)} applies to orders below this threshold.</p>,
+                    body: <p>Delivery times vary by location. {deliveryRule(delivery).sentence}</p>,
                 },
                 {
                     title: 'Returns & refunds',

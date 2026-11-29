@@ -1,7 +1,7 @@
 import { BaseRepository } from './base.js';
 import { generateId } from '../lib/db.js';
 
-/** Homepage promotional banners — mirrors BannerRepository.php. */
+/** Homepage promotional banners, mirrors BannerRepository.php. */
 export class BannerRepository extends BaseRepository {
     tableName() { return 'promo_banners'; }
 

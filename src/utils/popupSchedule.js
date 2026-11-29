@@ -11,9 +11,11 @@ export function isWithinSchedule(startsAt, endsAt, now = Date.now()) {
 
 // Routes where a popup would interrupt the task in hand (paying, signing in) or isn't the storefront at all.
 const BLOCKED_PREFIXES = ['/product-preview', '/checkout', '/login', '/register', '/signup', '/forgot-password', '/reset-password', '/verify-email'];
+/** The big popup also stays away from the bag and from a customer looking after an order or their account. */
+export const POPUP_ONLY_BLOCKED = ['/cart', '/orders', '/track-order', '/account'];
 
-export function popupAllowedOn(pathname, pages, adminPath) {
+export function popupAllowedOn(pathname, pages, adminPath, alsoBlocked = []) {
     if (adminPath && pathname.startsWith(adminPath)) return false;
-    if (BLOCKED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+    if ([...BLOCKED_PREFIXES, ...alsoBlocked].some((prefix) => pathname.startsWith(prefix))) return false;
     return pages === 'home' ? pathname === '/' : true;
 }

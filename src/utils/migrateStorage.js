@@ -32,7 +32,7 @@ export function migrateStorage() {
                 if (value !== null) store.removeItem(oldKey);
             }
         } catch {
-            /* storage unavailable (private mode) — nothing to migrate */
+            /* storage unavailable (private mode), nothing to migrate */
         }
     }
 }

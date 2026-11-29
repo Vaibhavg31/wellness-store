@@ -6,7 +6,7 @@ import path from 'node:path';
 let pool = null;
 let uploadsDir = '';
 
-/** Sets uploads dir only — pool connects lazily on first getPool() call. */
+/** Sets uploads dir only, pool connects lazily on first getPool() call. */
 export function initDatabase(baseDir) {
     uploadsDir = path.join(baseDir, 'uploads');
     if (!fs.existsSync(uploadsDir)) {
@@ -25,18 +25,18 @@ export function getPool() {
             charset: 'utf8mb4',
             waitForConnections: true,
             connectionLimit: 10,
-            decimalNumbers: true, // DECIMAL columns as JS numbers, not strings — matches PHP PDO's numeric casting behavior at the repository layer
+            decimalNumbers: true, // DECIMAL columns as JS numbers, not strings, matches PHP PDO's numeric casting behavior at the repository layer
             // Return DATETIME columns as raw strings instead of auto-converted JS
             // Date objects. mysql2's default Date conversion uses this PROCESS's
             // system timezone, which would make every timestamp in API responses
-            // silently depend on the host machine's clock settings — never
+            // silently depend on the host machine's clock settings, never
             // correct here, since the stored values are naive (no tz info) and
             // every write path (toDbDatetime()) always stores them as UTC.
             // Repositories' toIso() parses the raw string as UTC explicitly, so
             // reads and writes agree deterministically regardless of host TZ.
-            // (The PHP backend does NOT do this correctly — its read path uses
+            // (The PHP backend does NOT do this correctly, its read path uses
             // PHP's date.timezone ini setting, currently misconfigured to
-            // Europe/Berlin — so PHP and Node timestamps will differ by that
+            // Europe/Berlin, so PHP and Node timestamps will differ by that
             // offset until someone fixes backend/php.ini. See MIGRATION.md.)
             dateStrings: true,
         });

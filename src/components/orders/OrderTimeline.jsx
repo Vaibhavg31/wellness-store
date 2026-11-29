@@ -31,7 +31,7 @@ export default function OrderTimeline({ order }) {
                                     hour: '2-digit',
                                     minute: '2-digit',
                                 })
-                                : '—'}
+                                : 'Time not recorded'}
                         </p>
                     </div>
                 </div>

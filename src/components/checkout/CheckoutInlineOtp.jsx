@@ -20,7 +20,7 @@ function sentKey(phoneDigits) {
 }
 
 /**
- * Inline checkout OTP — server-side MSG91 API (no captcha / widget).
+ * Inline checkout OTP, server-side MSG91 API (no captcha / widget).
  */
 export default function CheckoutInlineOtp({
     phone,

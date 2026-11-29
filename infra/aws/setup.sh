@@ -2,7 +2,7 @@
 # One-time AWS setup for Chikit: ECS (EC2, free-tier sized) + RDS MySQL + ECR + GitHub OIDC deploy role.
 # Safe to re-run: every step checks whether the resource already exists first.
 #
-#   aws login            # or `aws configure` / SSO — any way that makes `aws sts get-caller-identity` work
+#   aws login            # or `aws configure` / SSO, any way that makes `aws sts get-caller-identity` work
 #   bash infra/aws/setup.sh
 #
 # Optional overrides:  REGION=ap-south-1  GITHUB_REPO=Vaibhavg31/wellness-store  GITHUB_BRANCH=master
@@ -103,7 +103,7 @@ aws s3api put-bucket-encryption --bucket "$BUCKET" --server-side-encryption-conf
 ENV_FILE="$STATE_DIR/prod.env"
 # The Windows AWS CLI can't read Git Bash paths like /c/Users/..., so hand it the native form.
 winpath() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
-if aws s3 cp "s3://$BUCKET/prod.env" "$(winpath "$ENV_FILE")" >/dev/null 2>&1; then note "found existing prod.env — keeping its secrets"; elif [ -f "$ENV_FILE" ]; then note "using the local prod.env from an earlier run (not uploaded yet)"; fi
+if aws s3 cp "s3://$BUCKET/prod.env" "$(winpath "$ENV_FILE")" >/dev/null 2>&1; then note "found existing prod.env, keeping its secrets"; elif [ -f "$ENV_FILE" ]; then note "using the local prod.env from an earlier run (not uploaded yet)"; fi
 getenv() { [ -f "$ENV_FILE" ] && grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- || true; }
 randpw() { node -e "console.log(require('crypto').randomBytes(24).toString('base64').replace(/[^A-Za-z0-9]/g,'').slice(0,28))"; }
 
@@ -130,7 +130,7 @@ if ! exists aws rds describe-db-instances --db-instance-identifier $APP-db; then
     --master-username chikit --master-user-password "$DB_PASS" --db-name wellness_store \
     --db-subnet-group-name $APP --vpc-security-group-ids "$DB_SG" \
     --backup-retention-period 1 --deletion-protection >/dev/null
-  note "creating — this takes about 10 minutes…"
+  note "creating, this takes about 10 minutes…"
 fi
 aws rds wait db-instance-available --db-instance-identifier $APP-db
 DB_HOST="$(aws rds describe-db-instances --db-instance-identifier $APP-db --query 'DBInstances[0].Endpoint.Address' --output text)"
@@ -188,7 +188,7 @@ SITE_URL="$(getenv FRONTEND_URL)"; [ -n "$SITE_URL" ] || SITE_URL="http://$PUBLI
 } > "$ENV_FILE.new"
 mv "$ENV_FILE.new" "$ENV_FILE"
 aws s3 cp "$(winpath "$ENV_FILE")" "s3://$BUCKET/prod.env" --sse AES256 >/dev/null
-note "uploaded (a local copy is kept in $ENV_FILE — keep it private)"
+note "uploaded (a local copy is kept in $ENV_FILE, keep it private)"
 
 # ---------------------------------------------------------------------------------------------------------------
 step "GitHub → AWS trust (OIDC, no stored keys) for $GITHUB_REPO@$GITHUB_BRANCH"
@@ -217,7 +217,7 @@ cat <<EOF
 
 $(printf '\033[1;32m')All AWS pieces are ready.$(printf '\033[0m')
 
-Last step — in GitHub: repo $GITHUB_REPO → Settings → Secrets and variables → Actions → Variables → New repository variable:
+Last step, in GitHub: repo $GITHUB_REPO → Settings → Secrets and variables → Actions → Variables → New repository variable:
 
     AWS_ROLE_ARN     = $GH_ROLE_ARN
     AWS_REGION       = $REGION

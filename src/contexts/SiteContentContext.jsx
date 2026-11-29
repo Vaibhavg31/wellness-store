@@ -49,7 +49,7 @@ export function SiteContentProvider({ children }) {
     const content = useMemo(() => {
         const merged = deepMerge(DEFAULT_SITE_CONTENT, raw ?? {});
         // 'sections' key order is the admin-defined homepage render order (see
-        // backend SettingsRepository::fetchSections) — deepMerge would otherwise
+        // backend SettingsRepository::fetchSections), deepMerge would otherwise
         // fall back to DEFAULT_SITE_CONTENT's fixed key order, so keep the API's order.
         if (raw?.sections) {
             // Sections added in a newer release may be missing from an older saved list (or an older API): slot each

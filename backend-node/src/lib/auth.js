@@ -4,7 +4,7 @@ import { UserRepository } from '../repositories/userRepository.js';
 import { isAccountTokenValid, isSuperEmail } from './adminAccounts.js';
 
 /**
- * JWT auth — same secret, HS256 algorithm and payload shape as
+ * JWT auth, same secret, HS256 algorithm and payload shape as
  * backend/lib/Auth.php, so tokens are interchangeable between the two
  * backends during the migration.
  */
@@ -18,7 +18,7 @@ export function signToken(payload, expiresIn = '24h') {
     const seconds = EXPIRY_SECONDS[expiresIn] ?? 86400;
     const now = Math.floor(Date.now() / 1000);
     // noTimestamp:true would strip the iat we just set (not just skip adding
-    // its own), so it's omitted — iat/exp here are set manually, matching
+    // its own), so it's omitted, iat/exp here are set manually, matching
     // Auth.php's signToken() exactly instead of going through jsonwebtoken's
     // own expiresIn option.
     return jwt.sign({ ...payload, iat: now, exp: now + seconds }, secret(), { algorithm: 'HS256' });

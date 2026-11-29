@@ -126,7 +126,7 @@ function publicIntegrations() {
 }
 
 router.get('/settings', asyncRoute(async (req, res) => {
-    // Deliberately not browser-cached — see backend/lib/Routes/SettingsRoutes.php for why.
+    // Deliberately not browser-cached, see backend/lib/Routes/SettingsRoutes.php for why.
     sendJson(res, { ...(await repo.get()), integrations: publicIntegrations() });
 }, 'Failed to fetch settings'));
 

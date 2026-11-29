@@ -80,7 +80,7 @@ export function AuthProvider({ children }) {
         }
     }, [token, refreshUser]);
 
-    /** Google Sign-In — admin emails go straight to studio. */
+    /** Google Sign-In, admin emails go straight to studio. */
     const loginWithGoogle = useCallback(async (credential) => {
         const res = await api.post('/api/auth/google', { credential });
         if (res.role === 'admin') {
@@ -106,7 +106,7 @@ export function AuthProvider({ children }) {
         return res;
     }, [adminLoginToken, adminLogout, login, logout]);
 
-    /** Email + password registration — JWT issued only after email verification (or dev skip). */
+    /** Email + password registration, JWT issued only after email verification (or dev skip). */
     const registerWithEmail = useCallback(async (email, password, name, confirmPassword) => {
         const res = await api.post('/api/auth/register', { email, password, name, confirmPassword });
         if (res.pendingVerification) {

@@ -39,7 +39,7 @@ function tokenPayload(req) {
 }
 
 /**
- * Public, write-only endpoint the storefront reports to. It always answers 204 — tracking must never break or slow the shop —
+ * Public, write-only endpoint the storefront reports to. It always answers 204, tracking must never break or slow the shop,
  * and silently ignores bots, signed-in admins (the team browsing their own store) and anything malformed.
  */
 router.post('/track', async (req, res) => {
@@ -72,7 +72,7 @@ router.get('/analytics/admin/overview', asyncRoute(async (req, res) => {
     sendJson(res, await buildOverview(String(req.query.range || '7d')));
 }, 'Failed to load analytics'));
 
-// Wipes the collected visits — meant for clearing test traffic before the store goes live.
+// Wipes the collected visits, meant for clearing test traffic before the store goes live.
 router.delete('/analytics/admin/data', asyncRoute(async (req, res) => {
     requireAdmin(req);
     await clearAnalytics({ testOnly: req.query.testOnly === '1' });

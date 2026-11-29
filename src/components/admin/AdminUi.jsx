@@ -148,7 +148,7 @@ export function AdminDateRange({ from, to, onFromChange, onToChange, className }
     return (
         <div className={cn('admin-date-range', className)}>
             <AdminDateInput label="From" value={from} onChange={onFromChange} />
-            <span className="admin-date-sep" aria-hidden>–</span>
+            <span className="admin-date-sep" aria-hidden>to</span>
             <AdminDateInput label="To" value={to} onChange={onToChange} min={from || undefined} />
         </div>
     );
@@ -351,7 +351,7 @@ export function AdminSaveBar({
     );
 
     // The Save button itself is always rendered (disabled until there's
-    // something to save) so it's a reliable, findable, permanent fixture —
+    // something to save) so it's a reliable, findable, permanent fixture,
     // it used to disappear entirely with nothing on screen when there were
     // no changes yet, which read as "there is no Save button".
     if (!sticky) {
@@ -361,7 +361,7 @@ export function AdminSaveBar({
     // Portaled straight to <body>: every admin page is wrapped in a
     // framer-motion page-transition div (PageTransition.jsx) that animates
     // via `transform`, and CSS makes any transformed ancestor the containing
-    // block for `position: fixed` descendants — so without the portal this
+    // block for `position: fixed` descendants, so without the portal this
     // bar would be "fixed" to the bottom of that (possibly very tall,
     // scrollable) page wrapper instead of the actual browser viewport,
     // requiring a scroll to ever see it. Portaling escapes that entirely.

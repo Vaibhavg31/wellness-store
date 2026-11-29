@@ -83,7 +83,7 @@ router.delete('/categories/:id', asyncRoute(async (req, res) => {
     const productCount = await repo.countProducts(req.params.id);
     if (productCount > 0) {
         const noun = productCount === 1 ? 'product' : 'products';
-        return sendError(res, `Can't delete this category — ${productCount} ${noun} still use it. Move or delete those products first, or unpublish the category instead.`, 409);
+        return sendError(res, `Can't delete this category. ${productCount} ${noun} still use it. Move or delete those products first, or unpublish the category instead.`, 409);
     }
 
     const deleted = await repo.delete(req.params.id);

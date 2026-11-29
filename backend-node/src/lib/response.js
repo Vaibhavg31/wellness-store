@@ -14,7 +14,7 @@ export function sendError(res, message, status = 400) {
     res.status(status).json({ error: message });
 }
 
-/** Stream a CSV file download — same column order/BOM-for-Excel behavior as Response::csv(). */
+/** Stream a CSV file download, same column order/BOM-for-Excel behavior as Response::csv(). */
 export function sendCsv(res, filename, headers, rows) {
     res.status(200);
     res.set('Content-Type', 'text/csv; charset=utf-8');
@@ -38,7 +38,7 @@ export function sendCsv(res, filename, headers, rows) {
 
 /**
  * Wraps an async Express route handler so a thrown error becomes a generic
- * 500 instead of crashing the process — mirrors every PHP route's own
+ * 500 instead of crashing the process, mirrors every PHP route's own
  * try { ... } catch (\Exception) { Response::error(...); } pattern, without
  * needing that try/catch repeated in every handler.
  */

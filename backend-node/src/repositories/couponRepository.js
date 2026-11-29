@@ -94,7 +94,7 @@ export class CouponRepository extends BaseRepository {
         return rows.map((r) => this.rowToArray(r));
     }
 
-    /** Atomically increments usage only if under max_uses — closes the check-then-act race. */
+    /** Atomically increments usage only if under max_uses, closes the check-then-act race. */
     async incrementUsage(id) {
         const [result] = await this.pool().query(
             'UPDATE coupons SET usage_count = usage_count + 1, updated_at = ? WHERE id = ? AND (max_uses = 0 OR usage_count < max_uses)',

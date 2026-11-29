@@ -4,7 +4,7 @@ import { getPool } from './db.js';
  * MySQL-backed rate limiter (`rate_limits` table).
  *
  * All time comparisons use the database's own clock (NOW) so the result never depends on the Node process's
- * timezone or the MySQL session timezone — an earlier version mixed a UTC string from Node with
+ * timezone or the MySQL session timezone, an earlier version mixed a UTC string from Node with
  * UNIX_TIMESTAMP() and silently never limited anything on servers not running in UTC.
  */
 export async function checkRateLimit(key, max = 5, windowSeconds = 900) {

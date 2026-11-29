@@ -7,7 +7,7 @@ import { PREVIEW_PATH } from '@/utils/productPreview';
  *  - a "visit" lasts until 30 minutes pass with no activity,
  *  - small events (page, product, bag, checkout, search) are batched and sent to our own server.
  * Tracking never throws and never blocks the page. Visiting any page with ?notrack=1 switches it off for that browser
- * (?notrack=0 turns it back on) — handy for the team's own phones and laptops.
+ * (?notrack=0 turns it back on), handy for the team's own phones and laptops.
  */
 
 const VISITOR_KEY = 'chikit.vid';

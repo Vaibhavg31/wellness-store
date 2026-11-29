@@ -1,6 +1,7 @@
 import { Award, BadgeCheck, FlaskConical, HeartHandshake, Leaf, Lock, RotateCcw, Sparkles, Truck } from 'lucide-react';
 import Marquee from '@/components/ui/Marquee';
 import { useSiteContent } from '@/contexts/SiteContentContext';
+import { deliveryRule } from '@/utils/delivery';
 import { formatPrice } from '@/utils/formatPrice';
 
 /** Icon names an admin can pick for a ribbon item. */
@@ -18,7 +19,7 @@ export const RIBBON_ICONS = {
 
 /** What runs when the admin has not written their own: built from the store's real delivery and returns settings. */
 export function defaultRibbonItems(content) {
-    const threshold = content.delivery?.freeThreshold;
+    const rule = deliveryRule(content.delivery);
     const days = content.delivery?.returnDays;
     const { onlinePaymentEnabled = true, codEnabled = true } = content.payments ?? {};
     // Only promise the ways to pay that checkout really offers right now.
@@ -26,11 +27,11 @@ export function defaultRibbonItems(content) {
         ? { icon: 'lock', title: 'Secure Payments', sub: codEnabled ? 'UPI, cards & COD available' : 'UPI, cards & net banking' }
         : { icon: 'lock', title: 'Cash on Delivery', sub: 'Pay when your order arrives' };
     return [
-        { icon: 'truck', title: 'Free Delivery', sub: threshold ? `On all orders above ${formatPrice(threshold)}` : 'On eligible orders' },
+        { icon: 'truck', title: 'Free Delivery', sub: rule.alwaysFree ? 'On every order' : `On orders of ${formatPrice(rule.threshold)} or more` },
         payment,
         { icon: 'leaf', title: 'Pure Herbs', sub: 'Authentic Ayurvedic formulations' },
         { icon: 'flask', title: 'Lab Tested', sub: 'FSSAI & GMP certified' },
-        ...(days ? [{ icon: 'return', title: 'Easy Returns', sub: `${days}-day hassle-free returns` }] : []),
+        ...(days ? [{ icon: 'return', title: 'Easy Returns', sub: `${days}-day returns` }] : []),
     ];
 }
 

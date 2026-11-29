@@ -48,6 +48,7 @@ export function couponExample(c, delivery = { fee: 0, freeThreshold: 0 }) {
     const bag = Math.max(1000, Math.ceil((Number(c.minOrderAmount) || 0) / 500) * 500);
     const fee = bag >= Number(delivery.freeThreshold) ? 0 : Number(delivery.fee) || 0;
     if (c.type === 'free_delivery') {
+        if (!(Number(delivery.fee) > 0) || !(Number(delivery.freeThreshold) > 0)) return 'Delivery is already free on every order.';
         const small = Math.max(1, Number(c.minOrderAmount) || 500);
         return small >= Number(delivery.freeThreshold) ? `Delivery is already free from ${formatPrice(delivery.freeThreshold)}.` : `Example: on a ${formatPrice(small)} bag the customer pays no delivery (saves ${formatPrice(delivery.fee)}).`;
     }

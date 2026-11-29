@@ -19,7 +19,7 @@ import {
 } from '@/constants';
 import { HERO_PRODUCT_IMAGES } from '@/data/fallbackProducts';
 
-/** Canonical defaults — merged with API settings; constants remain ultimate fallback. */
+/** Canonical defaults, merged with API settings; constants remain ultimate fallback. */
 export const DEFAULT_SITE_CONTENT = {
     siteName: BRAND_NAME,
     brandName: BRAND_NAME,
@@ -47,7 +47,7 @@ export const DEFAULT_SITE_CONTENT = {
         whatsappNumber: WHATSAPP_NUMBER,
         whatsappDisplay: WHATSAPP_DISPLAY,
         whatsappDefaultMessage: WHATSAPP_DEFAULT_MESSAGE,
-        businessHours: 'Mon – Sat: 10:00 AM – 7:00 PM IST',
+        businessHours: 'Mon to Sat: 10:00 AM to 7:00 PM IST',
     },
 
     social: {
@@ -111,7 +111,7 @@ export const DEFAULT_SITE_CONTENT = {
         href: '/shop',
     },
 
-    // Site-wide on-load announcement popup — off by default, admin-managed
+    // Site-wide on-load announcement popup, off by default, admin-managed
     // from Content Manager. `type` steers which fields matter: "coupon"
     // shows couponCode, "product" shows productId, "festival"/"info" are
     // just title+message+image+CTA.
@@ -129,7 +129,7 @@ export const DEFAULT_SITE_CONTENT = {
         frequency: 'session', // 'session' | 'every_visit' | 'once'
     },
 
-    // Renders nothing on the storefront until a video is uploaded — safe to
+    // Renders nothing on the storefront until a video is uploaded, safe to
     // leave the section toggle on by default.
     videoBanner: {
         videoUrl: '',
@@ -204,7 +204,7 @@ export const DEFAULT_SITE_CONTENT = {
 
     instagram: {
         subtitle: `@${INSTAGRAM_HANDLE}`,
-        title: 'Follow Our Journey',
+        title: 'Follow us',
         description: INSTAGRAM_TAGLINE,
         stripLabel: 'Follow us on Instagram',
         images: INSTAGRAM_IMAGES,
@@ -217,7 +217,7 @@ export const DEFAULT_SITE_CONTENT = {
         storyTitle: 'Ayurveda, Honestly Made',
         storyParagraphs: [
             `${BRAND_NAME} was founded with a simple yet powerful vision: to make authentic, lab-tested Ayurvedic wellness accessible to every household.`,
-            'Every product we make is thoughtfully sourced and rigorously tested, combining traditional Ayurvedic knowledge with modern quality standards.',
+            'Every product we make is carefully sourced and tested, combining traditional Ayurvedic knowledge with modern quality standards.',
         ],
         storyImage: '/catalog/home/about-story.webp',
         missionTitle: 'Our Mission',
@@ -284,11 +284,11 @@ export const DEFAULT_SITE_CONTENT = {
             tabLabel: 'Get 10% OFF',
             side: 'right',
             couponId: '',
-            title: 'Unlock 10% off your first order',
+            title: 'Get 10% off your first order',
             subtitle: 'Join Chikit updates and we will send your code right away.',
             steps: ['Enter your email', 'Get your coupon code instantly', 'Use it at checkout'],
             requireEmail: true,
-            buttonLabel: 'Unlock my code',
+            buttonLabel: 'Get my code',
             delaySeconds: 3,
             pages: 'all',
         },

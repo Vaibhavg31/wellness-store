@@ -49,7 +49,7 @@ export default function ReviewsPage() {
 
                     <div className="mt-12 rounded-xl bg-primary-tint p-8 text-center">
                         <h2 className="text-h3">Bought something from us?</h2>
-                        <p className="mx-auto mt-2 max-w-md text-muted">Open the product you purchased and share your experience — reviews are from verified buyers only.</p>
+                        <p className="mx-auto mt-2 max-w-md text-muted">Open the product you purchased and share your experience. Reviews are from verified buyers only.</p>
                         <Button to="/orders" className="mt-5">Go to my orders</Button>
                     </div>
                 </div>

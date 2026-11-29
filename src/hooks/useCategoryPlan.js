@@ -3,7 +3,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useCategories } from '@/hooks/useApi';
 
 /**
- * The categories the storefront features, in order — used by BOTH the top bar and the homepage shelves so they
+ * The categories the storefront features, in order, used by BOTH the top bar and the homepage shelves so they
  * always agree. The public categories API already returns only published categories that have products, sorted by
  * the admin's order, so an empty category never appears. In "custom" mode the admin's own list (and order) is used.
  * Returns [{ slug, label, image, subtitle }].

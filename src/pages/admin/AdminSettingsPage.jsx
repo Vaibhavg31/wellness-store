@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { api } from '@/services/api';
 import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useAdminDirtySave } from '@/hooks/useAdminDirtySave';
 import { ToggleSwitch } from '@/components/admin/AdminFormUi';
@@ -105,12 +106,13 @@ function Connections({ adminToken }) {
 
 export default function AdminSettingsPage() {
     const { adminToken } = useAdminAuth();
+    const { showToast } = useToast();
     const { refetch } = useSiteContent();
     const [services, setServices] = useState(null);
     const [payments, setPayments] = useState(null);
 
-    // Homepage section visibility/order is managed in exactly one place —
-    // Content Manager → Homepage (with drag-to-reorder) — this page used to
+    // Homepage section visibility/order is managed in exactly one place,
+    // Content Manager → Homepage (with drag-to-reorder), this page used to
     // have its own separate, incomplete, non-reorderable copy of the same
     // toggles, which was confusing and easy to get out of sync.
     const combined = useMemo(
@@ -171,6 +173,8 @@ export default function AdminSettingsPage() {
                 services: updated.services ?? combined.services,
                 payments: updated.payments ?? combined.payments,
             });
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not save the settings', 'error');
         } finally {
             setSaving(false);
         }

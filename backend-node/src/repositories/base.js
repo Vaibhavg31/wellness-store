@@ -1,7 +1,7 @@
 import { getPool } from '../lib/db.js';
 
 /**
- * MySQL base repository — mirrors backend/lib/Repository/MysqlRepository.php.
+ * MySQL base repository, mirrors backend/lib/Repository/MysqlRepository.php.
  * Subclasses implement tableName()/rowToArray()/arrayToRow() the same way.
  */
 export class BaseRepository {

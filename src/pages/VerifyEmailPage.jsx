@@ -13,7 +13,7 @@ function getSafeRedirect(path) {
     return path;
 }
 
-/** Dedupe verify API calls — React StrictMode mounts twice in dev. */
+/** Dedupe verify API calls, React StrictMode mounts twice in dev. */
 const verifyRequests = new Map();
 /** Ensure login runs once per link (avoid toast / state loops). */
 const verifyCompleted = new Set();

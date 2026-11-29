@@ -42,7 +42,7 @@ function parseExtras(raw) {
 const EMPTY_CONTENT = { ingredients: [], howToUse: [], nutrition: { servingSize: '', rows: [] }, faqs: [] };
 const NO_REVIEWS = { rating: 0, reviewCount: 0 };
 
-/** Products — backed by `products` + child tables. Mirrors ProductRepository.php. */
+/** Products, backed by `products` + child tables. Mirrors ProductRepository.php. */
 export class ProductRepository extends BaseRepository {
     tableName() { return 'products'; }
 
@@ -110,7 +110,7 @@ export class ProductRepository extends BaseRepository {
         });
     }
 
-    /** Variant-aware price/stock override — same semantics as ProductRepository::applyVariantOverrides(). */
+    /** Variant-aware price/stock override, same semantics as ProductRepository::applyVariantOverrides(). */
     applyVariantOverrides(product) {
         const variants = product.variants || [];
         if (variants.length === 0) {

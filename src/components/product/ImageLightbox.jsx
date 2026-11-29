@@ -47,7 +47,7 @@ export default function ImageLightbox({ isOpen, images, index, title, onIndexCha
         return { s, x: clamp(x, -maxX, maxX), y: clamp(y, -maxY, maxY) };
     }, []);
 
-    // Zoom to `target`, keeping the point (fx, fy) — measured from the stage centre — under the finger / cursor.
+    // Zoom to `target`, keeping the point (fx, fy), measured from the stage centre, under the finger / cursor.
     const zoomAt = useCallback((target, fx = 0, fy = 0, animate = false) => {
         const { s, x, y } = viewRef.current;
         const next = clamp(target, 1, MAX_SCALE);
@@ -201,7 +201,7 @@ export default function ImageLightbox({ isOpen, images, index, title, onIndexCha
                     <img
                         key={index}
                         src={imageUrl(images[index], 1600)}
-                        alt={`${title} — photo ${index + 1} of ${count}`}
+                        alt={`${title}, photo ${index + 1} of ${count}`}
                         draggable={false}
                         className="size-full object-contain mix-blend-multiply will-change-transform"
                         style={{

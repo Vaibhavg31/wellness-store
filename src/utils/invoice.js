@@ -19,7 +19,7 @@ export function invoiceHtml(order, content) {
     const shipping = order.shipping ?? {};
     const store = content?.siteName || 'Chikit';
     const items = (order.items ?? []).map((item) => {
-        // Order lines usually carry the pack in the title already ("… — 1 Month Supply"); say it once.
+        // Order lines usually carry the pack in the title already ("… 1 Month Supply"); say it once.
         const pack = item.variantLabel && !String(item.title).includes(item.variantLabel) ? item.variantLabel : null;
         const detail = [pack, item.offerTitle || item.bundleTitle].filter(Boolean).join(' · ');
         return `<tr><td>${esc(item.title)}${detail ? `<div class="sub">${esc(detail)}</div>` : ''}</td><td class="num">${item.quantity}</td><td class="num">${esc(formatPrice(item.price))}</td><td class="num">${esc(formatPrice(item.price * item.quantity))}</td></tr>`;

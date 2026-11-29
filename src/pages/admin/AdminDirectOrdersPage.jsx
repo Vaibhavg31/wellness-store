@@ -159,12 +159,15 @@ function LineItemRow({ item, index, products, onChange, onRemove, canRemove }) {
 
 function DirectOrderDetailPanel({ order, adminToken, onUpdated }) {
     const [updating, setUpdating] = useState(false);
+    const { showToast } = useToast();
 
     const updateStatus = async (status) => {
         setUpdating(true);
         try {
             await api.put(`/api/orders/${order.id}/status`, { status, note: 'Updated from direct orders' }, adminToken);
             await onUpdated();
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not change the status', 'error');
         } finally {
             setUpdating(false);
         }
@@ -197,7 +200,7 @@ function DirectOrderDetailPanel({ order, adminToken, onUpdated }) {
                 </div>
                 <div className="rounded-lg bg-admin-surface-alt p-3 border border-admin-border">
                     <p className="text-[10px] uppercase tracking-wider text-admin-muted mb-1">Email</p>
-                    <p className="text-ink break-all">{order.email || '—'}</p>
+                    <p className="text-ink break-all">{order.email || 'Not given'}</p>
                 </div>
             </div>
 

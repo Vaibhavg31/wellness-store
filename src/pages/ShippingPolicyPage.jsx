@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/ui/LegalPage';
 import { useSiteContent } from '@/contexts/SiteContentContext';
-import { formatPrice } from '@/utils/formatPrice';
+import { deliveryRule } from '@/utils/delivery';
 
 export default function ShippingPolicyPage() {
     const { content } = useSiteContent();
@@ -20,7 +20,7 @@ export default function ShippingPolicyPage() {
                 },
                 {
                     title: 'Delivery charges',
-                    body: <p>Delivery is <strong>free on orders above {formatPrice(delivery.freeThreshold)}</strong>. A delivery fee of {formatPrice(delivery.fee)} applies to smaller orders. The exact amount is always shown in your bag and at checkout before you pay.</p>,
+                    body: <p><strong>{deliveryRule(delivery).sentence}</strong> The exact amount is always shown in your bag and at checkout before you pay.</p>,
                 },
                 {
                     title: 'Processing and delivery time',

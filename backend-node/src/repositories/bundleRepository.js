@@ -2,7 +2,7 @@ import { BaseRepository } from './base.js';
 import { ProductRepository } from './productRepository.js';
 import { bundleUnitPrices } from '../lib/pricing.js';
 
-/** Bundles — `bundles` + `bundle_items`, with price always computed live from current product prices. Mirrors BundleRepository.php. */
+/** Bundles, `bundles` + `bundle_items`, with price always computed live from current product prices. Mirrors BundleRepository.php. */
 export class BundleRepository extends BaseRepository {
     tableName() { return 'bundles'; }
 

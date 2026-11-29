@@ -14,7 +14,7 @@ import { useSingleFlight } from '@/hooks/useSingleFlight';
 import { useDirtyOnOpen } from '@/hooks/useDirtyOnOpen';
 
 const KINDS = [
-    { value: 'mix_match', label: 'Pick & Mix', icon: Layers, help: 'The shopper picks any N different products for one fixed price (for example any 3 for ₹1499).' },
+    { value: 'mix_match', label: 'Pick & Mix', icon: Layers, help: 'The shopper picks products for one fixed price, for example any 3 for ₹1499, or any 1 for ₹99.' },
     { value: 'bogo', label: 'Buy 1 Get 1 Free', icon: Gift, help: 'Pick the products. Two of the same product cost the price of one.' },
     { value: 'collection', label: 'Offer collection', icon: Tag, help: 'A page of hand-picked products at their normal (sale) prices, for any other promotion.' },
 ];
@@ -90,7 +90,9 @@ export default function AdminOffersPage() {
         if (!form.title.trim()) return setError('Give the offer page a title.');
         const ids = [...new Set(form.productIds.filter(Boolean))];
         if (form.kind === 'mix_match' && !(Number(form.price) > 0)) return setError('Enter the price for the whole box.');
-        if (form.kind === 'mix_match' && !form.allProducts && ids.length < Number(form.pickCount)) return setError(`Pick at least ${form.pickCount} products, or tick "any product".`);
+        const picks = Number(form.pickCount);
+        if (form.kind === 'mix_match' && !(Number.isInteger(picks) && picks >= 1 && picks <= 10)) return setError('Products in a box must be a number from 1 to 10.');
+        if (form.kind === 'mix_match' && !form.allProducts && ids.length < picks) return setError(`Pick at least ${picks} ${picks === 1 ? 'product' : 'products'}, or tick "any product".`);
         if (form.kind === 'bogo' && ids.length === 0) return setError('Add at least one product to this offer.');
         if (form.startsAt && form.endsAt && new Date(form.endsAt) <= new Date(form.startsAt)) return setError('The end date must be after the start date.');
 
@@ -209,10 +211,15 @@ export default function AdminOffersPage() {
                         <div className="space-y-4 rounded-xl border border-admin-border bg-admin-surface-alt p-4">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Input label="Price for the whole box (₹)" kind="integer" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} />
-                                <Input label="Products in a box" kind="integer" type="number" min="2" max="10" value={form.pickCount} onChange={(e) => set({ pickCount: e.target.value })} />
+                                <Input label="Products in a box" kind="integer" type="number" min="1" max="10" value={form.pickCount} onChange={(e) => set({ pickCount: e.target.value })} hint="1 to 10. With 1, each product picked costs this price." />
                             </div>
+                            {Number(form.price) > 0 && Number(form.pickCount) >= 1 && (
+                                <p className="rounded-lg bg-white p-3 text-sm text-ink" role="status">
+                                    <strong>Shoppers see:</strong> any {Number(form.pickCount)} for {formatPrice(form.price)}. The picks must be worth at least {formatPrice(form.price)} at their normal prices.
+                                </p>
+                            )}
                             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.allProducts} onChange={(e) => set({ allProducts: e.target.checked })} /> Any product can go in the box</label>
-                            <p className="text-xs text-admin-muted">A product can be picked only once per box. If the chosen products would cost less than the box price, the shopper simply pays their normal total. The shop shows the box price against what the products cost one by one (struck through) on the offer poster and page, worked out from your live product prices. A Chikit Club member pays whichever is lower for them: the box price, or the Club prices of the same products. An offer never stacks on top of a Club price.</p>
+                            <p className="text-xs text-admin-muted">A product can be picked only once per box. A set worth less than the box price cannot be added as a box; the shopper buys those products one by one. The shop shows the box price against what the products cost one by one (struck through) on the offer poster and page, worked out from your live product prices. A Chikit Club member pays whichever is lower for them: the box price, or the Club prices of the same products. An offer never stacks on top of a Club price.</p>
                         </div>
                     )}
 

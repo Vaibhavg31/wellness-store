@@ -38,7 +38,7 @@ const OUTCOMES = {
 
 const HOP_ADVICE = [
     'Most people leave without opening a single product. Check that the first screen shows real products and a clear “Shop” button.',
-    'People look at products but do not add them. Look at the product table below for the ones with many views and few adds — price, photos or trust details may be putting them off.',
+    'People look at products but do not add them. Look at the product table below for the ones with many views and few adds. Price, photos or trust details may be putting them off.',
     'Items are added to the bag but checkout is not opened. Common causes: delivery charge shown too late, no clear free-delivery goal, or no reminder to come back.',
     'Guests reach checkout but stop at the sign-in step. This is the classic leak: consider guest checkout or one-tap sign-in so a new customer is not asked to create an account first.',
     'People fill in their details but do not place the order. Look at delivery charges, the payment choices offered, and whether the phone check (OTP) is slowing them down.',
@@ -111,19 +111,19 @@ function buildInsights(data) {
     }
 
     const topLeak = data.leaks[0];
-    if (topLeak && data.lostTotal >= 5) out.push({ tone: 'warning', text: `Most visitors who do not buy last see “${pageLabel(topLeak.path)}” — ${topLeak.lost} of the ${data.lostTotal} visits lost across the top pages.` });
+    if (topLeak && data.lostTotal >= 5) out.push({ tone: 'warning', text: `Most visitors who do not buy last see “${pageLabel(topLeak.path)}”: ${topLeak.lost} of the ${data.lostTotal} visits lost across the top pages.` });
 
     const stalled = data.products.find((p) => p.views >= 10 && p.adds / p.views < 0.05);
     if (stalled) out.push({ tone: 'warning', text: `“${stalled.title}” is opened often (${stalled.views} views) but hardly ever added to the bag (${stalled.adds}). Worth a look at its price, photos and description.` });
 
     const best = [...data.products].sort((a, b) => b.orders - a.orders)[0];
-    if (best?.orders > 0) out.push({ tone: 'success', text: `Best seller in this period: “${best.title}” — in ${best.orders} ${best.orders === 1 ? 'order' : 'orders'} (${best.units} sold).` });
+    if (best?.orders > 0) out.push({ tone: 'success', text: `Best seller in this period: “${best.title}”, in ${best.orders} ${best.orders === 1 ? 'order' : 'orders'} (${best.units} sold).` });
 
     const empty = data.searches.filter((s) => s.empty > 0);
-    if (empty.length > 0) out.push({ tone: 'warning', text: `${empty.length} ${empty.length === 1 ? 'search' : 'searches'} found nothing, such as “${empty[0].term}”. Customers are asking for something the store does not show — add it or use their word in a product name.` });
+    if (empty.length > 0) out.push({ tone: 'warning', text: `${empty.length} ${empty.length === 1 ? 'search' : 'searches'} found nothing, such as “${empty[0].term}”. Customers are asking for something the store does not show. Add it, or use their word in a product name.` });
 
     const peak = data.hours.reduce((b, h) => (h.sessions > b.sessions ? h : b), data.hours[0]);
-    if (peak.sessions >= 3) out.push({ tone: 'info', text: `Most visits start around ${hourName(peak.hour)}–${hourName((peak.hour + 1) % 24)} (India time). Post on Instagram or send offers shortly before that.` });
+    if (peak.sessions >= 3) out.push({ tone: 'info', text: `Most visits start around ${hourName(peak.hour)} to ${hourName((peak.hour + 1) % 24)} (India time). Post on Instagram or send offers shortly before that.` });
 
     const phone = data.devices.find((d) => d.key === 'phone');
     const desktop = data.devices.find((d) => d.key === 'desktop');
@@ -144,9 +144,9 @@ function stepText(e, titles) {
         case 'remove_from_cart': return `Removed ${name} from bag`;
         case 'cart_open': return 'Opened the bag';
         case 'wishlist_add': return `Saved “${name}” to wishlist`;
-        case 'search': return `Searched “${e.label}”${e.qty === 0 ? ' — no results' : ''}`;
+        case 'search': return `Searched “${e.label}”${e.qty === 0 ? ', no results' : ''}`;
         case 'checkout_start': return 'Opened checkout';
-        case 'checkout_form': return 'Signed in — reached the details form';
+        case 'checkout_form': return 'Signed in and reached the details form';
         case 'purchase': return `Placed order ${formatPrice(e.value)}`;
         default: return e.type;
     }
@@ -332,7 +332,7 @@ export default function AdminAnalyticsPage() {
             {empty && (
                 <div className="mb-6 rounded-xl border border-primary/25 bg-primary-soft p-4 text-small text-ink sm:p-5">
                     <p className="flex items-center gap-2 font-semibold"><Info size={18} className="text-primary" aria-hidden="true" /> No visits recorded yet</p>
-                    <p className="mt-1.5 text-admin-muted">Tracking is switched on for every shopper. Visits show up here within a few seconds. Your own visits are <strong className="text-ink">not counted while you are signed in as admin</strong> (so your testing does not pollute the numbers) — to try it, open the store in a private window and browse, add to bag and start checkout.</p>
+                    <p className="mt-1.5 text-admin-muted">Tracking is switched on for every shopper. Visits show up here within a few seconds. Your own visits are <strong className="text-ink">not counted while you are signed in as admin</strong> (so your testing does not change the numbers). To try it, open the store in a private window and browse, add to bag and start checkout.</p>
                 </div>
             )}
 
@@ -341,10 +341,10 @@ export default function AdminAnalyticsPage() {
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
                         <Kpi label="Visitors" value={num(k.visitors)} sub={<span>{num(k.sessions)} visits · {num(k.newVisitors)} new</span>} delta={<Delta current={k.visitors} previous={prev.visitors} />} hint="Different browsers that opened the store in this period" />
                         <Kpi label="Orders" value={num(k.orders)} sub={<span>{formatPrice(k.revenue)}</span>} delta={<Delta current={k.orders} previous={prev.orders} />} hint="Orders placed on the website (not orders you created by hand)" />
-                        <Kpi label="Conversion" value={k.visitors ? `${conv.toFixed(1)}%` : '—'} sub={<span>{k.buyers} of {k.visitors} bought</span>} delta={<Delta current={conv} previous={prevConv} points />} hint="Share of visitors who placed an order" />
-                        <Kpi label="Bag abandonment" value={abandonRate === null ? '—' : `${abandonRate.toFixed(0)}%`} sub={<span>{formatPrice(data.abandoned.value)} left in bags</span>} hint="Visitors who added to the bag but did not order. The money figure is an estimate." />
-                        <Kpi label="Bounce rate" value={k.sessions ? pct(k.bounced, k.sessions) : '—'} sub={<span>left after one page</span>} hint="Visits that looked at a single page and left" />
-                        <Kpi label="Signed in" value={k.visitors ? pct(k.known, k.visitors) : '—'} sub={<span>{k.known} of {k.visitors} visitors</span>} hint="Visitors we can put a name to (they signed in). Everyone else is an anonymous guest." />
+                        <Kpi label="Conversion" value={k.visitors ? `${conv.toFixed(1)}%` : 'n/a'} sub={<span>{k.buyers} of {k.visitors} bought</span>} delta={<Delta current={conv} previous={prevConv} points />} hint="Share of visitors who placed an order" />
+                        <Kpi label="Bag abandonment" value={abandonRate === null ? 'n/a' : `${abandonRate.toFixed(0)}%`} sub={<span>{formatPrice(data.abandoned.value)} left in bags</span>} hint="Visitors who added to the bag but did not order. The money figure is an estimate." />
+                        <Kpi label="Bounce rate" value={k.sessions ? pct(k.bounced, k.sessions) : 'n/a'} sub={<span>left after one page</span>} hint="Visits that looked at a single page and left" />
+                        <Kpi label="Signed in" value={k.visitors ? pct(k.known, k.visitors) : 'n/a'} sub={<span>{k.known} of {k.visitors} visitors</span>} hint="Visitors we can put a name to (they signed in). Everyone else is an anonymous guest." />
                     </div>
 
                     {insights.length > 0 && (
@@ -448,7 +448,7 @@ export default function AdminAnalyticsPage() {
                                                     </td>
                                                     <td className="px-3 py-2.5 text-right tabular-nums">{num(p.views)} <span className="text-caption text-admin-muted">({num(p.viewers)} people)</span></td>
                                                     <td className="px-3 py-2.5 text-right tabular-nums">{num(p.adds)}</td>
-                                                    <td className="px-3 py-2.5 text-right tabular-nums">{p.views ? `${(p.addRate * 100).toFixed(0)}%` : '—'}</td>
+                                                    <td className="px-3 py-2.5 text-right tabular-nums">{p.views ? `${(p.addRate * 100).toFixed(0)}%` : 'n/a'}</td>
                                                     <td className="px-3 py-2.5 text-right tabular-nums">{num(p.orders)}{p.revenue > 0 && <span className="block text-caption text-admin-muted">{formatPrice(p.revenue)}</span>}</td>
                                                     <td className="px-3 py-2.5 text-right tabular-nums">{num(p.leftHere)}</td>
                                                 </tr>
@@ -464,7 +464,7 @@ export default function AdminAnalyticsPage() {
                                                 <span className="min-w-0 truncate text-small font-medium text-ink">{p.title}</span>
                                             </Link>
                                             <dl className="mt-2.5 grid grid-cols-4 gap-2 text-center">
-                                                {[['Views', num(p.views)], ['In bag', num(p.adds)], ['View→bag', p.views ? `${(p.addRate * 100).toFixed(0)}%` : '—'], ['Orders', num(p.orders)]].map(([label, value]) => (
+                                                {[['Views', num(p.views)], ['In bag', num(p.adds)], ['View→bag', p.views ? `${(p.addRate * 100).toFixed(0)}%` : 'n/a'], ['Orders', num(p.orders)]].map(([label, value]) => (
                                                     <div key={label} className="rounded-md bg-admin-surface-alt px-1 py-1.5">
                                                         <dd className="text-small font-semibold tabular-nums text-ink">{value}</dd>
                                                         <dt className="text-[11px] text-admin-muted">{label}</dt>
@@ -518,10 +518,10 @@ export default function AdminAnalyticsPage() {
                         </Panel>
                     </div>
 
-                    <Panel title="Visitor journeys" subtitle="What individual visitors did, newest first. Guests have no name until they sign in; once they do, their earlier visits are attached to them.">
-                        <AdminTabs tabs={journeyTabs} value={outcome} onChange={setOutcome} label="Filter journeys" />
+                    <Panel title="Visitor activity" subtitle="What individual visitors did, newest first. Guests have no name until they sign in; once they do, their earlier visits are attached to them.">
+                        <AdminTabs tabs={journeyTabs} value={outcome} onChange={setOutcome} label="Filter visits" />
                         {visibleJourneys.length === 0 ? (
-                            <AdminEmptyState icon={Users} title="No journeys match" description="Try another filter or a longer time period." />
+                            <AdminEmptyState icon={Users} title="No visits match" description="Try another filter or a longer time period." />
                         ) : (
                             <ul>{visibleJourneys.map((j) => <JourneyRow key={j.id} journey={j} />)}</ul>
                         )}
@@ -530,10 +530,10 @@ export default function AdminAnalyticsPage() {
 
                     <Panel title="How these numbers work">
                         <ul className="space-y-2 text-small text-admin-muted">
-                            <li><strong className="text-ink">Visitor</strong> — one browser. We give each browser a random id (no name, no IP address stored). The same person on a phone and a laptop counts as two until they sign in on both.</li>
-                            <li><strong className="text-ink">Visit</strong> — one stretch of browsing; a new visit starts after 30 minutes of nothing.</li>
-                            <li><strong className="text-ink">Signed in</strong> — the moment someone signs in, all their earlier anonymous visits from that browser are attached to their account, so you can see what they did before buying.</li>
-                            <li><strong className="text-ink">Not counted</strong> — search-engine bots, anyone signed in as admin, and browsers where <code className="rounded bg-admin-surface-alt px-1">?notrack=1</code> was added to any store address once (use it on the team&apos;s own devices).</li>
+                            <li><strong className="text-ink">Visitor</strong>: one browser. We give each browser a random id (no name, no IP address stored). The same person on a phone and a laptop counts as two until they sign in on both.</li>
+                            <li><strong className="text-ink">Visit</strong>: one stretch of browsing; a new visit starts after 30 minutes of nothing.</li>
+                            <li><strong className="text-ink">Signed in</strong>: the moment someone signs in, all their earlier anonymous visits from that browser are attached to their account, so you can see what they did before buying.</li>
+                            <li><strong className="text-ink">Not counted</strong>: search-engine bots, anyone signed in as admin, and browsers where <code className="rounded bg-admin-surface-alt px-1">?notrack=1</code> was added to any store address once (use it on the team&apos;s own devices).</li>
                             <li><strong className="text-ink">Orders</strong> here are website orders only; orders you create by hand in “Create order” are not part of the funnel.</li>
                             <li><strong className="text-ink">History</strong> is kept for 180 days. {data.tracking.since && `Tracking started ${timeAgo(data.tracking.since)}.`}</li>
                         </ul>

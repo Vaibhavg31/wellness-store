@@ -4,6 +4,7 @@ import { CheckCheck, X, Trash2, Star, MessageSquare, ShieldCheck } from 'lucide-
 import Button from '@/components/ui/Button';
 import { api, imageUrl } from '@/services/api';
 import { useAdminAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 import ProductSearchSelect from '@/components/admin/ProductSearchSelect';
 import {
     AdminPageHeader,
@@ -32,6 +33,7 @@ function StarRating({ rating }) {
 
 export default function AdminReviewsPage() {
     const { adminToken } = useAdminAuth();
+    const { showToast } = useToast();
     const [reviews, setReviews] = useState([]);
     const [products, setProducts] = useState([]);
     const [productFilter, setProductFilter] = useState('');
@@ -92,13 +94,21 @@ export default function AdminReviewsPage() {
 
     const approve = async (id) => {
         if (!adminToken) return;
-        await api.put(`/api/reviews/${id}/approve`, {}, adminToken);
+        try {
+            await api.put(`/api/reviews/${id}/approve`, {}, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not approve the review', 'error');
+        }
         fetchReviews();
     };
 
     const reject = async (id) => {
         if (!adminToken) return;
-        await api.put(`/api/reviews/${id}/reject`, {}, adminToken);
+        try {
+            await api.put(`/api/reviews/${id}/reject`, {}, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not hide the review', 'error');
+        }
         fetchReviews();
     };
 
@@ -110,6 +120,8 @@ export default function AdminReviewsPage() {
         setApprovingAll(true);
         try {
             await Promise.all(pending.map((r) => api.put(`/api/reviews/${r.id}/approve`, {}, adminToken)));
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Some reviews could not be approved', 'error');
         } finally {
             setApprovingAll(false);
             fetchReviews();
@@ -118,7 +130,11 @@ export default function AdminReviewsPage() {
 
     const remove = async (id) => {
         if (!adminToken || !confirm('Delete this review?')) return;
-        await api.delete(`/api/reviews/${id}`, adminToken);
+        try {
+            await api.delete(`/api/reviews/${id}`, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not delete the review', 'error');
+        }
         fetchReviews();
     };
 

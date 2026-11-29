@@ -3,7 +3,7 @@ export const WHATSAPP_DISPLAY = '+91 00000 00000';
 export const WHATSAPP_DEFAULT_MESSAGE = 'Hi! I have a question about a Chikit product.';
 export const INSTAGRAM_HANDLE = 'chikit.ayurveda';
 export const INSTAGRAM_URL = 'https://instagram.com/chikit.ayurveda';
-export const INSTAGRAM_TAGLINE = 'Follow us for Ayurvedic rituals, wellness tips and behind-the-scenes.';
+export const INSTAGRAM_TAGLINE = 'Follow us for Ayurveda tips and a look behind the scenes.';
 export const CONTACT_EMAIL = 'hello@chikit.in';
 export const BRAND_NAME = 'Chikit';
 export const BRAND_SHORT = 'Chikit';
@@ -11,7 +11,7 @@ export const DEVELOPER_NAME = 'VG';
 export const DEVELOPER_URL = 'https://github.com/Vaibhavg31';
 export const DEVELOPER_CREDIT = 'Designed & developed by';
 export const BRAND_TAGLINE = 'Ayurveda and Wellness';
-export const BRAND_DESCRIPTION = 'Rooted in Ayurveda. Thoughtfully crafted for a healthier, happier you.';
+export const BRAND_DESCRIPTION = 'Rooted in Ayurveda. Made with care for everyday health.';
 export const NAV_LINKS = [
     { label: 'Home', href: '/' },
     { label: 'Shop', href: '/shop' },
@@ -61,7 +61,7 @@ export const BENEFITS = [
     {
         icon: 'badge',
         title: 'Premium Quality',
-        description: 'Meticulously sourced and formulated with attention to every detail.',
+        description: 'Ingredients are chosen and mixed with care.',
     },
     {
         icon: 'sparkles',
@@ -89,7 +89,7 @@ export const FAQS = [
     },
     {
         question: 'What is your return policy?',
-        answer: 'We offer a 7-day hassle-free return policy on all unopened items in original packaging.',
+        answer: 'You can return any unopened item within 7 days in original packaging.',
     },
     {
         question: 'Are your products FSSAI certified?',

@@ -27,14 +27,14 @@ const warn = (msg) => console.warn(`[seo] ${msg}`);
 const log = (msg) => console.log(`[seo] ${msg}`);
 
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
-    warn('dist/index.html not found — run `vite build` first.');
+    warn('dist/index.html not found. Run `vite build` first.');
     process.exit(0);
 }
 
 const config = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'));
 const env = config[process.env.SEO_ENV || config.environment] || {};
 const siteUrl = trimSlash(process.env.SITE_URL || env.FRONTEND_URL || 'https://chikit.in');
-if (!process.env.SITE_URL && !env.FRONTEND_URL) warn(`No SITE_URL / FRONTEND_URL set — using ${siteUrl}. Set FRONTEND_URL in config.json for production.`);
+if (!process.env.SITE_URL && !env.FRONTEND_URL) warn(`No SITE_URL / FRONTEND_URL set, using ${siteUrl}. Set FRONTEND_URL in config.json for production.`);
 const apiBase = trimSlash(process.env.SEO_API_URL || env.VITE_API_URL || 'http://127.0.0.1:8000');
 const publicAssetBase = trimSlash(env.VITE_API_URL || siteUrl);
 const adminPath = env.ADMIN_PATH || '/chikit-studio';
@@ -136,7 +136,7 @@ for (const cat of Array.isArray(categories) ? categories : []) {
     const pathname = `/category/${slug}`;
     writePage(pathname, {
         title: cat.label,
-        description: cat.description || `Shop ${cat.label} from ${brand} — lab-tested Ayurvedic wellness.`,
+        description: cat.description || `Shop ${cat.label} from ${brand}: lab-tested Ayurvedic wellness.`,
         image: cat.image,
         schemas: [breadcrumbJsonLd(siteUrl, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: cat.label, path: pathname }])],
     });

@@ -76,10 +76,10 @@ export function useTrendingProducts() {
 
 /**
  * @param {'slider'|'stacked'|'product'|null} [target] Which display this is
- *   for — a banner only comes back if it's tagged for that target (or
+ *   for, a banner only comes back if it's tagged for that target (or
  *   'both', except 'product' which is never included in 'both'). Omit to
  *   get every enabled non-product banner.
- * @param {string|null} [productId] Required when target is 'product' — scopes
+ * @param {string|null} [productId] Required when target is 'product', scopes
  *   to banners an admin attached to that one product's page.
  */
 export function useBanners(target = null, productId = null) {

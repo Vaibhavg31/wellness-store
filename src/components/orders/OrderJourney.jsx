@@ -110,7 +110,7 @@ export default function OrderJourney({ order, variant = 'full' }) {
 
     return (
         <div className="relative overflow-hidden rounded-2xl border border-line/40 bg-gradient-to-b from-canvas to-canvas-alt p-6 sm:p-8">
-            <h2 className="mb-6 font-sans text-xs uppercase tracking-[0.25em] text-muted">Your journey</h2>
+            <h2 className="mb-6 font-sans text-xs uppercase tracking-[0.25em] text-muted">Order progress</h2>
             <ol className="relative">
                 {STEPS.map((step, i) => {
                     const done = i < current || delivered;

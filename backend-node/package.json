@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Node/Express port of backend/ (PHP). Parallel build against the SAME MySQL database — not wired into the live site. See MIGRATION.md.",
+  "description": "Node/Express port of backend/ (PHP). Parallel build against the SAME MySQL database, not wired into the live site. See MIGRATION.md.",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",

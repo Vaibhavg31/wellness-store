@@ -41,7 +41,7 @@ function CategoryRow({ category, onClose }) {
 }
 
 /**
- * Mobile menu. In the default (category) mode the shop comes first — All products, then each category — and the
+ * Mobile menu. In the default (category) mode the shop comes first, All products, then each category, and the
  * info pages (About, FAQ, Contact …) follow as quieter links. In "custom links" mode it is just that link list.
  */
 export default function MobileNav({ isOpen, onClose, links }) {

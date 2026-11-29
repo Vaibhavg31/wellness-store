@@ -4,7 +4,7 @@ import { cn } from '@/utils/formatPrice';
 /**
  * Official Chikit logo lockup (icon + wordmark + "Ayurveda and Wellness").
  * The artwork is untouched; only its file format/size is optimised.
- * Single-colour plum on transparent — always place it on a light surface
+ * Single-colour plum on transparent, always place it on a light surface
  * (canvas / surface / primary-tint) and leave clear space around it
  * (the link padding below). Intrinsic ratio 1000×305 is declared to prevent
  * layout shift.
@@ -25,7 +25,7 @@ export default function Logo({ size = 'md', className, linkToHome = false, prior
             sizes="(max-width: 640px) 160px, 240px"
             width="1000"
             height="305"
-            alt="Chikit™ — Ayurveda and Wellness"
+            alt="Chikit™ Ayurveda and Wellness"
             decoding="async"
             fetchPriority={priority ? 'high' : undefined}
             className={cn('aspect-[1000/305] w-auto max-w-full object-contain', sizes[size], className)}

@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
  * Resize and compress uploaded images for web delivery. Mirrors
  * backend/lib/ImageProcessor.php's behavior (auto-orient, downscale to
  * 1600px max side, recompress, png/jpg -> webp above 400k px) using sharp
- * instead of the PHP GD extension — sharp auto-applies EXIF orientation via
+ * instead of the PHP GD extension, sharp auto-applies EXIF orientation via
  * .rotate() with no arguments, so there's no separate orientation step.
  */
 const MAX_DIMENSION = 1600;

@@ -10,7 +10,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useProduct } from '@/hooks/useApi';
 import { usePublicCoupons } from '@/hooks/usePublicCoupons';
 import { api, imageUrl } from '@/services/api';
-import { isWithinSchedule, popupAllowedOn } from '@/utils/popupSchedule';
+import { POPUP_ONLY_BLOCKED, isWithinSchedule, popupAllowedOn } from '@/utils/popupSchedule';
 import { spinCooldownActive, writeSpin } from '@/utils/spinStorage';
 import { formatPrice } from '@/utils/formatPrice';
 import { copyText } from '@/utils/copyText';
@@ -45,7 +45,7 @@ function markDismissed(key, frequency) {
     try {
         if (frequency !== 'every_visit') storeFor(frequency).setItem(`popup_dismissed_${key}`, '1');
     } catch {
-        /* storage blocked — popup may reappear next visit */
+        /* storage blocked, popup may reappear next visit */
     }
 }
 
@@ -272,7 +272,7 @@ export default function AnnouncementPopup() {
     // routeOk: the popup may be on screen right now. canStart: it may newly appear (a used-up spin may not, but a
     // result the visitor is still looking at stays up until they close it).
     const routeOk = Boolean(popup.enabled)
-        && popupAllowedOn(pathname, options.pages, ADMIN_PATH)
+        && popupAllowedOn(pathname, options.pages, ADMIN_PATH, POPUP_ONLY_BLOCKED)
         && isWithinSchedule(options.startsAt, options.endsAt);
     const canStart = routeOk && !spinUnavailable;
 

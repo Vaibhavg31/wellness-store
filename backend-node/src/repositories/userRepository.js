@@ -1,7 +1,7 @@
 import { BaseRepository } from './base.js';
 import { generateId } from '../lib/db.js';
 
-/** Customer accounts — `users` + `user_addresses`. Mirrors UserRepository.php. */
+/** Customer accounts, `users` + `user_addresses`. Mirrors UserRepository.php. */
 export class UserRepository extends BaseRepository {
     tableName() { return 'users'; }
 
@@ -190,7 +190,7 @@ export class UserRepository extends BaseRepository {
         sql += ` ORDER BY ${sortCol} ${dir}`;
 
         const [rows] = await this.pool().query(sql, params);
-        // Admin list table never renders addresses — skip the N extra queries; full detail (with addresses) is still available via getById().
+        // Admin list table never renders addresses, skip the N extra queries; full detail (with addresses) is still available via getById().
         return rows.map((row) => ({ ...this.scalarFields(row), addresses: [] }));
     }
 

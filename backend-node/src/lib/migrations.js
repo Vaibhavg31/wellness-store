@@ -117,6 +117,8 @@ const COLUMNS = [
     // What an order line was bought under (an offer page), kept as a snapshot like bundle_title.
     ['order_items', 'offer_id', 'VARCHAR(64) NULL'],
     ['order_items', 'offer_title', 'VARCHAR(160) NULL'],
+    // Whether an admin-created order took its items out of stock, so cancelling it only gives back what was taken.
+    ['orders', 'stock_adjusted', 'TINYINT(1) NULL'],
     // When the after-delivery review request email went out (lib/reviewRequests.js), so it is sent once.
     ['orders', 'review_request_sent_at', 'DATETIME NULL'],
     // Why an order was cancelled, and a return the customer asked for (see lib/orderReasons.js and the order routes).

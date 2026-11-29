@@ -14,7 +14,7 @@ export default function BundleSection() {
     return (
         <section className="section bg-canvas">
             <div className="container-page">
-                <SectionHeader align="left" eyebrow="Better together" title="Rituals that work as a set" description="Curated kits, one click, one better price." />
+                <SectionHeader align="left" eyebrow="Buy together" title="Kits at a lower price" description="Buy the set and pay less than buying each one." />
 
                 <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:hidden">
                     {bundles.map((bundle) => (

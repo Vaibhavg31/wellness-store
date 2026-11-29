@@ -10,6 +10,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useAdminDirtySave } from '@/hooks/useAdminDirtySave';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
 import { deepMerge } from '@/utils/deepMerge';
+import { deliveryRule } from '@/utils/delivery';
 import { prepareSiteContentForSave } from '@/utils/prepareSiteContentForSave';
 import Button from '@/components/ui/Button';
 import { PopupDialog } from '@/components/layout/AnnouncementPopup';
@@ -55,7 +56,7 @@ const TAB_GROUPS = [
     },
 ];
 
-// Deliberately distinct, unambiguous names — "Promo Banners" and "Top Promo
+// Deliberately distinct, unambiguous names, "Promo Banners" and "Top Promo
 // Banner" used to sound nearly identical despite being completely different
 // features (uploaded photos vs. a text-only announcement strip), which was
 // genuinely confusing. Every label below stands on its own.
@@ -73,7 +74,7 @@ const SECTION_LABELS = {
     categoryShelves: 'The Range (category buttons that follow the scroll)',
     categories: 'Shop by Need (tiles)',
     routineBuilder: 'Build Your Routine (goal-based, add all to bag)',
-    dayRitual: 'Your Day, Ritualised (scroll story with shop-the-routine)',
+    dayRitual: 'Your daily routine (scroll story with shop-the-routine)',
     packExplorer: 'Explore in 3D (turn the pack, add to bag)',
     herbAtlas: 'Know Your Herbs (expanding herb panels)',
     doshaQuiz: 'Find Your Prakriti Quiz (Ayurveda body-type quiz)',
@@ -99,7 +100,7 @@ const SECTION_META = {
     watchShop: { tag: 'core', title: 'Watch & Shop', desc: 'Short videos, each with an Add to bag button for its product. Needs: videos and the product each one sells. Hides itself while empty.' },
     categories: { tag: 'core', title: 'Shop by need', desc: 'Large goal tiles that lead into your shop. Needs: a photo on each category (Categories page).' },
     categoryShelves: { tag: 'core', title: 'The range', desc: 'The whole shop on one page: buttons for New Launches, Bestsellers and every category that follow the scroll, with each category\'s products beneath. Needs: products in your categories.' },
-    dayRitual: { tag: 'core', title: 'Your day, ritualised', desc: 'A scroll story of moments in a day, one product each, with add-to-bag. Needs: at least 3 products in stock.' },
+    dayRitual: { tag: 'core', title: 'Your daily routine', desc: 'A scroll story of moments in a day, one product each, with add-to-bag. Needs: at least 3 products in stock.' },
     bannerSlider: { tag: 'core', title: 'Campaign banner', desc: 'A full-width slider of your offers, or one video. Needs: wide banner images (and a phone version).' },
     bundles: { tag: 'core', title: 'Bundle & save offers', desc: 'Your bundle deals. Needs: at least one bundle (Bundles page). Hides itself when there are none.' },
     whyChoose: { tag: 'core', title: 'Our promise', desc: 'Why customers can trust you, with your certificates. Needs: your promise points and certificate image.' },
@@ -206,7 +207,7 @@ export default function AdminContentPage() {
 
     /**
      * Section show/hide and drag-reorder save immediately, the same way each
-     * banner's own Live/Hidden toggle already does — NOT batched with the
+     * banner's own Live/Hidden toggle already does, NOT batched with the
      * big "Save all changes" button. This used to be the one inconsistency
      * that caused a real bug report: an admin flipped a section on, added
      * banner images (which save instantly on upload), assumed everything
@@ -231,7 +232,7 @@ export default function AdminContentPage() {
             refetch();
 
             // A single drag fires several intermediate reorders (one per
-            // position swap) — without debouncing, that's a toast per swap.
+            // position swap), without debouncing, that's a toast per swap.
             // This was also the actual cause of "no save button shown on
             // phone" reports: the save was working the whole time, it just
             // gave zero confirmation, so people went looking for a Save
@@ -281,7 +282,7 @@ export default function AdminContentPage() {
 
     /**
      * What each homepage section's row expands to show. One place per
-     * section — drag to reorder, switch to show/hide, click the title to
+     * section, drag to reorder, switch to show/hide, click the title to
      * edit its content, all in the same list. Sections with nothing to
      * configure here (they pull from Products/Categories/Reviews, managed
      * on their own admin pages) get a short pointer instead of empty fields.
@@ -455,7 +456,7 @@ export default function AdminContentPage() {
                                     <AdminField label="Button text (optional)"><Input maxLength={30} value={top.video.ctaLabel} onChange={(e) => patchVideo({ ctaLabel: e.target.value })} placeholder="Shop Now" /></AdminField>
                                     <AdminField label="Button link"><Input kind="link" maxLength={200} value={top.video.ctaHref} onChange={(e) => patchVideo({ ctaHref: e.target.value })} placeholder="/shop" /></AdminField>
                                 </div>
-                                {!top.video.url && <p className="text-xs text-danger">No video uploaded yet — until you upload one, nothing shows in this section.</p>}
+                                {!top.video.url && <p className="text-xs text-danger">No video uploaded yet. Until you upload one, nothing shows in this section.</p>}
                                 <p className="text-xs text-admin-muted">Your slider images are kept. Switch back to “Image slider” any time.</p>
                             </div>
                         )}
@@ -467,7 +468,7 @@ export default function AdminContentPage() {
                 return (
                     <div className="pt-3 space-y-3">
                         <p className="text-xs text-admin-muted bg-primary/5 border border-primary/10 rounded-lg px-3 py-2">
-                            All enabled images shown stacked, full-size, one after another — not a carousel.
+                            All enabled images shown stacked, full-size, one after another, not as a carousel.
                             Not the same as "Banner Slider" above. Tag a banner "Both" to show it in both places.
                         </p>
                         <BannerManager filterTarget="stacked" />
@@ -477,7 +478,7 @@ export default function AdminContentPage() {
             case 'bottomRibbon':
                 return (
                     <div className="pt-3">
-                        <AdminField label="Words" hint="Short phrases, up to 10. Leave empty to use the brand's own: Pure ingredients, Ayurvedic formulations, Holistic wellness, Rooted in Ayurveda, Made with care.">
+                        <AdminField label="Words" hint="Short phrases, up to 10. Leave empty to use the brand's own: Pure ingredients, Ayurvedic formulations, Everyday wellness, Rooted in Ayurveda, Made with care.">
                             <StringListEditor items={content.extras.bottomRibbon?.words ?? []} onChange={(words) => updateExtras({ bottomRibbon: { words } })} placeholder="e.g. Pure ingredients" />
                         </AdminField>
                     </div>
@@ -551,7 +552,7 @@ export default function AdminContentPage() {
                     <div className="space-y-4 pt-3">
                         <p className="text-xs text-admin-muted bg-primary/5 border border-primary/10 rounded-lg px-3 py-2">
                             This is a text-only strip pinned above the navigation on every page (see "Free
-                            delivery above..." at the very top of the site) — no image, and unrelated to
+                            delivery above..." at the very top of the site), no image, and unrelated to
                             Banner Slider / Image Banners below.
                         </p>
                         <label className="flex items-center gap-3 cursor-pointer">
@@ -839,7 +840,7 @@ export default function AdminContentPage() {
                                         )}
                                         <p className="text-caption text-admin-muted">Categories sit in a row that slides sideways. On the homepage it moves by itself to the category being scrolled past. On phones it is a second row under the logo.</p>
                                         <p className="text-caption text-admin-muted">
-                                            Which categories appear, and their order, follow the “Category Shelves” section below — so the top bar and the homepage always match.
+                                            Which categories appear, and their order, follow the “Category Shelves” section below, so the top bar and the homepage always match.
                                             A category with no products is hidden automatically. Rename, reorder or hide categories in{' '}
                                             <Link to={`${ADMIN_PATH}/categories`} className="text-primary font-medium hover:underline">Categories</Link>.
                                         </p>
@@ -864,7 +865,7 @@ export default function AdminContentPage() {
                                 )}
                             </AdminSection>
 
-                            <AdminSection title="Homepage Sections" description="Drag a row to reorder it, use the switch to show/hide it, and click a section's name to open its content editor right here. Reordering and show/hide save immediately — no need to press Save for those.">
+                            <AdminSection title="Homepage Sections" description="Drag a row to reorder it, use the switch to show/hide it, and click a section's name to open its content editor right here. Reordering and show/hide save immediately, so there is no need to press Save for those.">
                                 <SectionToggles
                                     sections={Object.fromEntries(Object.entries(content.sections ?? {}).filter(([key]) => key !== 'wellRange'))}
                                     labels={SECTION_LABELS}
@@ -955,7 +956,7 @@ export default function AdminContentPage() {
                     {tab === 'popup' && (
                         <AdminSection
                             title="Announcement Popup"
-                            description="A site-wide popup shown after the page loads. Off by default — nothing shows until you enable it here."
+                            description="A site-wide popup shown after the page loads. Off by default: nothing shows until you switch it on here."
                         >
                             <label className="flex items-center gap-3 cursor-pointer">
                                 <button
@@ -1111,7 +1112,7 @@ export default function AdminContentPage() {
                             </div>
                             {content.popup.enabled && <PopupDateNote startsAt={content.extras.popup.startsAt} endsAt={content.extras.popup.endsAt} />}
 
-                            <AdminField label="Where it appears" hint="It never shows in checkout, sign-in or this admin.">
+                            <AdminField label="Where it appears" hint="It never shows in the bag, checkout, order pages, My account, sign-in or this admin.">
                                 <AdminSelect
                                     aria-label="Popup pages"
                                     value={content.extras.popup.pages}
@@ -1141,7 +1142,7 @@ export default function AdminContentPage() {
                     {tab === 'offer' && (
                         <AdminSection
                             title="Sticky Offer Tab"
-                            description="A small tab fixed to the edge of every page (e.g. “Get 10% OFF”). Shoppers tap it, see how the offer works, and unlock the coupon code. The code is only revealed by the server, so it never appears in the page source."
+                            description="A small tab fixed to the edge of every page (e.g. “Get 10% OFF”). Shoppers tap it, see how the offer works, and get the coupon code. The code is only revealed by the server, so it never appears in the page source."
                         >
                             <label className="flex items-center gap-3 cursor-pointer">
                                 <input type="checkbox" className="h-4 w-4 accent-primary" checked={content.extras.offerTab.enabled} onChange={(e) => updateExtras({ offerTab: { ...content.extras.offerTab, enabled: e.target.checked } })} />
@@ -1198,23 +1199,26 @@ export default function AdminContentPage() {
 
                     {tab === 'experience' && (
                         <>
-                            <AdminSection title="Delivery fee & returns" description="What delivery costs, when it becomes free, and how many days customers have to return an item.">
+                            <AdminSection title="Delivery charge & returns" description="What delivery costs, from which order amount it is free, and how many days customers have to return an item.">
                                 <div className="grid sm:grid-cols-3 gap-4">
-                                    <AdminField label="Delivery Fee (₹)">
+                                    <AdminField label="Delivery charge (₹)" hint="0 = no delivery charge.">
                                         <Input kind="integer" type="number" value={content.delivery.fee} onChange={(e) => update('delivery', { ...content.delivery, fee: Number(e.target.value) })} />
                                     </AdminField>
-                                    <AdminField label="Free Delivery Threshold (₹)">
+                                    <AdminField label="Free delivery from (₹)" hint="0 = every order is free.">
                                         <Input kind="integer" type="number" value={content.delivery.freeThreshold} onChange={(e) => update('delivery', { ...content.delivery, freeThreshold: Number(e.target.value) })} />
                                     </AdminField>
-                                    <AdminField label="Return Policy (Days)" hint="Shown on product pages. Set to 0 to hide returns badge.">
+                                    <AdminField label="Days to return" hint="Shown on product pages. 0 hides the returns line.">
                                         <Input kind="integer" type="number" min={0} value={content.delivery.returnDays ?? 7} onChange={(e) => update('delivery', { ...content.delivery, returnDays: Number(e.target.value) })} />
                                     </AdminField>
                                 </div>
+                                <p className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 text-sm text-ink" role="status">
+                                    <strong>What customers pay:</strong> {deliveryRule(content.delivery).sentence} Press Save to apply it to the website.
+                                </p>
                             </AdminSection>
 
                             <AdminSection
                                 title="Delivery time promise"
-                                description="Shown on product pages, the bag and order pages as “Delivery by 12 Oct – 15 Oct”. Leave both at 0 to show no date promise."
+                                description="Shown on product pages, the bag and order pages as “Delivery by 12 Oct to 15 Oct”. Leave both at 0 to show no date promise."
                             >
                                 <div className="grid sm:grid-cols-2 gap-4">
                                     <AdminField label="Fastest (days)" hint="Days from order date.">

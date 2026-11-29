@@ -15,7 +15,7 @@ export function writeSpin(result) {
     try {
         localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), label: result.label, win: Boolean(result.win), code: result.code || '' }));
     } catch {
-        /* storage blocked — the server still limits spins per IP */
+        /* storage blocked, the server still limits spins per IP */
     }
 }
 

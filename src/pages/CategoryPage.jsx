@@ -35,7 +35,7 @@ export default function CategoryPage() {
             {category && (
                 <Seo
                     title={category.label}
-                    description={category.description || `Shop ${category.label} from Chikit — lab-tested Ayurvedic wellness.`}
+                    description={category.description || `Shop ${category.label} from Chikit: lab-tested Ayurvedic wellness.`}
                     path={`/category/${slug}`}
                     image={category.image}
                     jsonLd={breadcrumbJsonLd(SITE_URL, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: category.label, path: `/category/${slug}` }])}

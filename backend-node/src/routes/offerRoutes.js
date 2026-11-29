@@ -6,6 +6,7 @@ import { SettingsRepository } from '../repositories/settingsRepository.js';
 import { CouponRepository } from '../repositories/couponRepository.js';
 import { NewsletterRepository } from '../repositories/newsletterRepository.js';
 import { CouponService } from '../services/couponService.js';
+import { isValidEmail } from '../lib/validate.js';
 
 const router = Router();
 const settings = new SettingsRepository();
@@ -14,7 +15,6 @@ const newsletter = new NewsletterRepository();
 const couponService = new CouponService();
 
 const UNLOCKS_PER_IP_PER_HOUR = 10;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // req.ip honours Express's "trust proxy" setting; reading x-forwarded-for directly would let a client fake its address.
 const clientIp = (req) => req.ip || req.socket.remoteAddress || '0.0.0.0';
@@ -35,7 +35,7 @@ router.post('/offer/unlock', asyncRoute(async (req, res) => {
 
     const email = String(req.body?.email || '').toLowerCase().trim();
     if (offer.requireEmail) {
-        if (!EMAIL_PATTERN.test(email)) return sendError(res, 'Please enter a valid email address.', 400);
+        if (!isValidEmail(email)) return sendError(res, 'Please enter a valid email address.', 400);
     }
 
     const coupon = await coupons.getById(offer.couponId);

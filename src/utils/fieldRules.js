@@ -61,6 +61,16 @@ export const rules = {
     percent: { clean: (t) => decimalsOf(t, 2), inputMode: 'decimal' },
 };
 
+// The same pattern the server uses (backend-node/src/lib/validate.js); a test keeps the two in step.
+const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59})$/;
+export const EMAIL_HELP = 'Enter a full email address, like name@gmail.com.';
+
+export function isValidEmail(value) {
+    const email = String(value ?? '').trim();
+    if (email.length < 6 || email.length > 254 || email.indexOf('@') > 64) return false;
+    return EMAIL.test(email);
+}
+
 /** The text a field of this kind may hold. Unknown kinds leave the text alone. */
 export function clean(kind, text) {
     const rule = rules[kind];
@@ -99,9 +109,26 @@ export function cleanNumberText(text, { integer = false, allowNegative = false }
     return negative ? `-${out}` : out;
 }
 
+/** A number box never keeps a zero in front of another digit: typing 5 after a 0 reads "5", not "05". "0" and "0.5" stay. */
+export function trimLeadingZeros(text) {
+    return String(text ?? '').replace(/^(-?)0+(?=\d)/, '$1');
+}
+
 /**
- * The props that make a field follow its kind: attributes, a cleaning onChange, and for number boxes a key guard and a
- * paste cleaner. Spread them AFTER the field's own props: `<input {...props} {...fieldProps({ kind, type }, props)} />`.
+ * What a typed stepper count becomes: kept between `min` and `max`; an empty box keeps the old number. `overLimit` says the
+ * shopper asked for more than there is.
+ */
+export function typedCount(text, { value, min = 1, max = 99 }) {
+    const digits = String(text ?? '').replace(/\D/g, '');
+    if (digits === '') return { next: value, overLimit: false };
+    const typed = Number(digits);
+    return { next: Math.min(max, Math.max(min, typed)), overLimit: typed > max };
+}
+
+/**
+ * The props that make a field follow its kind: attributes, a cleaning onChange, and for number boxes a key guard, a paste
+ * cleaner and "click to replace the number". Spread them AFTER the field's own props:
+ * `<input {...props} {...fieldProps({ kind, type }, props)} />`.
  */
 export function fieldProps({ kind, type }, props = {}) {
     const rule = kind ? rules[kind] : null;
@@ -113,10 +140,32 @@ export function fieldProps({ kind, type }, props = {}) {
         out.onChange = (e) => {
             const next = clean(kind, e.target.value);
             if (next !== e.target.value) e.target.value = next;
+            // The browser's own check lets "name@gmail" through; this stops the form with a plain sentence instead.
+            if (kind === 'email') e.target.setCustomValidity?.(next && !isValidEmail(next) ? EMAIL_HELP : '');
             props.onChange?.(e);
         };
     }
     if (type === 'number') {
+        const cleanOnChange = out.onChange ?? props.onChange;
+        out.onChange = (e) => {
+            const trimmed = trimLeadingZeros(e.target.value);
+            if (trimmed !== e.target.value) e.target.value = trimmed;
+            cleanOnChange?.(e);
+        };
+        // Clicking or tabbing into a number box selects what is there, so typing replaces a 0 instead of adding to it.
+        // The second click puts the cursor where it was clicked, as usual.
+        out.onFocus = (e) => {
+            e.target.dataset.selectOnClick = 'yes';
+            e.target.select?.();
+            props.onFocus?.(e);
+        };
+        out.onClick = (e) => {
+            if (e.currentTarget.dataset.selectOnClick) {
+                delete e.currentTarget.dataset.selectOnClick;
+                e.currentTarget.select?.();
+            }
+            props.onClick?.(e);
+        };
         // Money may have paise; without this the browser refuses 99.50 on submit (its default step is whole numbers).
         if (props.step === undefined && (kind === 'amount' || kind === 'percent')) out.step = 'any';
         const integer = kind === 'integer' || kind === 'digits';

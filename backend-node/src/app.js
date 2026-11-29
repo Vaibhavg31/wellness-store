@@ -55,7 +55,7 @@ export function createApp() {
     app.use(compression());
     app.use(corsMiddleware);
 
-    // Raw body needed for Razorpay webhook signature verification — captured
+    // Raw body needed for Razorpay webhook signature verification, captured
     // before JSON parsing via express.json's verify hook, same bytes PHP's
     // file_get_contents('php://input') saw.
     app.use(express.json({
@@ -63,7 +63,7 @@ export function createApp() {
         verify: (req, _res, buf) => { req.rawBody = buf; },
     }));
 
-    // Static uploads — mirrors start.php's /uploads/* handling (content-addressed filenames, cache forever).
+    // Static uploads, mirrors start.php's /uploads/* handling (content-addressed filenames, cache forever).
     app.use('/uploads', (req, res) => {
         const filePath = path.join(uploadsDirPath(), decodeURIComponent(req.path));
         if (!filePath.startsWith(uploadsDirPath())) return res.status(404).end(); // path traversal guard, not present in the PHP version but free to add
@@ -90,17 +90,17 @@ export function createApp() {
                 configured: await isAuthEmailEnabled(),
                 verification: process.env.SKIP_EMAIL_VERIFY === 'true' ? 'skipped (SKIP_EMAIL_VERIFY)' : 'required',
                 hint: (await isAuthEmailEnabled())
-                    ? 'Brevo is ready — sign-up, forgot password, and order emails use the REST API.'
+                    ? 'Brevo is ready: sign-up, forgot password, and order emails use the REST API.'
                     : 'Set BREVO_API_KEY and BREVO_SENDER_EMAIL in config.json.',
             },
             profile: await healthProfile(),
             otp: {
                 ...(await otpStatus()),
-                delivery: 'server (SendOTP API — checkout send/verify/resend; logs in MSG91 → SendOTP)',
+                delivery: 'server (SendOTP API: checkout send/verify/resend; logs in MSG91 → SendOTP)',
                 serverOutboundIp: outboundIp,
                 whitelistHint: outboundIp
                     ? `Add ${outboundIp} in MSG91 → Authkey → IP Security (required for send, verify, and retry).`
-                    : 'Could not detect outbound IP — check MSG91 Failed Logs for the IP to whitelist.',
+                    : 'Could not detect outbound IP. Check MSG91 Failed Logs for the IP to whitelist.',
             },
         });
     });
@@ -198,7 +198,7 @@ export function createApp() {
         sendError(res, 'Not found', 404);
     });
 
-    // Final error handler — catches express.json's body-parse errors etc.
+    // Final error handler, catches express.json's body-parse errors etc.
     app.use((err, req, res, next) => {
         if (res.headersSent) return next(err);
         console.error(err);

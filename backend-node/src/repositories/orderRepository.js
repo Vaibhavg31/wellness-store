@@ -1,6 +1,9 @@
 import { BaseRepository } from './base.js';
 
-/** Orders — `orders` + order_shipping (1-1), order_items (1-n), order_status_history (1-n). Mirrors OrderRepository.php. */
+// Orders saved while a product and its pack size were joined with a long dash are shown the way new orders are.
+const tidyTitle = (title) => String(title ?? '').replace(/ [\u2013\u2014] /g, ' · ');
+
+/** Orders, `orders` + order_shipping (1-1), order_items (1-n), order_status_history (1-n). Mirrors OrderRepository.php. */
 export class OrderRepository extends BaseRepository {
     tableName() { return 'orders'; }
 
@@ -39,6 +42,7 @@ export class OrderRepository extends BaseRepository {
             carrier: row.carrier,
             estimatedDelivery: row.estimated_delivery,
             adminNotes: row.admin_notes,
+            stockAdjusted: row.stock_adjusted === null || row.stock_adjusted === undefined ? null : Boolean(Number(row.stock_adjusted)),
             refundStatus: row.refund_status,
             refundedAt: this.toIso(row.refunded_at),
             refundAmount: this.floatOrNull(row.refund_amount),
@@ -84,7 +88,7 @@ export class OrderRepository extends BaseRepository {
             (itemsById[r.order_id] ??= []).push({
                 productId: r.product_id, variantId: r.variant_id ?? null, variantLabel: r.variant_label ?? null,
                 bundleId: r.bundle_id ?? null, bundleTitle: r.bundle_title ?? null, offerId: r.offer_id ?? null, offerTitle: r.offer_title ?? null,
-                title: r.title, price: Number(r.price), quantity: Number(r.quantity), image: r.image, isCustom: this.bool(r.is_custom),
+                title: tidyTitle(r.title), price: Number(r.price), quantity: Number(r.quantity), image: r.image, isCustom: this.bool(r.is_custom),
             });
         }
 
@@ -126,6 +130,7 @@ export class OrderRepository extends BaseRepository {
             carrier: { col: 'carrier', type: 'string' },
             estimatedDelivery: { col: 'estimated_delivery', type: 'string' },
             adminNotes: { col: 'admin_notes', type: 'string' },
+            stockAdjusted: { col: 'stock_adjusted', type: 'int' },
             refundStatus: { col: 'refund_status', type: 'string' },
             refundedAt: { col: 'refunded_at', type: 'datetime' },
             refundAmount: { col: 'refund_amount', type: 'float' },
@@ -177,7 +182,7 @@ export class OrderRepository extends BaseRepository {
         return rows.map((r) => ({
             productId: r.product_id, variantId: r.variant_id ?? null, variantLabel: r.variant_label ?? null,
             bundleId: r.bundle_id ?? null, bundleTitle: r.bundle_title ?? null, offerId: r.offer_id ?? null, offerTitle: r.offer_title ?? null,
-            title: r.title, price: Number(r.price), quantity: Number(r.quantity), image: r.image, isCustom: this.bool(r.is_custom),
+            title: tidyTitle(r.title), price: Number(r.price), quantity: Number(r.quantity), image: r.image, isCustom: this.bool(r.is_custom),
         }));
     }
 
@@ -230,7 +235,7 @@ export class OrderRepository extends BaseRepository {
         }
     }
 
-    // ── create/update — transactional (order + children are one logical unit) ──
+    // ── create/update, transactional (order + children are one logical unit) ──
 
     async create(data) {
         const row = this.arrayToRow(data);
@@ -352,7 +357,7 @@ export class OrderRepository extends BaseRepository {
         return this.mapRowsBatched(rows);
     }
 
-    /** Gate for "only people who bought this can review it" — true once this user has any non-cancelled order containing this product. */
+    /** Gate for "only people who bought this can review it", true once this user has any non-cancelled order containing this product. */
     /**
      * Whether a customer may review a product as a verified buyer: 'delivered' once an order with it has been delivered
      * (a returned parcel was delivered too), 'pending' while such an order is still on its way or waiting for payment,

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { generateId, getPool } from './db.js';
 import { HttpError } from './response.js';
+import { isValidEmail } from './validate.js';
 
 /**
  * Who may open the admin panel.
@@ -96,7 +97,7 @@ const now = () => new Date().toISOString().slice(0, 23).replace('T', ' ');
 
 function cleanEmail(value) {
     const email = String(value ?? '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError('Enter a valid email address', 400);
+    if (!isValidEmail(email)) throw new HttpError('Enter a valid email address', 400);
     return email;
 }
 

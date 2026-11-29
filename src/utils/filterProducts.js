@@ -35,15 +35,15 @@ export function filterProducts(products, filters, categories = []) {
     }
     return result;
 }
-/** Best sellers and higher-rated products first — used to rank related-product candidates. */
+/** Best sellers and higher-rated products first, used to rank related-product candidates. */
 function byRelevance(a, b) {
     if (a.isBestSeller !== b.isBestSeller) return a.isBestSeller ? -1 : 1;
     return (b.rating || 0) - (a.rating || 0);
 }
 
 /**
- * Same-category matches first (most relevant), then — if that category is
- * too small to fill the section — other products from the wider catalog, so
+ * Same-category matches first (most relevant), then, if that category is
+ * too small to fill the section, other products from the wider catalog, so
  * "You May Also Like" always shows a full set instead of sometimes being
  * empty or nearly empty for products in a sparsely-stocked category.
  */

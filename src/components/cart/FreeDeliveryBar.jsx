@@ -24,7 +24,7 @@ export default function FreeDeliveryBar({ className = '' }) {
     if (deliveryFee > 0) return null;
     return (
         <p className={`flex items-center gap-2 rounded-xl bg-success-tint px-4 py-3 text-small font-medium text-success ${className}`}>
-            <PartyPopper size={16} className="shrink-0" aria-hidden="true" /> You have unlocked free delivery on this order
+            <PartyPopper size={16} className="shrink-0" aria-hidden="true" /> You get free delivery on this order
         </p>
     );
 }

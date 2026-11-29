@@ -100,8 +100,11 @@ export default function AdminCategoriesPage() {
         try {
             const urls = await api.upload(Array.from(e.target.files), adminToken);
             if (urls[0]) setForm((prev) => ({ ...prev, image: urls[0] }));
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'The picture could not be uploaded', 'error');
         } finally {
             setUploading(false);
+            e.target.value = '';
         }
     };
 
@@ -227,6 +230,7 @@ export default function AdminCategoriesPage() {
                                 <button
                                     type="button"
                                     onClick={() => setForm({ ...form, image: '' })}
+                                    aria-label="Remove the category picture"
                                     className="absolute -top-2 -right-2 p-1 bg-danger text-white rounded-full hover:bg-danger/90"
                                 >
                                     <X size={12} />

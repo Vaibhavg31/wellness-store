@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin } from '../lib/auth.js';
 import { asyncRoute, sendJson, sendError, HttpError } from '../lib/response.js';
-import { assertText, assertDateRange } from '../lib/validate.js';
+import { assertText, assertDateRange, assertWhole } from '../lib/validate.js';
 import { OfferRepository, OFFER_KINDS } from '../repositories/offerRepository.js';
 
 const router = Router();
@@ -21,6 +21,8 @@ function validate(body, { creating }) {
         if (!(Number(body.price) > 0)) throw new HttpError('A "pick any" offer needs the price for the whole box', 400);
         if (!Number.isInteger(Number(body.price))) throw new HttpError('The box price must be in whole rupees (no paise)', 400);
     }
+    // A number outside the range used to be changed without a word.
+    if (kind === 'mix_match' && 'pickCount' in body) assertWhole(body.pickCount, 'Products in a box', { min: 1, max: 10 });
     if (kind === 'bogo' && (creating || 'productIds' in body) && !(body.productIds ?? []).length) {
         throw new HttpError('Add at least one product to a "buy 1 get 1" offer', 400);
     }

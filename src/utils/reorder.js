@@ -1,14 +1,14 @@
 /**
- * "Buy Again" — re-adds a past order's line items to the cart at TODAY's
+ * "Buy Again", re-adds a past order's line items to the cart at TODAY's
  * price and stock (never the order's original price), by looking each
  * productId back up against the live catalogue already loaded via
  * useProducts(). A variant line (variantId set) is resolved by
- * CartContext's own resolveCartProduct — passing `variantId` through on the
+ * CartContext's own resolveCartProduct, passing `variantId` through on the
  * live product is all that's needed, since it already carries the current
  * `variants` array.
  *
  * Deliberately skips (rather than throws on) products that were removed,
- * unpublished, or a variant that no longer exists — an order can be years
+ * unpublished, or a variant that no longer exists, an order can be years
  * old, and a handful of stale lines shouldn't block re-adding everything
  * else. Callers get counts back to tell the shopper what actually happened.
  *
@@ -53,5 +53,5 @@ export function reorderSummaryMessage({ addedCount, unavailableCount }) {
     if (unavailableCount === 0) {
         return `Added ${addedCount} item${addedCount === 1 ? '' : 's'} to your bag.`;
     }
-    return `Added ${addedCount} item${addedCount === 1 ? '' : 's'} to your bag — ${unavailableCount} ${unavailableCount === 1 ? 'is' : 'are'} no longer available.`;
+    return `Added ${addedCount} item${addedCount === 1 ? '' : 's'} to your bag. ${unavailableCount} ${unavailableCount === 1 ? 'is' : 'are'} no longer available.`;
 }

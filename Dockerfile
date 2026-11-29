@@ -1,5 +1,5 @@
 # One image = the whole site: Vite builds the storefront, the Node API serves it plus /api and /uploads.
-# (.npmrc is deliberately not copied — it points npm at a Windows Git Bash path.)
+# (.npmrc is deliberately not copied, it points npm at a Windows Git Bash path.)
 
 # ---- 1. Build the storefront -------------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS web

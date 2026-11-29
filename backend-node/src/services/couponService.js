@@ -241,10 +241,10 @@ export class CouponService {
         }
 
         if (audience === 'returning_customers') {
-            if (!signedIn) return "Sign in to use this offer — it's for returning customers";
+            if (!signedIn) return "Sign in to use this offer. It's for returning customers";
             const minOrders = Math.max(1, Number(coupon.minPreviousOrders ?? 1));
             if ((await this.orders.countNonCancelledOrders(userId)) < minOrders) {
-                return minOrders > 1 ? `This offer unlocks after ${minOrders} orders with us` : 'This offer is for returning customers only';
+                return minOrders > 1 ? `This offer opens after ${minOrders} orders with us` : 'This offer is for returning customers only';
             }
             return null;
         }
@@ -265,8 +265,8 @@ export class CouponService {
         if (type === 'flat') return `You save ₹${saved} with this coupon`;
         if (breakdown.discountAmount > 0) {
             return breakdown.capped
-                ? `${Math.round(value)}% off, capped at ₹${Math.round(breakdown.maxDiscount)}. You save ₹${saved}`
-                : `${Math.round(value)}% off. You save ₹${saved}`;
+                ? `${value}% off, capped at ₹${Math.round(breakdown.maxDiscount)}. You save ₹${saved}`
+                : `${value}% off. You save ₹${saved}`;
         }
         return 'Coupon applied successfully';
     }
@@ -289,7 +289,7 @@ export class CouponService {
     static labelFor(coupon) {
         const type = coupon.type || 'percent';
         const value = Number(coupon.value || 0);
-        return type === 'free_delivery' ? 'Free Delivery' : type === 'flat' ? `₹${Math.round(value)} OFF` : `${Math.round(value)}% OFF`;
+        return type === 'free_delivery' ? 'Free Delivery' : type === 'flat' ? `₹${Math.round(value)} OFF` : `${value}% OFF`;
     }
 
     publicListShape(coupon) {

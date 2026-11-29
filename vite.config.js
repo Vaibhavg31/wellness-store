@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Reads config.json's ACTIVE environment block — the single app-wide config
+ * Reads config.json's ACTIVE environment block, the single app-wide config
  * file used by both the Node backend (see backend-node/src/lib/config.js)
  * and this frontend. Vite only auto-loads files named .env*, so we read
  * this one ourselves and inject its VITE_* keys via `define`, which makes
@@ -27,7 +27,7 @@ function loadActiveConfig(filePath) {
 const activeConfig = loadActiveConfig(path.resolve(__dirname, 'config.json'))
 
 // A shell-level env var (e.g. `VITE_SKIP_PHONE_VERIFY=false vite`, used by
-// the `dev:web:prod-like` script) wins over config.json's value — mirroring
+// the `dev:web:prod-like` script) wins over config.json's value, mirroring
 // how the Node backend already behaves (loadConfig() never overrides a
 // variable the environment already set).
 const viteEnvDefines = Object.fromEntries(
@@ -46,12 +46,12 @@ export default defineConfig({
   },
   server: {
     // Bind to all interfaces (not just localhost) so devices on the same
-    // Wi-Fi/LAN — e.g. a phone — can reach the dev server via this PC's
+    // Wi-Fi/LAN, e.g. a phone, can reach the dev server via this PC's
     // local IP (see README "Testing on your phone").
     host: true,
     // Fixed port so this project never collides with, or silently swaps
     // places with, another storefront running locally in the same
-    // workspace — each project has its own dedicated port.
+    // workspace, each project has its own dedicated port.
     // strictPort makes Vite fail fast instead of silently binding the next
     // free port, which is what let a stale/orphaned dev server from another
     // project quietly answer requests meant for this one.

@@ -78,7 +78,7 @@ function Stage({ stage, index, count, progress, product, active, onAdd, last, on
                                 disabled={allAdded}
                                 className={cn('mt-4 inline-flex min-h-11 items-center gap-2 text-small font-semibold underline underline-offset-4 transition-colors disabled:no-underline', deep ? 'text-accent hover:text-white' : 'text-primary hover:text-primary-deep')}
                             >
-                                {allAdded ? 'The full ritual is in your bag' : `${DAY_RITUAL.cta} · ${formatPrice(total)}`}
+                                {allAdded ? 'The full routine is in your bag' : `${DAY_RITUAL.cta} · ${formatPrice(total)}`}
                             </button>
                         )}
                     </div>

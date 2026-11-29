@@ -27,7 +27,7 @@ export default function CouponInput({ compact = false }) {
     const [input, setInput] = useState(couponCode || '');
 
     // Resync when the applied code changes elsewhere (auto-apply, or the cart
-    // context clearing a coupon that no longer qualifies) — otherwise this
+    // context clearing a coupon that no longer qualifies), otherwise this
     // field can keep showing a stale/no-longer-valid code after such a change.
     useEffect(() => {
         setInput(couponCode || '');

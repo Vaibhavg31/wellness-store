@@ -29,7 +29,7 @@ export default function BundleCard({ bundle, variant = 'default' }) {
             setJustAdded(true);
             showToast(`Added "${bundle.title}" bundle to your bag`, 'success');
         } else {
-            showToast('Could not add this bundle — please check stock', 'error');
+            showToast('Could not add this bundle. Please check the stock.', 'error');
         }
     };
 

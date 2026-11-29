@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Marquee from '@/components/ui/Marquee';
 import { useSiteContent } from '@/contexts/SiteContentContext';
-import { formatPrice } from '@/utils/formatPrice';
+import { deliveryRule } from '@/utils/delivery';
 
 /**
  * The thin running ribbon at the very top: the coupon line, the admin's own announcements, and (when the admin has
@@ -19,8 +19,7 @@ export default function AnnouncementBar() {
     if (messages.length === 0) return null;
 
     // A single message would run alone; pair it with the delivery promise so the ribbon always has something to say.
-    const threshold = content.delivery?.freeThreshold;
-    if (messages.length < 2 && threshold) messages.push({ key: 'delivery', href: '/shipping-policy', node: `Free delivery on orders above ${formatPrice(threshold)}` });
+    if (messages.length < 2 && content.delivery) messages.push({ key: 'delivery', href: '/shipping-policy', node: deliveryRule(content.delivery).short });
 
     return (
         <div role="region" aria-label="Announcements" className="bg-primary text-white">

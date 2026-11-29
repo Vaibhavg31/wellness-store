@@ -33,7 +33,7 @@ export class CategoryRepository extends BaseRepository {
         return row;
     }
 
-    /** Published categories with at least one published product — mirrors CategoryRepository::getPublished(). */
+    /** Published categories with at least one published product, mirrors CategoryRepository::getPublished(). */
     async getPublished() {
         const [rows] = await this.pool().query(
             `SELECT c.* FROM categories c

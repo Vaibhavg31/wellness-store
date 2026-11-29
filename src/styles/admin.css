@@ -1,4 +1,4 @@
-/* Admin panel chrome — internal, neutral surfaces with brand-plum accents. */
+/* Admin panel chrome, internal, neutral surfaces with brand-plum accents. */
 @layer components {
   .admin-panel {
     --admin-radius: var(--radius-md);

@@ -2,7 +2,7 @@ import * as brevo from './brevoService.js';
 import { SettingsRepository } from '../repositories/settingsRepository.js';
 
 /**
- * Facade over brevoService, mirrors backend/lib/EmailService.php — this is
+ * Facade over brevoService, mirrors backend/lib/EmailService.php, this is
  * what auth routes call. Templates here use the Chikit brand plum (#602460)
  * instead of the old template's forest green, which backend/ (PHP) never
  * got updated to.
@@ -64,7 +64,7 @@ Verify email &amp; sign in
 </body>
 </html>`;
 
-    return sendTransactionalEmail(to, `Verify your email & sign in — ${brand}`, html, name, { tags: ['email-verification', 'auth'] });
+    return sendTransactionalEmail(to, `Verify your email & sign in to ${brand}`, html, name, { tags: ['email-verification', 'auth'] });
 }
 
 /** The 6-digit code that confirms an email address when joining the Chikit Club. */
@@ -114,7 +114,7 @@ Reset password
 </a>
 </p>
 <p style="margin:0 0 8px;font-size:13px;color:#8b7355;">This link expires in 1 hour.</p>
-<p style="margin:0;font-size:12px;color:#b0a08d;">If you did not request this, ignore this email — your password stays the same.<br>© ${year} ${brand}</p>
+<p style="margin:0;font-size:12px;color:#b0a08d;">If you did not request this, ignore this email. Your password stays the same.<br>© ${year} ${brand}</p>
 </td></tr>
 </table>
 </td></tr>
@@ -122,5 +122,5 @@ Reset password
 </body>
 </html>`;
 
-    return sendTransactionalEmail(to, `Reset your password — ${brand}`, html, name, { tags: ['password-reset', 'auth'] });
+    return sendTransactionalEmail(to, `Reset your ${brand} password`, html, name, { tags: ['password-reset', 'auth'] });
 }

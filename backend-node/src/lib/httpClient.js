@@ -1,6 +1,6 @@
 /**
  * Thin wrapper around global fetch (Node 18+) returning the same shape as
- * backend/lib/HttpClient.php's request() — lets ported services stay close
+ * backend/lib/HttpClient.php's request(), lets ported services stay close
  * to their PHP source instead of being rewritten around fetch's own API.
  */
 export async function httpRequest(method, url, headers = [], body = null, timeoutMs = 20000) {

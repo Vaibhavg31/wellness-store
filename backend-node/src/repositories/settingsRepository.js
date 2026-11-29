@@ -1,18 +1,18 @@
 import { getPool } from '../lib/db.js';
 
 /**
- * Site settings & CMS content — backed by site_settings + 10 child tables.
+ * Site settings & CMS content, backed by site_settings + 10 child tables.
  * Mirrors backend/lib/Repository/SettingsRepository.php exactly (same
  * columns, same child tables, same merge semantics), with defaults updated
  * to the Chikit brand (the PHP version's defaults were never updated past
- * the original template — see backend-node/MIGRATION.md).
+ * the original template, see backend-node/MIGRATION.md).
  */
 const DEFAULTS = {
     siteName: 'Chikit',
     brandName: 'Chikit',
     brandShort: 'Chikit',
     brandTagline: 'Ayurveda and Wellness',
-    brandDescription: 'Rooted in Ayurveda. Thoughtfully crafted for a healthier, happier you.',
+    brandDescription: 'Rooted in Ayurveda. Made with care for everyday health.',
     logo: '',
     favicon: '',
     theme: {
@@ -32,12 +32,12 @@ const DEFAULTS = {
         whatsappNumber: '+910000000000',
         whatsappDisplay: '+91 00000 00000',
         whatsappDefaultMessage: 'Hi! I have a question about a Chikit product.',
-        businessHours: 'Mon – Sat: 10:00 AM – 7:00 PM IST',
+        businessHours: 'Mon to Sat: 10:00 AM to 7:00 PM IST',
     },
     social: {
         instagramHandle: 'chikit.ayurveda',
         instagramUrl: 'https://instagram.com/chikit.ayurveda',
-        instagramTagline: 'Follow us for Ayurvedic rituals, wellness tips and behind-the-scenes.',
+        instagramTagline: 'Follow us for Ayurveda tips and a look behind the scenes.',
     },
     delivery: { fee: 99, freeThreshold: 1999, returnDays: 7 },
     payments: { codEnabled: true, onlinePaymentEnabled: true },
@@ -82,7 +82,7 @@ const DEFAULTS = {
         badge: 'FSSAI & Lab Tested',
         headline: 'Ancient Wisdom for',
         headlineAccent: 'Modern Living',
-        subheadline: 'Rooted in Ayurveda. Thoughtfully crafted for a healthier, happier you.',
+        subheadline: 'Rooted in Ayurveda. Made with care for everyday health.',
         primaryCta: { label: 'Shop Now', href: '/shop' },
         featuredProductId: '',
         images: [],
@@ -99,7 +99,7 @@ const DEFAULTS = {
     whyChoose: { subtitle: 'Why Choose Us', title: 'Ayurveda You Can Trust', description: 'From sourcing to lab testing, every step is built around Ayurvedic tradition and transparency.', benefits: [], ctaText: "Stay connected with us on Instagram and WhatsApp. We're always happy to help." },
     certifiedBanner: { badge: 'FSSAI & GMP Certified', title: 'Purity You Can Verify', description: 'Every product is manufactured in certified facilities and third-party lab tested before it reaches you.', ctaLabel: 'See Our Certifications', ctaHref: '/about', image: '' },
     newsletter: { badge: 'Chikit Updates', title: 'Stay in the loop', description: 'Be the first to hear about new products, offers, and Ayurvedic wellness tips.', buttonLabel: 'Subscribe', disclaimer: 'No spam. Unsubscribe anytime.', successMessage: 'Thank you for subscribing!' },
-    instagram: { subtitle: '@chikit.ayurveda', title: 'Follow Our Journey', description: 'Follow us for Ayurvedic rituals, wellness tips and behind-the-scenes.', stripLabel: 'Follow us on Instagram', images: [] },
+    instagram: { subtitle: '@chikit.ayurveda', title: 'Follow us', description: 'Follow us for Ayurveda tips and a look behind the scenes.', stripLabel: 'Follow us on Instagram', images: [] },
     about: {
         heroTitle: 'Our Story',
         heroDescription: "Chikit was founded on a simple belief: ancient Ayurvedic wisdom shouldn't mean compromising on purity or modern-day convenience.",
@@ -115,8 +115,8 @@ const DEFAULTS = {
         valuesTitle: 'Mission & Vision',
     },
     contactPage: { subtitle: 'Get in Touch', title: 'Contact Us', description: "We'd love to hear from you. Our team is here to help.", faqs: [] },
-    footer: { tagline: 'Ayurveda and Wellness', description: 'Rooted in Ayurveda. Thoughtfully crafted for a healthier, happier you.', newsletterTitle: 'Stay in the loop', newsletterDescription: 'Be the first to hear about new products, offers, and Ayurvedic wellness tips.', instagramCardText: 'Wellness tips, product stories & behind-the-scenes.' },
-    seo: { title: 'Chikit | Ayurveda and Wellness', description: 'Rooted in Ayurveda. Thoughtfully crafted for a healthier, happier you.' },
+    footer: { tagline: 'Ayurveda and Wellness', description: 'Rooted in Ayurveda. Made with care for everyday health.', newsletterTitle: 'Get our updates', newsletterDescription: 'Be the first to hear about new products, offers, and Ayurvedic wellness tips.', instagramCardText: 'Wellness tips, product stories & behind-the-scenes.' },
+    seo: { title: 'Chikit | Ayurveda and Wellness', description: 'Rooted in Ayurveda. Made with care for everyday health.' },
     popup: { enabled: false, type: 'info', title: 'Welcome to Chikit', message: 'Sign up for our newsletter and get 10% off your first order.', image: '', ctaLabel: 'Shop Now', ctaHref: '/shop', couponCode: 'WELCOME10', productId: null, delaySeconds: 2, frequency: 'session' },
     extras: {
         delivery: { minDays: 0, maxDays: 0 },
@@ -173,11 +173,11 @@ const DEFAULTS = {
             tabLabel: 'Get 10% OFF',
             side: 'right',
             couponId: '',
-            title: 'Unlock 10% off your first order',
+            title: 'Get 10% off your first order',
             subtitle: 'Join Chikit updates and we will send your code right away.',
             steps: ['Enter your email', 'Get your coupon code instantly', 'Use it at checkout'],
             requireEmail: true,
-            buttonLabel: 'Unlock my code',
+            buttonLabel: 'Get my code',
             delaySeconds: 3,
             pages: 'all',
         },
@@ -413,7 +413,7 @@ export class SettingsRepository {
         if (!stored || Object.keys(stored).length === 0) return structuredClone(DEFAULTS);
 
         const merged = mergeSettings(structuredClone(DEFAULTS), stored);
-        // 'sections' key order IS the admin-defined homepage render order — replace wholesale, don't recurse-merge (would lose order).
+        // 'sections' key order IS the admin-defined homepage render order, replace wholesale, don't recurse-merge (would lose order).
         if (stored.sections) merged.sections = stored.sections;
         return merged;
     }

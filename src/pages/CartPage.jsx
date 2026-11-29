@@ -13,7 +13,7 @@ import FreeDeliveryBar from '@/components/cart/FreeDeliveryBar';
 import CouponInput from '@/components/checkout/CouponInput';
 import ActiveCoupons from '@/components/checkout/ActiveCoupons';
 import PriceBreakdown from '@/components/checkout/PriceBreakdown';
-import { useCart } from '@/contexts/CartContext';
+import { limitMessageFor, lineLimit, useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -68,6 +68,10 @@ function BundleEntry({ entry, onRemove }) {
 function LineEntry({ item, onRemove, onQuantity, onMoveToWishlist }) {
     const { product, quantity } = item;
     const variant = { variantId: product.variantId, offerId: product.offerId };
+    // A line's title carries its pack size; here the size has its own line below, so it is not printed twice.
+    const name = product.variantLabel && product.title.endsWith(product.variantLabel)
+        ? product.title.slice(0, -product.variantLabel.length).replace(/[\s\u00b7\u2013\u2014]+$/, '') || product.title
+        : product.title;
     return (
         <li className="flex gap-3 rounded-lg border border-line bg-surface p-3 min-[340px]:gap-4 min-[340px]:p-4 sm:p-5">
             <Link to={`/product/${product.id}`} className="shrink-0">
@@ -76,7 +80,7 @@ function LineEntry({ item, onRemove, onQuantity, onMoveToWishlist }) {
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <Link to={`/product/${product.id}`}><h3 className="line-clamp-2 font-sans text-body font-medium hover:text-primary">{product.title}</h3></Link>
+                        <Link to={`/product/${product.id}`}><h3 className="line-clamp-2 font-sans text-body font-medium hover:text-primary">{name}</h3></Link>
                         <p className="mt-0.5 text-caption text-muted">{product.variantLabel || humanizeSlug(product.category)}</p>
                         {product.offerTitle && <p className="mt-0.5 text-caption font-medium text-accent-ink">{isClubLine(product) && product.offerGroup ? 'Box priced at your Chikit Club prices' : product.offerTitle}</p>}
                         {isClubLine(product) && !product.offerGroup && <p className="mt-0.5 text-caption font-medium text-accent-ink">Chikit Club price</p>}
@@ -88,9 +92,9 @@ function LineEntry({ item, onRemove, onQuantity, onMoveToWishlist }) {
                 <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                     {product.offerKind === 'bogo' ? (
                         // Buy 1 Get 1 moves in sets: each step is one paid product plus its free one.
-                        <QuantityStepper value={quantity / 2} min={1} max={Math.max(1, Math.floor((typeof product.stock === 'number' ? product.stock : 98) / 2))} onChange={(sets) => onQuantity(product.id, sets * 2, variant)} />
+                        <QuantityStepper value={quantity / 2} min={1} max={lineLimit(product.stock, { pairs: true })} limitMessage={limitMessageFor(lineLimit(product.stock, { pairs: true }), { pairs: true })} onChange={(sets) => onQuantity(product.id, sets * 2, variant)} />
                     ) : (
-                        <QuantityStepper value={quantity} min={1} max={typeof product.stock === 'number' ? product.stock : 99} onChange={(q) => onQuantity(product.id, q, variant)} />
+                        <QuantityStepper value={quantity} min={1} max={lineLimit(product.stock)} limitMessage={limitMessageFor(lineLimit(product.stock))} onChange={(q) => onQuantity(product.id, q, variant)} />
                     )}
                     <CartLinePrice product={product} quantity={quantity} className="text-body" />
                 </div>
@@ -168,7 +172,7 @@ export default function CartPage() {
                 {isAuthenticated ? (
                     <p className="mb-6 flex items-center gap-3 rounded-lg bg-primary-tint px-4 py-3 text-small text-ink">
                         <User size={18} className="shrink-0 text-primary" aria-hidden="true" />
-                        <span>Hello, <strong>{user?.name || user?.email}</strong> — your bag is ready for checkout.</span>
+                        <span>Hello, <strong>{user?.name || user?.email}</strong>, your bag is ready for checkout.</span>
                     </p>
                 ) : (
                     <div className="mb-6 flex flex-col justify-between gap-3 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center">

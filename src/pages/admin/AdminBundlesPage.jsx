@@ -34,7 +34,7 @@ const EMPTY_FORM = {
 };
 
 /** Live pricing preview computed the same way BundleRepository::computePricing
- *  does on the backend, from the currently-selected products' catalog prices —
+ *  does on the backend, from the currently-selected products' catalog prices,
  *  so the admin sees exactly what customers will see before saving. */
 function previewPricing(items, products) {
     const subtotal = items.reduce((sum, it) => {

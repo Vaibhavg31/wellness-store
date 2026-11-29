@@ -50,7 +50,7 @@ async function saveImageFile(file) {
     await fs.writeFile(dest, file.buffer);
 
     // processImage may convert (e.g. a large PNG/JPG becomes WebP) and has already moved the file to the new
-    // extension, so the public name must follow it — otherwise the saved URL points at a file that doesn't exist.
+    // extension, so the public name must follow it, otherwise the saved URL points at a file that doesn't exist.
     let finalExt;
     try {
         finalExt = await processImage(dest, ext);

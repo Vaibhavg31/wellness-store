@@ -145,18 +145,11 @@ router.post('/auth/register', asyncRoute(async (req, res) => {
 
     const existing = await repo.findByEmail(email);
     if (existing) {
-        if (existing.passwordHash) return sendError(res, 'An account with this email already exists. Try signing in.', 409);
-
-        const updates = {
-            passwordHash: bcrypt.hashSync(password, 10),
-            emailVerified: true,
-            emailVerifiedAt: existing.emailVerifiedAt || new Date().toISOString(),
-            lastLogin: new Date().toISOString(),
-        };
-        if (name && !existing.name) updates.name = name;
-        const updated = (await repo.update(existing.id, updates)) || existing;
-        const token = issueCustomerToken(updated);
-        return sendJson(res, { role: 'customer', token, user: publicUser(updated) });
+        // An account made with Google has no password. Typing its email here must not hand it to whoever typed it, so the
+        // password is set only through "Forgot password", which proves the email belongs to them.
+        return sendError(res, existing.passwordHash
+            ? 'An account with this email already exists. Try signing in.'
+            : 'An account with this email already exists. Continue with Google, or use Forgot password to set a password.', 409);
     }
 
     const now = new Date().toISOString();
@@ -601,7 +594,7 @@ router.post('/auth/send-phone-otp', asyncRoute(async (req, res) => {
     await logOtp('send_request', { phone: digits, userId, status: 'started', skipVerify, otpMode: otpConfig.otpMode() });
 
     if (skipVerify) {
-        await logOtp('send_ok', { phone: digits, userId, status: 'dev_skip', detail: 'SKIP_PHONE_VERIFY=true — no SMS sent' });
+        await logOtp('send_ok', { phone: digits, userId, status: 'dev_skip', detail: 'SKIP_PHONE_VERIFY=true, no SMS sent' });
         return sendJson(res, { message: 'Phone verification skipped (dev mode)', devMode: true });
     }
 
@@ -638,7 +631,7 @@ router.post('/auth/resend-phone-otp', asyncRoute(async (req, res) => {
 
     if (skipVerify) {
         await logOtp('resend_ok', { phone: digits, userId, status: 'dev_skip' });
-        return sendJson(res, { message: 'OTP resent (dev mode — use 000000 to verify)', devMode: true });
+        return sendJson(res, { message: 'OTP resent (dev mode: use 000000 to verify)', devMode: true });
     }
 
     let result = await msg91.retryPhoneOtp(digits, 'text');
@@ -671,7 +664,7 @@ router.post('/auth/confirm-phone-otp', asyncRoute(async (req, res) => {
     const skipVerify = await otpConfig.shouldSkipOtpVerify();
 
     if (skipVerify) {
-        await logOtp('confirm_ok', { phone: digits, userId: payload.userId || '', status: 'dev_skip_auto', detail: 'SKIP_PHONE_VERIFY — no OTP required' });
+        await logOtp('confirm_ok', { phone: digits, userId: payload.userId || '', status: 'dev_skip_auto', detail: 'SKIP_PHONE_VERIFY, no OTP required' });
         return markPhoneVerified(res, payload.userId || '', digits);
     }
 

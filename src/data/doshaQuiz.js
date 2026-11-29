@@ -1,5 +1,5 @@
 /**
- * "Find your Prakriti" quiz — content and matching rules.
+ * "Find your Prakriti" quiz, content and matching rules.
  * Three questions score Vata / Pitta / Kapha; a fourth picks the wellness goal.
  * Products are matched by category slug (see recommendProducts), so the
  * quiz keeps working whatever the admin sells.

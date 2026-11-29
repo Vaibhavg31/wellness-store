@@ -1,6 +1,6 @@
 import { getPool } from './db.js';
 
-/** MySQL-backed OTP audit log — same `otp_logs` table as backend/lib/OtpLogger.php. */
+/** MySQL-backed OTP audit log, same `otp_logs` table as backend/lib/OtpLogger.php. */
 export async function logOtp(action, entry = {}) {
     let pool;
     try {

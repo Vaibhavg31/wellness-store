@@ -9,7 +9,7 @@ import { AdminSection } from '@/components/admin/ContentEditor';
 import { AdminEmptyState, AdminLoadingState, AdminMenu, AdminPageHeader, AdminStatusPill, AdminTableShell } from '@/components/admin/AdminUi';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
 
-const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–');
+const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Never');
 const VIA = { password: 'Sign-in page', studio: 'Studio login', google: 'Google' };
 const errorText = (err, fallback) => (err instanceof Error ? err.message : fallback);
 

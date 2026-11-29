@@ -2,14 +2,14 @@ import PDFDocument from 'pdfkit';
 import { SettingsRepository } from '../repositories/settingsRepository.js';
 
 /**
- * Table export (CSV + PDF). Mirrors backend/lib/ExportHelper.php's intent —
- * a simple bordered table, landscape, paginated for wide exports — built
+ * Table export (CSV + PDF). Mirrors backend/lib/ExportHelper.php's intent,
+ * a simple bordered table, landscape, paginated for wide exports, built
  * with pdfkit's drawing primitives instead of porting dompdf+HTML/CSS (a
  * headless-browser-sized dependency for one admin export feature).
  *
  * Also fixes a stale leftover: the PHP version's PDF footer literally says
  * "Krivéa Studio" (the brand this project was before the wellness/Chikit
- * rebrands) — this version uses the real brand name from site settings.
+ * rebrands), this version uses the real brand name from site settings.
  */
 export async function exportTablePdf(res, filename, title, headers, rows) {
     let brand = 'Chikit';

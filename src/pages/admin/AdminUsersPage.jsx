@@ -53,7 +53,7 @@ const BLOCKED_FILTER_OPTIONS = [
 ];
 
 function formatDateTime(value) {
-    if (!value) return '—';
+    if (!value) return 'Not set';
     return new Date(value).toLocaleString('en-IN', {
         day: 'numeric',
         month: 'short',
@@ -125,7 +125,7 @@ function UserProfileSection({ user }) {
                 {fields.map(({ label, value }) => (
                     <div key={label}>
                         <dt className="text-[10px] uppercase tracking-wider text-admin-muted mb-0.5">{label}</dt>
-                        <dd className="text-ink break-all">{value || '—'}</dd>
+                        <dd className="text-ink break-all">{value || 'Not given'}</dd>
                     </div>
                 ))}
             </dl>
@@ -255,10 +255,10 @@ function OrderDetailView({ order, onBack }) {
             <section>
                 <p className="text-[11px] font-medium tracking-[0.15em] uppercase text-admin-muted mb-2.5">Shipping</p>
                 <dl className="rounded-xl bg-admin-surface-alt border border-admin-border p-4 grid gap-2 text-sm">
-                    <div><dt className="text-admin-muted text-xs">Name</dt><dd>{shipping.name || '—'}</dd></div>
-                    <div><dt className="text-admin-muted text-xs">Phone</dt><dd>{shipping.phone || '—'}</dd></div>
-                    <div><dt className="text-admin-muted text-xs">Address</dt><dd>{shipping.address || '—'}</dd></div>
-                    <div><dt className="text-admin-muted text-xs">City</dt><dd>{shipping.city || '—'}{shipping.pincode ? ` · ${shipping.pincode}` : ''}</dd></div>
+                    <div><dt className="text-admin-muted text-xs">Name</dt><dd>{shipping.name || 'Not given'}</dd></div>
+                    <div><dt className="text-admin-muted text-xs">Phone</dt><dd>{shipping.phone || 'Not given'}</dd></div>
+                    <div><dt className="text-admin-muted text-xs">Address</dt><dd>{shipping.address || 'Not given'}</dd></div>
+                    <div><dt className="text-admin-muted text-xs">City</dt><dd>{shipping.city || 'Not given'}{shipping.pincode ? ` · ${shipping.pincode}` : ''}</dd></div>
                 </dl>
             </section>
         </div>
@@ -526,7 +526,7 @@ export default function AdminUsersPage() {
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <p className="font-medium text-ink">{user.name || '—'}</p>
+                                                    <p className="font-medium text-ink">{user.name || 'Not given'}</p>
                                                     <div className="flex flex-wrap gap-1 mt-0.5">
                                                         {user.isGuest && (
                                                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary-tint text-primary-deep">Guest</span>
@@ -547,7 +547,7 @@ export default function AdminUsersPage() {
                                         <td className="p-4">
                                             <p className="text-ink flex items-center gap-1">
                                                 <Phone size={12} className="text-admin-muted" />
-                                                {user.phone || '—'}
+                                                {user.phone || 'Not given'}
                                             </p>
                                             {user.phoneVerified ? (
                                                 <span className="text-[10px] text-primary">Verified</span>
@@ -619,7 +619,7 @@ export default function AdminUsersPage() {
                                 </p>
                                 <div className="rounded-xl bg-admin-surface-alt border border-admin-border p-4 sm:p-5 space-y-2">
                                     <p className="text-xs text-admin-muted">
-                                        Entering a number here saves it directly and marks it verified — no OTP is sent to the customer.
+                                        Entering a number here saves it directly and marks it verified. No OTP is sent to the customer.
                                     </p>
                                     <div className="flex gap-2">
                                         <Input

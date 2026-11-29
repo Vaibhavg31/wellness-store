@@ -1,6 +1,6 @@
 import { getPool } from '../lib/db.js';
 
-/** Catalog of uploaded files (media_library table) — mirrors MediaRepository.php. */
+/** Catalog of uploaded files (media_library table), mirrors MediaRepository.php. */
 export class MediaRepository {
     pool() { return getPool(); }
 

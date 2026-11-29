@@ -3,7 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import { niceScale } from '@/utils/dashboardMetrics';
 import { cn } from '@/utils/formatPrice';
 
-export const pct = (part, whole, digits = 0) => (whole > 0 ? `${((part / whole) * 100).toFixed(digits)}%` : '—');
+export const pct = (part, whole, digits = 0) => (whole > 0 ? `${((part / whole) * 100).toFixed(digits)}%` : 'n/a');
 export const num = (value) => Number(value || 0).toLocaleString('en-IN');
 
 function useElementWidth() {

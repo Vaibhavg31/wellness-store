@@ -15,7 +15,7 @@ function writeIds(ids) {
     try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
     } catch {
-        // Private browsing / quota exceeded — recently-viewed is a nice-to-have,
+        // Private browsing / quota exceeded, recently-viewed is a nice-to-have,
         // never worth surfacing an error over.
     }
 }
@@ -35,7 +35,7 @@ export function recordProductView(productId) {
 
 /**
  * Returns the recently-viewed id list, most-recent-first. Deliberately a
- * plain function (not a hook/subscription) — the list only needs to be
+ * plain function (not a hook/subscription), the list only needs to be
  * fresh at mount/navigation time, not live-synced across open tabs, so
  * callers just read it once (see RecentlyViewed.jsx) rather than paying for
  * a storage-event listener no one needs.

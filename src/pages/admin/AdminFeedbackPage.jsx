@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Mail, Trash2, MessageSquare } from 'lucide-react';
 import { api } from '@/services/api';
 import { useAdminAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 import {
     AdminPageHeader,
     AdminFilterBar,
@@ -23,6 +24,7 @@ const READ_FILTERS = [
 
 export default function AdminFeedbackPage() {
     const { adminToken } = useAdminAuth();
+    const { showToast } = useToast();
     const [feedback, setFeedback] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -62,13 +64,21 @@ export default function AdminFeedbackPage() {
 
     const markRead = async (id) => {
         if (!adminToken) return;
-        await api.put(`/api/feedback/${id}/read`, {}, adminToken);
+        try {
+            await api.put(`/api/feedback/${id}/read`, {}, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not mark the message as read', 'error');
+        }
         fetchFeedback();
     };
 
     const remove = async (id) => {
         if (!adminToken || !confirm('Delete this message?')) return;
-        await api.delete(`/api/feedback/${id}`, adminToken);
+        try {
+            await api.delete(`/api/feedback/${id}`, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not delete the message', 'error');
+        }
         fetchFeedback();
     };
 

@@ -1,5 +1,5 @@
 /*
- * Chikit design tokens — the single source of truth for colour, type, radius,
+ * Chikit design tokens, the single source of truth for colour, type, radius,
  * shadow and motion. Components use the generated utilities (bg-primary,
  * text-ink, rounded-lg, shadow-md …) and never hardcode a value.
  *
@@ -11,7 +11,7 @@
  * The beige (accent) is a FILL colour on light backgrounds: put ink or plum text on it, never white.
  */
 @theme {
-  /* Primary — brand plum */
+  /* Primary, brand plum */
   --color-primary:        #602460;  /* buttons, links, headings accents, logo colour */
   --color-primary-hover:  #4E1C4E;  /* hover */
   --color-primary-deep:   #431A43;  /* active / pressed, dark bands, footer */
@@ -19,7 +19,7 @@
   --color-primary-tint:   #F6EDF4;  /* selected, soft badges, icon wells */
   --color-primary-soft:   #FBF6FA;  /* faint hover wash */
 
-  /* Accent — the brand beige (fills and highlights) */
+  /* Accent, the brand beige (fills and highlights) */
   --color-accent:         #FEE1C5;
   --color-accent-hover:   #FAD0A6;
   --color-accent-ink:     #7D4378;  /* small labels and eyebrows (a softer plum) */
@@ -29,7 +29,7 @@
   /* Stars only */
   --color-star:           #D9951F;
 
-  /* Neutrals — warm */
+  /* Neutrals, warm */
   --color-canvas:         #FFFFFF;  /* page background: clean white, so the products carry the page (as on OZiva, Kapiva, Wellbeing) */
   --color-brand-beige:    #FEE1C5;  /* the brand beige itself, where it must stay beige whatever the theme */
   --color-canvas-alt:     #FFF8F0;  /* alternate band, picture tiles: warm cream drawn from the brand beige, so bands, cards and the logo share one family */

@@ -239,7 +239,7 @@ async function pruneOldAnalytics() {
     }
 }
 
-/** Wipes everything, or — with `testOnly` — just the visits whose visitor id starts with "qa-" (used by our own test scripts). */
+/** Wipes everything, or, with `testOnly`, just the visits whose visitor id starts with "qa-" (used by our own test scripts). */
 export async function clearAnalytics({ testOnly = false } = {}) {
     await ensureAnalyticsSchema();
     const pool = getPool();
@@ -425,7 +425,7 @@ export async function buildOverview(rangeKey) {
         })
         .sort((a, b) => b.views - a.views)
         .slice(0, 20);
-    // Where the people who did NOT buy were when they left — the actual answer to "where do we lose them".
+    // Where the people who did NOT buy were when they left, the actual answer to "where do we lose them".
     const leaks = [...exitsByPage.values()]
         .map((r) => ({ path: r.p, lost: n(r.lost), exits: n(r.exits) }))
         .filter((r) => r.lost > 0)

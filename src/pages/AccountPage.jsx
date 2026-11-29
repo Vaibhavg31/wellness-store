@@ -87,7 +87,7 @@ export default function AccountPage() {
                     {loading ? (
                         <div className="space-y-4"><Skeleton className="h-36 rounded-lg" /><Skeleton className="h-36 rounded-lg" /></div>
                     ) : orders.length === 0 ? (
-                        <EmptyState icon={Package} title="No orders yet" description="When you place an order, track its journey here." actionLabel="Start shopping" actionHref="/shop" />
+                        <EmptyState icon={Package} title="No orders yet" description="When you place an order, you can track it here." actionLabel="Start shopping" actionHref="/shop" />
                     ) : (
                         <ul className="space-y-4">
                             {orders.slice(0, 2).map((order) => (

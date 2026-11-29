@@ -78,7 +78,7 @@ function enrichOrder(order) {
  */
 function customerView(order) {
     if (!order) return order;
-    const { adminNotes, razorpaySignature, refundError, createdBy, ...rest } = enrichOrder(order); // eslint-disable-line no-unused-vars
+    const { adminNotes, razorpaySignature, refundError, createdBy, stockAdjusted, ...rest } = enrichOrder(order); // eslint-disable-line no-unused-vars
     return rest;
 }
 
@@ -98,7 +98,7 @@ function buildStatusChange(order, status, note, by) {
 
 function appendAdminNote(order, note) {
     const existing = String(order.adminNotes || '').trim();
-    const stamp = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} — ${note}`;
+    const stamp = `${new Date().toISOString().slice(0, 16).replace('T', ' ')}: ${note}`;
     return existing ? `${existing}\n${stamp}` : stamp;
 }
 
@@ -145,17 +145,23 @@ async function releaseCouponForOrder(order) {
     await couponService.releaseUsage(couponId);
 }
 
+/** False only for an admin-created order saved with "Take these items out of stock" switched off. */
+const takesStock = (order) => !(order.orderSource === 'direct' && order.stockAdjusted === false);
+
 /**
- * Moving a cancelled website order back to an active status takes its stock (and coupon use) again; otherwise the
- * stock that cancelling returned to the shelf would be sold twice. Refused when the shelf no longer has enough.
+ * Moving a cancelled order back to an active status takes its stock (and coupon use) again; otherwise the stock that
+ * cancelling returned to the shelf would be sold twice. Refused when the shelf no longer has enough.
  */
 async function reserveStockForReopenedOrder(order) {
-    if (order.orderSource === 'direct' || !Array.isArray(order.items)) return;
-    try {
-        await decrementStock(order.items);
-    } catch (err) {
-        if (err instanceof HttpError) throw new HttpError('Not enough stock to reopen this cancelled order. Restock the items first.', 400);
-        throw err;
+    if (!Array.isArray(order.items)) return;
+    if (takesStock(order)) {
+        try {
+            if (order.orderSource === 'direct') await decrementStockForDirectItems(order.items);
+            else await decrementStock(order.items);
+        } catch (err) {
+            if (err instanceof HttpError) throw new HttpError('Not enough stock to reopen this cancelled order. Restock the items first.', 400);
+            throw err;
+        }
     }
     const couponId = String(order.couponId || '').trim();
     if (couponId) await couponService.recordUsage(couponId);
@@ -163,8 +169,32 @@ async function reserveStockForReopenedOrder(order) {
 
 async function restoreStockForOrder(order) {
     const items = order.items;
-    if (!Array.isArray(items)) return;
+    if (!Array.isArray(items) || !takesStock(order)) return;
     await restoreStockItems(items);
+}
+
+/**
+ * Gives stock (and the coupon use) back when an order is cancelled, and takes them again when it is reopened. The status
+ * is claimed with a conditional write, so two people pressing the button at once (or the shop and the customer) cannot
+ * move the same stock twice. False when the order changed in the meantime.
+ */
+async function moveStockForStatus(order, status) {
+    const prev = order.status || '';
+    const cancelling = status === 'cancelled' && prev !== 'cancelled';
+    const reopening = prev === 'cancelled' && status !== 'cancelled';
+    if (!cancelling && !reopening) return true;
+    const claim = () => repo.updateIf(order.id, { status: prev }, { status, updatedAt: new Date().toISOString() });
+    if (cancelling) {
+        if (!(await claim())) return false;
+        await restoreStockForOrder(order);
+        await releaseCouponForOrder(order);
+        return true;
+    }
+    await reserveStockForReopenedOrder(order);
+    if (await claim()) return true;
+    await restoreStockForOrder(order);
+    await releaseCouponForOrder(order);
+    return false;
 }
 
 // Online payment lifecycle (confirm, retry, switch to cash, unpaid timeout, refunds, webhook): see lib/onlinePayments.js.
@@ -296,7 +326,7 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
             if (!bundleLine) throw new HttpError(`That bundle is no longer available for "${title}"`, 400);
             if (qty !== bundleLine.quantity) throw new HttpError(`Please add the full bundle for "${bundleLine.bundleTitle}"`, 400);
 
-            const displayTitle = `${title} — ${bundleLine.bundleTitle}`;
+            const displayTitle = `${title} · ${bundleLine.bundleTitle}`;
             if (bundleLine.stock < qty) {
                 throw new HttpError(bundleLine.stock <= 0 ? `"${title}" is out of stock` : `Only ${bundleLine.stock} left for "${title}". Please update your bag`, 400);
             }
@@ -314,7 +344,7 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
         if (variantId && !variant) throw new HttpError(`Selected option is no longer available for "${product.title}"`, 400);
 
         const stock = variant ? variant.stock : Number(product.stock || 0);
-        const displayTitle = variant ? `${title} — ${variant.label}` : title;
+        const displayTitle = variant ? `${title} · ${variant.label}` : title;
 
         if (stock < qty) {
             throw new HttpError(stock <= 0 ? `"${displayTitle}" is out of stock` : `Only ${stock} left for "${displayTitle}". Please update your bag`, 400);
@@ -474,7 +504,7 @@ function filtersFromQuery(query) {
 
 // ── Routes ───────────────────────────────────────────────────────────────
 
-/** Funnel analytics: best-effort — a sale must never fail because the visit could not be recorded. */
+/** Funnel analytics: best-effort, a sale must never fail because the visit could not be recorded. */
 async function trackPurchase(order, ids, userId) {
     try {
         await recordPurchase({ visitorId: ids?.visitorId, sessionId: ids?.sessionId, userId: userId || null, order });
@@ -566,7 +596,8 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
     if (!ALLOWED_STATUSES.includes(status)) return sendError(res, 'Invalid status', 400);
 
     const adjustStock = (body.adjustStock ?? true) !== false;
-    if (adjustStock) await decrementStockForDirectItems(items);
+    // An order saved already cancelled takes nothing now; reopening it takes the stock then.
+    if (adjustStock && status !== 'cancelled') await decrementStockForDirectItems(items);
 
     const orderId = generateId('order');
     const email = String(body.email || shipping.email || '').trim();
@@ -579,7 +610,7 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
     const order = {
         id: orderId, orderSource: 'direct', userId: String(body.userId || '').trim(), email, items,
         subtotal, discountAmount, deliveryFee, total, status, shipping, payment, paymentStatus,
-        createdAt: now, updatedAt: now, createdBy: 'admin',
+        createdAt: now, updatedAt: now, createdBy: 'admin', stockAdjusted: adjustStock ? 1 : 0,
         statusHistory: [{ status, at: now, by: 'admin', note }],
     };
 
@@ -641,14 +672,11 @@ router.put('/orders/:id/status', asyncRoute(async (req, res) => {
         return sendJson(res, enrichOrder(result.order));
     }
 
-    if (status === 'cancelled' && prev !== 'cancelled') {
-        await restoreStockForOrder(existing);
-        await releaseCouponForOrder(existing);
-    } else if (prev === 'cancelled' && status !== 'cancelled') {
+    if (prev === 'cancelled' && status !== 'cancelled') {
         if (existing.payment === 'razorpay' && existing.paymentStatus !== 'paid') return sendError(res, 'This online order was never paid, so it cannot be reopened. Ask the customer to order again.', 400);
         if (existing.payment === 'razorpay' && ['refunded', 'pending', 'processing'].includes(existing.refundStatus)) return sendError(res, 'This order\'s payment has been refunded, so it cannot be reopened.', 400);
-        await reserveStockForReopenedOrder(existing);
     }
+    if (!(await moveStockForStatus(existing, status))) return sendError(res, 'This order was just updated. Please refresh the page.', 409);
 
     const changes = buildStatusChange(existing, status, note || null, 'admin');
     if (status === 'cancelled' && prev !== 'cancelled') {
@@ -712,20 +740,15 @@ router.post('/orders/admin/bulk-status', asyncRoute(async (req, res) => {
             else skipped.push({ id, error: result.paid ? 'The customer has just paid; it was confirmed instead' : 'Could not cancel' });
             continue;
         }
-        if (status === 'cancelled' && prev !== 'cancelled') {
-            await restoreStockForOrder(existing);
-            await releaseCouponForOrder(existing);
-        } else if (prev === 'cancelled' && status !== 'cancelled') {
-            if (existing.payment === 'razorpay' && (existing.paymentStatus !== 'paid' || ['refunded', 'pending', 'processing'].includes(existing.refundStatus))) {
-                skipped.push({ id, error: 'An unpaid or refunded online order cannot be reopened' });
-                continue;
-            }
-            try {
-                await reserveStockForReopenedOrder(existing);
-            } catch (err) {
-                if (err instanceof HttpError) { skipped.push({ id, error: err.message }); continue; }
-                throw err;
-            }
+        if (prev === 'cancelled' && status !== 'cancelled' && existing.payment === 'razorpay' && (existing.paymentStatus !== 'paid' || ['refunded', 'pending', 'processing'].includes(existing.refundStatus))) {
+            skipped.push({ id, error: 'An unpaid or refunded online order cannot be reopened' });
+            continue;
+        }
+        try {
+            if (!(await moveStockForStatus(existing, status))) { skipped.push({ id, error: 'This order was just updated. Please refresh the page.' }); continue; }
+        } catch (err) {
+            if (err instanceof HttpError) { skipped.push({ id, error: err.message }); continue; }
+            throw err;
         }
 
         const changes = buildStatusChange(existing, status, note || 'Bulk update', 'admin');
@@ -1132,6 +1155,9 @@ router.post('/orders', asyncRoute(async (req, res) => {
     if (firstAddressError) return sendError(res, firstAddressError, 400);
 
     const shipping = body.shipping && typeof body.shipping === 'object' ? body.shipping : {};
+    // The receipt and every status update go to this address, so a mistyped one is refused before anything is reserved.
+    const customerEmail = String(body.customerEmail || shipping.email || payload.email || '').trim();
+    if (customerEmail && !isValidEmail(customerEmail)) return sendError(res, 'Enter a valid email address', 400);
     // The delivery number counts too: a first-order coupon is not given again to a new account that delivers to a number which has ordered before.
     const bag = await priceBag(body, payload.userId || '', { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || '') });
     await validatePaymentMethod(payment, bag.items);
@@ -1147,7 +1173,7 @@ router.post('/orders', asyncRoute(async (req, res) => {
         return res.status(409).json({ error: `A price in your bag has changed. The total is now ₹${new Intl.NumberFormat('en-IN').format(total)}. Please check your bag and place the order again.`, code: 'PRICE_CHANGED', quote: quoteView(bag) });
     }
 
-    // Reserve coupon usage atomically BEFORE touching stock — closes the race where two
+    // Reserve coupon usage atomically BEFORE touching stock, closes the race where two
     // concurrent checkouts both pass validate()'s now-stale usage_count read.
     if (couponRecord && !(await couponService.recordUsage(String(couponRecord.id)))) {
         throw new HttpError('This coupon just reached its usage limit. Please remove it and try again.', 400);
@@ -1161,7 +1187,6 @@ router.post('/orders', asyncRoute(async (req, res) => {
     }
 
     const orderId = generateId('order');
-    const customerEmail = String(body.customerEmail || shipping.email || payload.email || '').trim();
     const now = new Date().toISOString();
 
     const order = {
@@ -1204,7 +1229,7 @@ router.post('/orders', asyncRoute(async (req, res) => {
         throw err;
     }
 
-    // Best-effort convenience sync — must never turn a successfully placed order into a failure response.
+    // Best-effort convenience sync, must never turn a successfully placed order into a failure response.
     try {
         const addressBook = body.addressBook && typeof body.addressBook === 'object' ? body.addressBook : {};
         await addressBookHelper.syncFromCheckout(String(payload.userId || ''), shipping, addressBook);

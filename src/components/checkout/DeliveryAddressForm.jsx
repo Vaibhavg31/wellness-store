@@ -48,7 +48,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                 });
                 setLookupState('found');
             } else {
-                setLookupState('not-found');
+                setLookupState(result === false ? 'unchecked' : 'not-found');
             }
         }, 400);
 
@@ -174,6 +174,17 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                             className="mt-1.5 text-xs text-warning leading-relaxed"
                         >
                             PIN not found. Enter city & state manually.
+                        </motion.p>
+                    )}
+                    {lookupState === 'unchecked' && pincodeValid && (
+                        <motion.p
+                            key="unchecked"
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            className="mt-1.5 text-xs text-muted leading-relaxed"
+                        >
+                            City & state could not be filled in just now. Please type them.
                         </motion.p>
                     )}
                 </AnimatePresence>

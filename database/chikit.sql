@@ -1,5 +1,5 @@
 -- =====================================================================================================
--- Chikit storefront database — one file: structure + starter shop content.
+-- Chikit storefront database, one file: structure + starter shop content.
 --
 -- HOW TO USE (any one of these):
 --   1. phpMyAdmin:  Import tab -> choose this file -> Go. (No need to create the database first.)
@@ -9,7 +9,7 @@
 -- Safe to run more than once: tables are created only if missing and rows are inserted only if absent, so
 -- existing data is never overwritten or dropped.
 --
--- Contains: every table (empty where private/runtime), plus starter content — categories, products with their
+-- Contains: every table (empty where private/runtime), plus starter content, categories, products with their
 -- details, bundles, coupons (WELCOME10 / WELCOMEBACK10), banners, sample reviews and all site/homepage settings.
 -- Contains NO customer data: no users, orders, addresses, subscribers, tokens or logs.
 -- Database name: wellness_store (matches config.json -> DB_NAME). Charset utf8mb4.
@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS `bundles` (
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_bundles_is_published` (`is_published`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Multi-product bundle offers — price is computed live from current item prices minus the discount, so it never drifts out of sync';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Multi-product bundle offers, price is computed live from current item prices minus the discount, so it never drifts out of sync';
 CREATE TABLE IF NOT EXISTS `categories` (
   `id` varchar(64) NOT NULL,
   `slug` varchar(64) NOT NULL,
@@ -245,6 +245,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `carrier` varchar(255) DEFAULT NULL,
   `estimated_delivery` varchar(255) DEFAULT NULL,
   `admin_notes` text DEFAULT NULL,
+  `stock_adjusted` tinyint(1) DEFAULT NULL COMMENT 'Admin-created orders: whether the items were taken out of stock',
   `refund_status` varchar(50) DEFAULT NULL,
   `refunded_at` datetime(6) DEFAULT NULL,
   `paid_at` datetime(6) DEFAULT NULL,
@@ -351,7 +352,7 @@ CREATE TABLE IF NOT EXISTS `product_ingredients` (
 CREATE TABLE IF NOT EXISTS `product_nutrition_facts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` varchar(64) NOT NULL,
-  `serving_size` varchar(100) DEFAULT NULL COMMENT 'e.g. 30g (1 scoop) — repeated per row for display simplicity',
+  `serving_size` varchar(100) DEFAULT NULL COMMENT 'e.g. 30g (1 scoop), repeated per row for display simplicity',
   `nutrient_name` varchar(100) NOT NULL COMMENT 'e.g. Protein, Carbohydrates, Calories, Sugar, Sodium',
   `value_per_serving` varchar(50) NOT NULL COMMENT 'e.g. 24g, 110kcal',
   `daily_value_percent` varchar(20) DEFAULT NULL COMMENT 'e.g. 12% (RDA), NULL if not applicable',
@@ -373,7 +374,7 @@ CREATE TABLE IF NOT EXISTS `product_variants` (
   `id` varchar(64) NOT NULL,
   `product_id` varchar(64) NOT NULL,
   `label` varchar(150) NOT NULL COMMENT 'e.g. "1 Month Supply", "3 Month Supply"',
-  `net_quantity` varchar(100) DEFAULT NULL COMMENT 'e.g. 200g, 60 capsules, 500ml — this variant''s pack size',
+  `net_quantity` varchar(100) DEFAULT NULL COMMENT 'e.g. 200g, 60 capsules, 500ml, this variant''s pack size',
   `image` varchar(2048) DEFAULT NULL COMMENT 'Optional override photo (e.g. a different color/flavor); NULL = reuse the product''s own photos',
   `price` decimal(10,2) NOT NULL,
   `original_price` decimal(10,2) NOT NULL DEFAULT 0.00,
@@ -726,7 +727,7 @@ INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, 
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-fatburner-001','Green Coffee Weight Management Capsules','WS-GCF-001',799.00,1099.00,27,'weight-management',4.4,62,'Green coffee bean extract standardised for chlorogenic acid to support metabolism as part of a balanced diet and active lifestyle.',45,'90 capsules','capsule',NULL,1,1,0,'11523011000454',0,0,0,0,0,0,0,1,1,1,1,'2026-03-01 10:00:00.000000','2026-03-01 10:00:00.000000');
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-hairoil-001','Onion Black Seed Hair Oil','WS-OBS-001',449.00,599.00,25,'personal-care',4.5,88,'A cold-pressed onion and black seed hair oil blend that strengthens roots and reduces hair fall with regular use.',90,'200ml','oil',NULL,1,1,1,NULL,0,0,0,0,1,1,3,1,1,1,1,'2026-03-15 10:00:00.000000','2026-09-14 09:42:13.000000');
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-immunity-001','Immunity Booster Juice','WS-IMM-001',399.00,549.00,27,'immunity',4.6,178,'A daily shot of giloy, amla, and tulsi crafted to strengthen natural immunity without any added preservatives or artificial colour.',80,'1L','liquid','Original',1,1,1,'11523011000452',0,0,1,0,1,0,0,1,1,1,1,'2026-02-01 10:00:00.000000','2026-02-01 10:00:00.000000');
-INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-multivitamin-001','Daily Multivitamin Gummies','WS-MVG-001',549.00,749.00,33,'vitamins',4.5,96,'13 essential vitamins and minerals packed into a tasty mixed-fruit gummy — no gelatin, no artificial sweeteners.',150,'60 gummies','gummy','Mixed Fruit',1,1,0,'11523011000453',1,8,1,0,1,1,0,1,1,1,1,'2026-02-15 10:00:00.000000','2026-09-14 09:44:36.000000');
+INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-multivitamin-001','Daily Multivitamin Gummies','WS-MVG-001',549.00,749.00,33,'vitamins',4.5,96,'13 essential vitamins and minerals packed into a tasty mixed-fruit gummy, no gelatin, no artificial sweeteners.',150,'60 gummies','gummy','Mixed Fruit',1,1,0,'11523011000453',1,8,1,0,1,1,0,1,1,1,1,'2026-02-15 10:00:00.000000','2026-09-14 09:44:36.000000');
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-protein-001','Plant Protein Isolate','WS-PRO-001',1899.00,2499.00,28,'protein',4.7,214,'A 100% plant-based protein isolate blending pea and brown rice protein for complete amino acid coverage. Zero added sugar, easy to digest, and formulated for daily post-workout recovery.',60,'1kg (33 servings)','powder','Chocolate',1,1,0,'11523011000450',1,10,1,1,1,1,1,1,1,1,1,'2026-01-05 10:00:00.000000','2026-09-14 09:43:56.000000');
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-superfood-greens-001','Daily Greens Superfood Blend','WS-DGB-001',999.00,1299.00,23,'superfoods',4.5,67,'A blend of spirulina, wheatgrass, moringa and 8 other greens to help fill everyday nutrition gaps in one daily scoop.',70,'200g (40 servings)','powder','Unflavoured',1,1,0,'11523011000458',1,10,1,0,0,0,0,1,1,1,1,'2026-02-20 10:00:00.000000','2026-02-20 10:00:00.000000');
 INSERT IGNORE INTO `products` (`id`, `title`, `sku`, `price`, `original_price`, `discount`, `category_id`, `rating`, `review_count`, `description`, `stock`, `net_quantity`, `form`, `flavor`, `is_vegetarian`, `is_vegan`, `is_ayurvedic`, `fssai_license_no`, `subscription_enabled`, `subscription_discount_percent`, `is_new`, `is_best_seller`, `is_trending_pinned`, `orbit_featured`, `orbit_sort_order`, `show_trust_badges`, `is_published`, `cod_enabled`, `online_payment_enabled`, `created_at`, `updated_at`) VALUES ('ws-triphala-001','Triphala Digestive Tablets','WS-TRI-001',299.00,399.00,25,'digestive-health',4.6,203,'A classic Ayurvedic blend of Amalaki, Bibhitaki and Haritaki to support regular digestion and gentle detoxification.',140,'60 tablets','tablet',NULL,1,1,1,'11523011000456',1,10,0,1,0,0,0,1,1,1,1,'2026-01-25 10:00:00.000000','2026-10-04 04:18:05.000000');
@@ -926,7 +927,7 @@ INSERT IGNORE INTO `site_about_story_paragraphs` (`id`, `paragraph`, `sort_order
 INSERT IGNORE INTO `site_contact_faqs` (`id`, `question`, `answer`, `sort_order`) VALUES (293,'Are your products FSSAI certified?','Yes. Every product is manufactured in FSSAI-licensed facilities and carries its license number on the pack and product page.',0);
 INSERT IGNORE INTO `site_contact_faqs` (`id`, `question`, `answer`, `sort_order`) VALUES (294,'Are your supplements lab tested?','Yes, each batch is third-party lab tested for purity, heavy metals, and label-claim accuracy.',1);
 INSERT IGNORE INTO `site_contact_faqs` (`id`, `question`, `answer`, `sort_order`) VALUES (295,'What is your return policy?','We offer a 7-day return policy on unopened, unused products in original packaging.',2);
-INSERT IGNORE INTO `site_contact_faqs` (`id`, `question`, `answer`, `sort_order`) VALUES (296,'Do you offer Subscribe & Save?','Yes, select products support recurring delivery with an extra subscriber discount — look for the Subscribe & Save option on the product page.',3);
+INSERT IGNORE INTO `site_contact_faqs` (`id`, `question`, `answer`, `sort_order`) VALUES (296,'Do you offer Subscribe & Save?','Yes, select products support recurring delivery with an extra subscriber discount, look for the Subscribe & Save option on the product page.',3);
 
 -- site_why_choose_benefits
 INSERT IGNORE INTO `site_why_choose_benefits` (`id`, `icon`, `title`, `description`, `sort_order`) VALUES (293,'flask','Lab Tested Purity','Every batch is third-party tested for purity and label-claim accuracy.',0);

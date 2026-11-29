@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle, MapPin, Phone, User, CreditCard, ChevronLeft, ChevronDown, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { EMAIL_HELP, isValidEmail } from '@/utils/fieldRules';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { formatPrice } from '@/utils/formatPrice';
@@ -40,7 +41,7 @@ function normalizePhone(value) {
     return normalizeCheckoutPhone(value);
 }
 
-/** Pincode the shopper already checked on a product page — saves retyping it here (saved addresses still take priority). */
+/** Pincode the shopper already checked on a product page, saves retyping it here (saved addresses still take priority). */
 function readSavedPincode() {
     try {
         const saved = localStorage.getItem('chikit-pincode') || '';
@@ -129,7 +130,7 @@ export default function CheckoutPage() {
     const [resumable, setResumable] = useState(null);
 
     // The success view below renders in place (no route change), so the
-    // pathname-based ScrollToTop never fires — without this, the customer
+    // pathname-based ScrollToTop never fires, without this, the customer
     // stays scrolled wherever they were on the form (often the footer) and
     // never sees the confirmation.
     useEffect(() => {
@@ -532,6 +533,10 @@ export default function CheckoutPage() {
             return;
         }
 
+        if (form.email.trim() && !isValidEmail(form.email)) {
+            setError(EMAIL_HELP);
+            return;
+        }
         if (!form.name.trim() || !form.email.trim()) {
             setError('Please fill in your name and email.');
             return;
@@ -649,7 +654,7 @@ export default function CheckoutPage() {
             <CheckoutSteps activeIndex={currentStep} />
             <BagNotice className="mb-6" />
 
-            {/* Mobile / tablet — single sticky CTA */}
+            {/* Mobile / tablet, single sticky CTA */}
             <div className="sticky top-16 z-30 -mx-4 mb-6 space-y-2 border-b border-line bg-surface px-4 py-3 shadow-sm sm:-mx-6 sm:px-6 lg:hidden">
                 {error && <p className="rounded-md bg-danger-tint px-3 py-2 text-caption text-danger" role="alert">{error}</p>}
                 <div className="flex items-center justify-between gap-3">
@@ -706,7 +711,7 @@ export default function CheckoutPage() {
                                             ? 'Your account mobile is verified. No OTP needed for future orders.'
                                             : 'This number is verified for your order.'
                                         : skipPhoneVerify
-                                            ? !otpEnabled ? 'Mobile verification is currently disabled.' : 'Dev mode: mobile verification is skipped.'
+                                            ? 'We use this number for delivery updates.'
                                             : otpActive
                                                 ? 'Tap Send OTP below, then enter the code from SMS.'
                                                 : 'Verify your mobile once. It stays verified on your account.'}

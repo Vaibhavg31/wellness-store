@@ -101,7 +101,7 @@ export class OfferRepository extends BaseRepository {
         set('image', 'image', (v) => String(v ?? '').trim() || null);
         set('mobileImage', 'mobile_image', (v) => String(v ?? '').trim() || null);
         set('price', 'price', (v) => Math.max(0, Number(v) || 0));
-        set('pickCount', 'pick_count', (v) => Math.min(10, Math.max(2, Number.parseInt(v, 10) || 3)));
+        set('pickCount', 'pick_count', (v) => Math.min(10, Math.max(1, Number.parseInt(v, 10) || 3)));
         set('allProducts', 'all_products', (v) => (v ? 1 : 0));
         set('isEnabled', 'is_enabled', (v) => (v ? 1 : 0));
         set('sortOrder', 'sort_order', (v) => Number.parseInt(v, 10) || 0);

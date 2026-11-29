@@ -3,7 +3,7 @@ import Marquee from '@/components/ui/Marquee';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 
 /** The words that run when the shop owner has not written their own: the brand's own promises, from the brand book. */
-export const DEFAULT_BOTTOM_WORDS = ['Pure ingredients', 'Ayurvedic formulations', 'Holistic wellness', 'Rooted in Ayurveda', 'Made with care'];
+export const DEFAULT_BOTTOM_WORDS = ['Pure ingredients', 'Ayurvedic formulations', 'Everyday wellness', 'Rooted in Ayurveda', 'Made with care'];
 
 /**
  * The running ribbon at the foot of the homepage, mirroring the one at the top of the page: the brand's promises in

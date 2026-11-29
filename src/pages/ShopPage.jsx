@@ -117,7 +117,7 @@ export default function ShopPage() {
 
     return (
         <>
-            <Seo title="Shop Ayurvedic Wellness Products" description="Shop lab-tested, clean-label Ayurvedic supplements, juices, gummies and personal care from Chikit. Free delivery above the threshold, easy returns and COD." path="/shop" />
+            <Seo title="Shop Ayurvedic Wellness Products" description="Shop lab-tested, clean-label Ayurvedic supplements, juices, gummies and personal care from Chikit. Free delivery on larger orders, easy returns and cash on delivery." path="/shop" />
             <header className="border-b border-line bg-canvas-alt">
                 <div className="container-page pb-5 pt-4 sm:pb-8 sm:pt-6">
                     <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Shop', href: activeCategory || searched ? '/shop' : undefined }, ...(activeCategory ? [{ label: activeCategory.label }] : [])]} className="mb-3" />

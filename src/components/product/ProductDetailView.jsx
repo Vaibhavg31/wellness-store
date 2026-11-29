@@ -276,7 +276,7 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
             {related.length > 0 && (
                 <section className="section bg-canvas-alt">
                     <div className="container-page">
-                        <SectionHeader eyebrow="Curated for you" title="You may also like" align="left" />
+                        <SectionHeader eyebrow="More from Chikit" title="You may also like" align="left" />
                         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6">
                             {related.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
                         </ul>
@@ -290,7 +290,7 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                 <div className="fixed inset-x-0 bottom-[var(--tabbar-h,0px)] z-40 animate-fade-up border-t border-line bg-surface px-4 py-3 lg:hidden">
                     <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-caption text-muted">{product.title}{activeVariant ? ` — ${activeVariant.label}` : ''}</p>
+                            <p className="truncate text-caption text-muted">{product.title}{activeVariant ? ` · ${activeVariant.label}` : ''}</p>
                             <p className="flex items-center gap-1 font-display text-h4 text-primary">{memberView && <Crown size={14} aria-label="Chikit Club price" />}{formatPrice(price)}</p>
                         </div>
                         <div className="w-44 shrink-0">{buyButton('card')}</div>

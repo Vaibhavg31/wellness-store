@@ -220,7 +220,7 @@ export default function OrderDetailPage() {
                     <section className={card} aria-labelledby="order-address">
                         <h2 id="order-address" className="mb-4 flex items-center gap-2 font-sans text-h4"><MapPin size={18} aria-hidden="true" /> Delivery address</h2>
                         <p className="font-medium text-ink">{shipping.name}</p>
-                        <p className="mt-1 whitespace-pre-line text-small text-muted">{formatIndianAddress(shipping, { multiline: true }) || '—'}</p>
+                        <p className="mt-1 whitespace-pre-line text-small text-muted">{formatIndianAddress(shipping, { multiline: true }) || 'No address on this order'}</p>
                         {shipping.phone && <p className="mt-3 flex items-center gap-2 text-small text-muted"><Phone size={14} aria-hidden="true" /> {shipping.phone}</p>}
                     </section>
                 </div>

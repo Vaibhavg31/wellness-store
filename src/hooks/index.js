@@ -10,8 +10,8 @@ export function useLocalStorage(key, initialValue) {
         }
     });
     // Resolve inside the functional setState form (not off the closed-over
-    // `storedValue`) so two calls in the same tick — e.g. both awaited promise
-    // handlers resolving before a re-render — each see the other's update
+    // `storedValue`) so two calls in the same tick, e.g. both awaited promise
+    // handlers resolving before a re-render, each see the other's update
     // instead of the second one silently overwriting the first.
     const setValue = useCallback((value) => {
         setStoredValue((prev) => {

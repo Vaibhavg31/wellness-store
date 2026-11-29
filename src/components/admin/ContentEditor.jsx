@@ -4,6 +4,7 @@ import { Plus, Trash2, Upload, GripVertical, ChevronDown, AlertTriangle, CheckCi
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { api, imageUrl } from '@/services/api';
+import { useToast } from '@/contexts/ToastContext';
 
 export function AdminSection({ title, description, children }) {
     return (
@@ -46,6 +47,7 @@ export function AdminTextarea({ value, onChange, rows = 3, placeholder, id }) {
 
 export function ImageUploadField({ value, onChange, adminToken, label = 'Image', hint }) {
     const [uploading, setUploading] = useState(false);
+    const { showToast } = useToast();
 
     const handleUpload = async (e) => {
         if (!adminToken || !e.target.files?.length) return;
@@ -53,8 +55,11 @@ export function ImageUploadField({ value, onChange, adminToken, label = 'Image',
         try {
             const urls = await api.upload(Array.from(e.target.files), adminToken);
             if (urls[0]) onChange(urls[0]);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'The picture could not be uploaded', 'error');
         } finally {
             setUploading(false);
+            e.target.value = '';
         }
     };
 
@@ -90,19 +95,19 @@ function classifyVideoAspect(w, h) {
     if (!w || !h) return null;
     const ratio = w / h;
     if (ratio >= 1.65) {
-        return { tone: 'good', message: `${w}×${h} — landscape, close to 16:9. A great fit for a full-width banner.` };
+        return { tone: 'good', message: `${w}×${h}: landscape, close to 16:9. A great fit for a full-width banner.` };
     }
     if (ratio >= 1.2) {
-        return { tone: 'warn', message: `${w}×${h} is landscape but narrower than 16:9 — it'll be cropped a little top/bottom to fill the banner. For a perfect fit, use a 16:9 video.` };
+        return { tone: 'warn', message: `${w}×${h} is landscape but narrower than 16:9, so it'll be cropped a little top/bottom to fill the banner. For a perfect fit, use a 16:9 video.` };
     }
     if (ratio >= 0.85) {
-        return { tone: 'warn', message: `${w}×${h} is close to square — a large part of it will be cropped to fill a wide banner. A landscape (16:9) video is strongly recommended.` };
+        return { tone: 'warn', message: `${w}×${h} is close to square, so a large part of it will be cropped to fill a wide banner. A landscape (16:9) video is strongly recommended.` };
     }
-    return { tone: 'bad', message: `${w}×${h} is portrait — most of the frame will be cropped out in a wide banner. Use a landscape video, or switch "Fit" to Contain below to show the whole video letterboxed instead.` };
+    return { tone: 'bad', message: `${w}×${h} is portrait, so most of the frame will be cropped out in a wide banner. Use a landscape video, or switch "Fit" to Contain below to show the whole video letterboxed instead.` };
 }
 
 /**
- * Video banner upload — reads the file's own resolution client-side (via a
+ * Video banner upload, reads the file's own resolution client-side (via a
  * hidden <video>'s loadedmetadata) before it ever uploads, and asks the
  * admin to confirm once they've seen how well it'll fit a wide banner,
  * rather than silently accepting a video that'll display badly cropped.
@@ -124,7 +129,7 @@ export function VideoUploadField({ value, width, height, onChange, adminToken, l
         setError('');
 
         if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
-            setError(`That file is ${(file.size / (1024 * 1024)).toFixed(1)}MB — max is ${MAX_VIDEO_MB}MB. Trim or compress it and try again.`);
+            setError(`That file is ${(file.size / (1024 * 1024)).toFixed(1)}MB. The most is ${MAX_VIDEO_MB}MB. Trim or compress it and try again.`);
             e.target.value = '';
             return;
         }
@@ -137,7 +142,7 @@ export function VideoUploadField({ value, width, height, onChange, adminToken, l
                 setPending({ file, previewUrl, width: probe.videoWidth, height: probe.videoHeight });
             };
             probe.onerror = () => {
-                setError('Could not read that video file — it may be corrupted or an unsupported codec.');
+                setError('Could not read that video file. It may be damaged or in a format the browser cannot play.');
                 URL.revokeObjectURL(previewUrl);
             };
         }
@@ -171,7 +176,7 @@ export function VideoUploadField({ value, width, height, onChange, adminToken, l
 
     return (
         <AdminField label={label} hint={hint}>
-            {/* Offscreen probe — never shown, only used to read the file's own
+            {/* Offscreen probe, never shown, only used to read the file's own
                 pixel dimensions before deciding whether to upload it. */}
             <video ref={probeRef} className="hidden" muted playsInline />
 
@@ -419,7 +424,7 @@ export function FaqEditor({ faqs = [], onChange }) {
 
 /**
  * Object key order in `sections` IS the homepage render order (see
- * SettingsRepository::fetchSections / HomePage.jsx) — dragging a row
+ * SettingsRepository::fetchSections / HomePage.jsx), dragging a row
  * rebuilds the object with keys re-inserted in the new order so it
  * round-trips correctly through JSON on save.
  *
@@ -430,13 +435,13 @@ export function FaqEditor({ faqs = [], onChange }) {
 /**
  * One unified list for the whole homepage: drag to reorder, switch to
  * show/hide, and click a row to expand/collapse THAT section's own content
- * editor right there — no separate "which tab has this section's fields"
+ * editor right there, no separate "which tab has this section's fields"
  * hunting. `renderContent(key)` supplies what's inside each row when
  * expanded; return null/undefined for a section with nothing to configure
  * (e.g. it just pulls from Products or another admin page).
  */
 export function SectionToggles({ sections, onChange, labels, renderContent, meta = {} }) {
-    // Only sections the storefront still renders — settings saved for retired sections are ignored.
+    // Only sections the storefront still renders, settings saved for retired sections are ignored.
     const known = Object.keys(sections).filter((k) => k in labels);
     const keys = known.length ? known : Object.keys(labels);
     const [expandedKeys, setExpandedKeys] = useState(() => new Set());

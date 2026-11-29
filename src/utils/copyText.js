@@ -11,7 +11,7 @@ export async function copyText(text) {
             await navigator.clipboard.writeText(value);
             return true;
         } catch {
-            /* denied or blocked — try the fallback */
+            /* denied or blocked, try the fallback */
         }
     }
     const field = document.createElement('textarea');

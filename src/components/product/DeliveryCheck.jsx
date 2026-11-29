@@ -4,7 +4,7 @@ import Button from '@/components/ui/Button';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { isValidPincode, lookupPincode } from '@/utils/pincodeLookup';
 import { formatPrice } from '@/utils/formatPrice';
-import { deliveryWindow } from '@/utils/delivery';
+import { deliveryRule, deliveryWindow } from '@/utils/delivery';
 
 const STORAGE_KEY = 'chikit-pincode';
 
@@ -19,7 +19,8 @@ function readSaved() {
 /** Pincode lookup that confirms the delivery area and restates delivery fee / free-delivery and return terms. */
 export default function DeliveryCheck({ price }) {
     const { content } = useSiteContent();
-    const { fee, freeThreshold, returnDays } = content.delivery;
+    const { returnDays } = content.delivery;
+    const rule = deliveryRule(content.delivery);
     const eta = deliveryWindow(content.extras.delivery);
     const [pincode, setPincode] = useState(readSaved);
     const [state, setState] = useState({ status: 'idle', place: null });
@@ -33,18 +34,16 @@ export default function DeliveryCheck({ price }) {
         setState({ status: 'loading', place: null });
         const place = await lookupPincode(pincode);
         if (!place) {
-            setState({ status: 'notfound', place: null });
+            setState({ status: place === false ? 'unchecked' : 'notfound', place: null });
             return;
         }
         try {
             localStorage.setItem(STORAGE_KEY, pincode);
         } catch {
-            /* storage unavailable — the check still works */
+            /* storage unavailable, the check still works */
         }
         setState({ status: 'ok', place });
     };
-
-    const freeDelivery = price >= freeThreshold;
 
     return (
         <section aria-labelledby="delivery-check-title" className="mt-6 rounded-lg border border-line bg-surface p-4">
@@ -70,6 +69,7 @@ export default function DeliveryCheck({ price }) {
             <div aria-live="polite" className="mt-3 text-small">
                 {state.status === 'invalid' && <p className="text-danger">Enter a valid 6-digit pincode.</p>}
                 {state.status === 'notfound' && <p className="text-danger">We couldn&apos;t find that pincode. Please check and try again.</p>}
+                {state.status === 'unchecked' && <p className="text-muted">We could not look up that pincode just now. We deliver across India, so you can still order.</p>}
                 {state.status === 'ok' && (
                     <p className="flex items-start gap-2 text-success">
                         <MapPin size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function DeliveryCheck({ price }) {
                 )}
                 <li className="flex items-center gap-2">
                     <Truck size={14} className="shrink-0 text-primary" aria-hidden="true" />
-                    {freeDelivery ? 'Free delivery on this item.' : `Free delivery above ${formatPrice(freeThreshold)} · otherwise ${formatPrice(fee)}.`}
+                    {rule.alwaysFree ? 'Free delivery on every order.' : price >= rule.threshold ? 'Free delivery on this item.' : `${rule.short} · otherwise ${formatPrice(rule.fee)}.`}
                 </li>
                 {returnDays > 0 && (
                     <li className="flex items-center gap-2">

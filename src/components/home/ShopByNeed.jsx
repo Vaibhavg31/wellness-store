@@ -63,7 +63,7 @@ export default function ShopByNeed() {
                         <p className="eyebrow mb-3">Shop by need</p>
                         <h2>Start with what you want to improve</h2>
                     </div>
-                    <p className="max-w-xs text-small text-muted">Ayurveda works best when it is personal. Pick the goal and we will show the rituals that fit.</p>
+                    <p className="max-w-xs text-small text-muted">Ayurveda works best when it is personal. Pick the goal and we will show the products that fit.</p>
                 </div>
 
                 <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2 lg:gap-5">

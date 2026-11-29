@@ -83,7 +83,7 @@ export function createPaymentFlow(deps) {
             note = `${why} The automatic refund failed (${err.message}); please refund payment ${paymentId} from the Razorpay dashboard.`;
             if (paymentId === order.razorpayPaymentId) changes = { refundStatus: 'failed', refundError: err.message.slice(0, 250) };
         }
-        const stamp = `${nowIso().slice(0, 16).replace('T', ' ')} — ${note}`;
+        const stamp = `${nowIso().slice(0, 16).replace('T', ' ')}: ${note}`;
         const adminNotes = order.adminNotes ? `${order.adminNotes}\n${stamp}` : stamp;
         return repo.update(order.id, { ...changes, adminNotes, statusHistory: history(order, { status: order.status, note }), updatedAt: nowIso() });
     }

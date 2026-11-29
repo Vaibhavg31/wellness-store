@@ -18,6 +18,18 @@ export const couponEligibleSubtotal = (items) => Math.round(items.filter(({ prod
 export const MAX_PER_ITEM = 9;
 const capFor = (product) => (product?.offerKind === 'bogo' ? MAX_PER_ITEM * 2 : MAX_PER_ITEM);
 
+/** The most a shopper can have of a line: what is in stock, never more than MAX_PER_ITEM (pairs for Buy 1 Get 1). */
+export function lineLimit(stock, { pairs = false } = {}) {
+    const inStock = typeof stock === 'number' ? stock : Infinity;
+    return Math.max(1, pairs ? Math.floor(Math.min(inStock, MAX_PER_ITEM * 2) / 2) : Math.min(inStock, MAX_PER_ITEM));
+}
+
+/** Why a typed number was brought down to `limit`. */
+export function limitMessageFor(limit, { pairs = false } = {}) {
+    if (limit < MAX_PER_ITEM) return pairs ? `Only ${limit} ${limit === 1 ? 'pair is' : 'pairs are'} left in stock.` : `Only ${limit} left in stock.`;
+    return pairs ? `You can order up to ${MAX_PER_ITEM} pairs of one item.` : `You can order up to ${MAX_PER_ITEM} of one item.`;
+}
+
 function maxQtyFor(product, requested) {
     const stock = typeof product?.stock === 'number' ? product.stock : Infinity;
     if (stock <= 0) return 0;
@@ -26,7 +38,7 @@ function maxQtyFor(product, requested) {
 
 /**
  * Products with pack-size/duration variants (e.g. "1/3/6 Month Supply") need
- * a specific variant selected before they can be priced or stocked — callers
+ * a specific variant selected before they can be priced or stocked, callers
  * that already picked one (ProductDetailPage) pass `product.variantId`;
  * callers that don't (ProductCard's quick-add) fall back to the default.
  * Returns `product` unchanged when it has no variants at all.
@@ -43,7 +55,7 @@ function resolveCartProduct(product) {
         ...product,
         variantId: variant.id,
         variantLabel: variant.label,
-        title: `${product.title} — ${variant.label}`,
+        title: `${product.title} · ${variant.label}`,
         price: variant.price,
         originalPrice: variant.originalPrice,
         discount: variant.discount,
@@ -77,7 +89,7 @@ const sameLine = (a, b) =>
 /**
  * A bundle's discount is spread across its items proportionally to each
  * item's own price, so the sum of line prices always equals the bundle's
- * total — mirrors BundleRepository::priceForProduct on the backend exactly,
+ * total, mirrors BundleRepository::priceForProduct on the backend exactly,
  * which is what actually gets charged; this is only for display/local state.
  */
 function bundleItemUnitPrice(bundle, productId) {
@@ -176,7 +188,7 @@ export function CartProvider({ children }) {
     /**
      * Adds every product in a bundle as one atomic action, each line priced
      * at its share of the bundle discount and tagged with bundleId so it's
-     * grouped and removed together in the cart UI — never merges with a
+     * grouped and removed together in the cart UI, never merges with a
      * plain (non-bundle) line of the same product. Bundle lines have a fixed
      * quantity (no per-line +/- stepper) since a bundle is one unit; adding
      * the same bundle twice is a no-op (use the stepper on the plain
@@ -302,7 +314,7 @@ export function CartProvider({ children }) {
         if (current.length === 0) return;
 
         // Bundle lines are priced as a share of the bundle's discount, not
-        // the plain product price — re-fetching /api/products/:id here would
+        // the plain product price, re-fetching /api/products/:id here would
         // silently overwrite that discount with the full price. Checkout
         // re-validates bundle pricing/stock authoritatively anyway, so it's
         // safe to leave these as-is for a soft cart-display refresh.
@@ -330,14 +342,14 @@ export function CartProvider({ children }) {
                 if (!result || result.status !== 'fulfilled' || !result.value) return item;
                 const fresh = result.value;
                 // A variant line must re-price off that specific variant, not
-                // the product's own (default-variant) price/stock — a fresh
+                // the product's own (default-variant) price/stock, a fresh
                 // fetch otherwise silently swaps a "3 Month" line to "1 Month"
                 // pricing.
                 const freshVariant = item.product.variantId && Array.isArray(fresh.variants)
                     ? fresh.variants.find((v) => v.id === item.product.variantId)
                     : null;
                 if (item.product.variantId && !freshVariant) {
-                    // That variant no longer exists — drop the line rather
+                    // That variant no longer exists, drop the line rather
                     // than silently re-price it against the wrong option.
                     return { ...item, quantity: 0 };
                 }
@@ -440,7 +452,7 @@ export function CartProvider({ children }) {
         setCouponLoading(true);
         try {
             const result = await api.post('/api/coupons/validate', { code: normalized, subtotal: currentSubtotal, eligibleSubtotal: eligible }, token || undefined);
-            if (requestId !== couponRequestIdRef.current) return result; // superseded by a newer call — ignore
+            if (requestId !== couponRequestIdRef.current) return result; // superseded by a newer call, ignore
 
             if (result.valid) {
                 setCouponCode(normalized);
@@ -483,7 +495,7 @@ export function CartProvider({ children }) {
         setCouponLoading(true);
         try {
             const result = await api.post('/api/coupons/auto-apply', { subtotal: currentSubtotal, eligibleSubtotal: eligible }, token || undefined);
-            if (requestId !== couponRequestIdRef.current) return result; // superseded by a newer call — ignore
+            if (requestId !== couponRequestIdRef.current) return result; // superseded by a newer call, ignore
 
             if (result?.valid && result.coupon?.code) {
                 const normalized = String(result.coupon.code).trim().toUpperCase();
@@ -558,7 +570,7 @@ export function CartProvider({ children }) {
         items.some((item) => sameLine(item.product, { id: productId, variantId, bundleId, offerId, offerGroup })), [items]);
 
     const amountUntilFreeDelivery = Math.max(0, freeThreshold - subtotal);
-    // Use the coupon-adjusted fee, not the pre-coupon base fee — otherwise a
+    // Use the coupon-adjusted fee, not the pre-coupon base fee, otherwise a
     // free_delivery coupon shows "Delivery: FREE" right next to an upsell
     // nudging the customer to spend more to unlock free delivery.
     const showFreeDeliveryUpsell = deliveryFee > 0;

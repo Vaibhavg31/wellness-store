@@ -6,11 +6,15 @@ import { HttpError } from './response.js';
  * silently cut to the column width).
  */
 
-/** A practical e-mail check: one @, a dot in the domain, no spaces, no empty or doubled dots, within the 254-character limit. */
+// Before the @: letters, digits and the usual signs, dots only between them. After it: names of letters, digits and inner
+// hyphens, then a dot and an ending of at least two letters. The same pattern as src/utils/fieldRules.js.
+const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59})$/;
+
+/** A practical e-mail check: one @, a real-looking domain ending, no spaces, commas or doubled dots, within the length limits. */
 export function isValidEmail(value) {
     const email = String(value ?? '').trim();
-    if (email.length < 6 || email.length > 254) return false;
-    return /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email);
+    if (email.length < 6 || email.length > 254 || email.indexOf('@') > 64) return false;
+    return EMAIL.test(email);
 }
 
 /** Text with a maximum length. `required` rejects blank. Non-strings (objects, arrays) are refused. */

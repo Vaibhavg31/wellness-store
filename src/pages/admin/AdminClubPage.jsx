@@ -132,7 +132,7 @@ export default function AdminClubPage() {
                                         <tr key={m.id} className="border-b border-admin-border-light hover:bg-admin-surface-alt/60">
                                             <td className="p-4 align-top"><p className="font-medium text-ink">{m.name || 'Customer'}</p><p className="text-xs text-admin-muted">{m.email}{m.phone ? ` · ${m.phone}` : ''}</p></td>
                                             <td className="p-4 align-top font-mono text-xs">{m.cardNo}</td>
-                                            <td className="p-4 align-top text-ink">{m.dob ? fmtDate(m.dob) : '–'}<p className="text-xs text-admin-muted">{GENDER_LABEL[m.gender] ?? ''}</p></td>
+                                            <td className="p-4 align-top text-ink">{m.dob ? fmtDate(m.dob) : 'Not given'}<p className="text-xs text-admin-muted">{GENDER_LABEL[m.gender] ?? ''}</p></td>
                                             <td className="p-4 align-top text-ink">{fmtDate(m.joinedAt)}</td>
                                             <td className="p-4 align-top text-ink">{m.orders}<p className="text-xs text-admin-muted">{formatPrice(m.spent)}</p></td>
                                             <td className="p-4 align-top"><AdminMenu label={`More actions for ${m.name || m.email}`} items={[{ label: 'Remove from club', icon: Trash2, danger: true, onClick: () => remove(m) }]} /></td>

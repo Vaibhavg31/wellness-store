@@ -5,7 +5,7 @@ import { SettingsRepository } from '../repositories/settingsRepository.js';
 /**
  * Brevo transactional email via REST API. Mirrors backend/lib/BrevoService.php.
  * Button/accent color updated from the old template's forest green (#0F5132)
- * to the Chikit brand plum (#602460) — the PHP version was never updated
+ * to the Chikit brand plum (#602460), the PHP version was never updated
  * when the rest of the site was rebranded.
  */
 const API_URL = 'https://api.brevo.com/v3/smtp/email';
@@ -71,7 +71,7 @@ function formatInr(amount) {
 }
 
 function formatDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return 'Not set';
     try {
         return new Date(iso).toLocaleString('en-IN', {
             timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
@@ -451,7 +451,7 @@ Verify email address
 <p style="font-size:13px;color:#8b7355;">This link expires in 24 hours. If you did not create an account, you can ignore this email.</p>
 <p style="font-size:12px;color:#b0a08d;">© ${year} ${brand}</p>`;
 
-    return sendTransactionalEmail(to, `Verify your email — ${brand}`, html, name, { tags: ['email-verification'] });
+    return sendTransactionalEmail(to, `Verify your email for ${brand}`, html, name, { tags: ['email-verification'] });
 }
 
 export async function sendPasswordReset(to, name, resetUrl) {
@@ -466,8 +466,8 @@ export async function sendPasswordReset(to, name, resetUrl) {
 <a href="${safeUrl}" style="display:inline-block;padding:14px 32px;background:${BRAND_PLUM};color:#faf7f2;text-decoration:none;border-radius:999px;font-weight:600;">Reset password</a>
 </p>
 <p style="margin:0 0 8px;font-size:13px;color:#8b7355;">This link expires in 1 hour.</p>
-<p style="margin:0;font-size:12px;color:#b0a08d;">If you did not request this, ignore this email — your password stays the same.<br>© ${year} ${brand}</p>`;
+<p style="margin:0;font-size:12px;color:#b0a08d;">If you did not request this, ignore this email. Your password stays the same.<br>© ${year} ${brand}</p>`;
 
     const html = wrapEmail('Reset your password', body, brand, await brandTagline());
-    return sendTransactionalEmail(to, `Reset your password — ${brand}`, html, name, { tags: ['password-reset', 'auth'] });
+    return sendTransactionalEmail(to, `Reset your ${brand} password`, html, name, { tags: ['password-reset', 'auth'] });
 }

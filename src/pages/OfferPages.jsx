@@ -11,7 +11,7 @@ import { OfferPictures } from '@/components/home/OffersBento';
 import OffersShowcase, { ClubStrip } from '@/components/home/OffersShowcase';
 import { ProductGridSkeleton } from '@/components/shop/ProductGrid';
 import { useOffers, useProducts } from '@/hooks/useApi';
-import { MAX_PER_ITEM, useCart } from '@/contexts/CartContext';
+import { MAX_PER_ITEM, limitMessageFor, useCart } from '@/contexts/CartContext';
 import { useToast } from '@/contexts/ToastContext';
 import { breadcrumbJsonLd } from '@/utils/seoSchema';
 import { formatPrice, tidyRupees } from '@/utils/formatPrice';
@@ -85,7 +85,7 @@ function BogoTile({ offer, product }) {
             <p className="text-center text-small font-medium text-success">{soldOut ? 'Sold out' : 'Add one, get the second free'}</p>
             {sets > 0 ? (
                 <div className="mt-auto">
-                    <QuantityStepper qty={sets} max={maxSets} onChange={change} title={product.title} />
+                    <QuantityStepper qty={sets} max={maxSets} onChange={change} title={product.title} limitMessage={limitMessageFor(maxSets, { pairs: true })} />
                     <p className="mt-1.5 text-center text-caption font-semibold text-success">Buy {sets} + {sets} FREE in your bag</p>
                 </div>
             ) : (
@@ -143,7 +143,7 @@ export function OfferPage() {
                     {offer?.kind === 'mix_match' && (
                         <div className="mt-5 inline-flex items-center gap-4 rounded-2xl bg-surface px-5 py-3.5 shadow-sm ring-1 ring-line sm:px-6 sm:py-4">
                             <span className="font-display text-h2 leading-none text-primary">{formatPrice(offer.price)}</span>
-                            <span className="border-l border-line pl-4 text-small leading-snug text-ink"><strong className="block font-semibold">Box price</strong>for any {offer.pickCount} products worth {formatPrice(offer.price)} or more together</span>
+                            <span className="border-l border-line pl-4 text-small leading-snug text-ink"><strong className="block font-semibold">{offer.pickCount === 1 ? 'Offer price' : 'Box price'}</strong>{offer.pickCount === 1 ? `for any 1 product worth ${formatPrice(offer.price)} or more` : `for any ${offer.pickCount} products worth ${formatPrice(offer.price)} or more together`}</span>
                         </div>
                     )}
                     {offer?.kind === 'bogo' && <p className="mt-5 inline-flex rounded-2xl bg-surface px-5 py-3.5 text-small font-medium text-ink shadow-sm ring-1 ring-line sm:px-6 sm:py-4">Choose a product and add it once. We add a second one free, so you pay for one.</p>}

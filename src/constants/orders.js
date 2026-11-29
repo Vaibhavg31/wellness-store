@@ -145,7 +145,7 @@ export function deliveryText(order) {
 }
 
 export function formatOrderDate(iso, options = {}) {
-    if (!iso) return '—';
+    if (!iso) return 'Not set';
     return new Date(iso).toLocaleString('en-IN', {
         day: 'numeric',
         month: 'short',

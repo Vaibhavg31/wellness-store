@@ -47,8 +47,9 @@ const Input = forwardRef(function Input({ className, label, error, hint, id, typ
             ? {
                   value: draft ?? props.value ?? '',
                   onChange: (e) => {
+                      // The field rules tidy the text first (no letters, no zero in front), then that is what stays on screen.
+                      guards.onChange(e);
                       setDraft(e.target.value);
-                      (guards.onChange ?? props.onChange)?.(e);
                   },
                   onBlur: (e) => {
                       setDraft(null);

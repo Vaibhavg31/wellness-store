@@ -1,8 +1,8 @@
-/** Curated showcase products — used when the API is unreachable in dev. */
+/** Curated showcase products, used when the API is unreachable in dev. */
 export const FALLBACK_PRODUCTS = [
     {
         id: 'chikit-protein-001',
-        title: 'Whey Protein Isolate — Chocolate',
+        title: 'Whey Protein Isolate, Chocolate',
         price: 2499,
         originalPrice: 3499,
         discount: 29,
@@ -74,7 +74,7 @@ export const FALLBACK_PRODUCTS = [
     },
     {
         id: 'chikit-protein-002',
-        title: 'Plant Protein Blend — Vanilla',
+        title: 'Plant Protein Blend, Vanilla',
         price: 2199,
         originalPrice: 2999,
         discount: 27,
@@ -146,5 +146,5 @@ export const FALLBACK_PRODUCTS = [
     },
 ];
 
-/** Hero stage — bundled Chikit packshot lineup. */
+/** Hero stage, bundled Chikit packshot lineup. */
 export const HERO_PRODUCT_IMAGES = ['/catalog/home/hero.webp'];

@@ -4,7 +4,7 @@ import Skeleton from '@/components/ui/Skeleton';
 import { PREVIEW_MESSAGE, PREVIEW_READY } from '@/utils/productPreview';
 
 /**
- * Runs inside the admin's preview <iframe> (same origin). It has no header, footer or popups — just the product page —
+ * Runs inside the admin's preview <iframe> (same origin). It has no header, footer or popups, just the product page,
  * and shows whatever draft product the parent window sends. Because it is a real, separate viewport, the page
  * lays itself out exactly as it would on a phone or a desktop of the frame's width.
  * Only messages from the parent window of this same origin are accepted; nothing is stored or sent anywhere.

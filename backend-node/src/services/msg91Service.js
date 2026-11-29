@@ -1,7 +1,7 @@
 import { httpRequest } from '../lib/httpClient.js';
 import { logOtp, maskPhone } from '../lib/otpLogger.js';
 
-/** MSG91 OTP — server-side send/verify + widget token validation. Mirrors backend/lib/Msg91Service.php. */
+/** MSG91 OTP, server-side send/verify + widget token validation. Mirrors backend/lib/Msg91Service.php. */
 const OTP_SEND_BASE = 'https://control.msg91.com/api/v5/otp';
 const OTP_VERIFY_BASE = 'https://control.msg91.com/api/v5/otp/verify';
 const OTP_RETRY_BASE = 'https://control.msg91.com/api/v5/otp/retry';

@@ -171,7 +171,7 @@ export default function ProductSearchSelect({
 
                     {query.trim() && productOptions.filter((p) => matchProduct(p, query)).length > MAX_RESULTS && (
                         <p className="px-3 py-2 text-xs text-admin-muted border-t border-admin-border">
-                            Showing first {MAX_RESULTS} matches — refine your search.
+                            Showing first {MAX_RESULTS} matches. Type more to narrow them down.
                         </p>
                     )}
                 </div>

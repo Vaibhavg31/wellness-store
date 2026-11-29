@@ -42,7 +42,7 @@ function buildStickerMarkup(order) {
     const shipping = order.shipping || {};
     const address = formatIndianAddress(shipping, { multiline: true });
     const orderRef = shortOrderId(order.id);
-    const pincode = shipping.pincode || '—';
+    const pincode = shipping.pincode || 'Not given';
     const itemCount = (order.items || []).reduce((sum, item) => sum + (item.quantity || 1), 0);
 
     return `
@@ -55,7 +55,7 @@ function buildStickerMarkup(order) {
             <section class="deliver-section">
                 <p class="section-label">Deliver To</p>
                 <p class="recipient-name">${escapeHtml(shipping.name || 'Customer')}</p>
-                <p class="recipient-address">${escapeHtml(address || '—').replace(/\n/g, '<br/>')}</p>
+                <p class="recipient-address">${escapeHtml(address || 'Not given').replace(/\n/g, '<br/>')}</p>
                 <div class="pin-row">
                     <span class="pin-label">PIN</span>
                     <span class="pin-value">${escapeHtml(pincode)}</span>
@@ -97,7 +97,7 @@ function buildStickerMarkup(order) {
             <footer class="sender-section">
                 <p class="section-label">Ship From</p>
                 <p class="sender-line">${escapeHtml(SENDER.name)}</p>
-                <p class="sender-line">${escapeHtml(SENDER.city)}, ${escapeHtml(SENDER.state)} — ${escapeHtml(SENDER.pincode)}</p>
+                <p class="sender-line">${escapeHtml(SENDER.city)}, ${escapeHtml(SENDER.state)} ${escapeHtml(SENDER.pincode)}</p>
             </footer>
         </article>
     `;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Upload, X, Image as ImageIcon, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 import { api, imageUrl } from '@/services/api';
 import { useAdminAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
@@ -24,7 +25,7 @@ function emptyForm(defaultTarget, productId) {
 }
 
 /**
- * Full banner CRUD (upload, edit, reorder, enable/disable) — the same photo
+ * Full banner CRUD (upload, edit, reorder, enable/disable), the same photo
  * library feeds both the "Banner Slider (Rotating)" and "Image Banners
  * (Stacked)" homepage sections, but each banner is independently tagged via
  * displayTarget ('slider' | 'stacked' | 'both' | 'product') so the two
@@ -34,15 +35,16 @@ function emptyForm(defaultTarget, productId) {
  *
  * @param {'slider'|'stacked'} [filterTarget] When given, only banners tagged
  *   for this target (or 'both') are shown, and new banners default to this
- *   tag — used when this is embedded inside one specific section's row in
+ *   tag, used when this is embedded inside one specific section's row in
  *   Content Manager. Omit to manage every banner regardless of target.
  * @param {string} [productId] When given, this instance manages ONLY
  *   'product'-targeted banners scoped to this one product (used embedded in
- *   the product edit form) — mutually exclusive with filterTarget, and hides
+ *   the product edit form), mutually exclusive with filterTarget, and hides
  *   the "Shows In" picker since the target is implied.
  */
 export default function BannerManager({ filterTarget, productId }) {
     const { adminToken } = useAdminAuth();
+    const { showToast } = useToast();
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
@@ -85,7 +87,11 @@ export default function BannerManager({ filterTarget, productId }) {
         const to = from + direction;
         if (to < 0 || to >= list.length) return;
         list.splice(to, 0, list.splice(from, 1)[0]);
-        await Promise.all(list.map((b, i) => (b.order === i + 1 ? null : api.put(`/api/banners/${b.id}`, { order: i + 1 }, adminToken))));
+        try {
+            await Promise.all(list.map((b, i) => (b.order === i + 1 ? null : api.put(`/api/banners/${b.id}`, { order: i + 1 }, adminToken))));
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not move the banner', 'error');
+        }
         fetchBanners();
     };
 
@@ -123,6 +129,8 @@ export default function BannerManager({ filterTarget, productId }) {
             }
             setModalOpen(false);
             fetchBanners();
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not save the banner', 'error');
         } finally {
             setSaving(false);
         }
@@ -134,6 +142,8 @@ export default function BannerManager({ filterTarget, productId }) {
         try {
             const urls = await api.upload(Array.from(e.target.files), adminToken);
             if (urls[0]) setForm((prev) => ({ ...prev, image: urls[0] }));
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'The picture could not be uploaded', 'error');
         } finally {
             setUploading(false);
             e.target.value = '';
@@ -142,13 +152,21 @@ export default function BannerManager({ filterTarget, productId }) {
 
     const handleDelete = async (id) => {
         if (!adminToken || !confirm('Delete this banner?')) return;
-        await api.delete(`/api/banners/${id}`, adminToken);
+        try {
+            await api.delete(`/api/banners/${id}`, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not delete the banner', 'error');
+        }
         fetchBanners();
     };
 
     const toggleEnabled = async (banner) => {
         if (!adminToken) return;
-        await api.put(`/api/banners/${banner.id}`, { isEnabled: !banner.isEnabled }, adminToken);
+        try {
+            await api.put(`/api/banners/${banner.id}`, { isEnabled: !banner.isEnabled }, adminToken);
+        } catch (err) {
+            showToast(err instanceof Error && err.message ? err.message : 'Could not change the banner', 'error');
+        }
         fetchBanners();
     };
 
@@ -159,7 +177,7 @@ export default function BannerManager({ filterTarget, productId }) {
             <div className="flex items-center justify-between gap-4 mb-4">
                 <p className="text-xs text-admin-muted">
                     {productId
-                        ? 'Shown only on this product’s own page — add as many as you like, they rotate automatically when there’s more than one.'
+                        ? 'Shown only on this product’s own page. Add as many as you like; they rotate automatically when there’s more than one.'
                         : filterTarget
                             ? `Showing banners tagged for this section (or "Both"). ${banners.length - visibleBanners.length > 0 ? `${banners.length - visibleBanners.length} more tagged for the other section or a product page only.` : ''}`
                             : 'Images shown here power both Full-width Banner Slider and Image Banners (Stacked). Product-page banners are managed from each product’s own edit screen.'}
@@ -209,7 +227,7 @@ export default function BannerManager({ filterTarget, productId }) {
                                             />
                                         </td>
                                         <td className="p-3 align-top">
-                                            <p className="font-display text-sm text-ink">{banner.title || '—'}</p>
+                                            <p className="font-display text-sm text-ink">{banner.title || 'Untitled'}</p>
                                             <p className="text-xs text-admin-muted mt-0.5">{banner.subtitle || ''}</p>
                                         </td>
                                         <td className="p-3 align-top">
@@ -306,7 +324,7 @@ export default function BannerManager({ filterTarget, productId }) {
                             onChange={(e) => setForm({ ...form, displayTarget: e.target.value, productId: null })}
                             className="w-full px-4 py-3 bg-admin-surface-alt border border-line text-ink rounded-lg text-sm focus:outline-none focus:border-accent-ink focus:ring-1 focus:ring-accent-ink/30"
                         >
-                            <option value="both">Both — Slider and Stacked</option>
+                            <option value="both">Both: slider and stacked</option>
                             <option value="slider">Full-width Banner Slider only</option>
                             <option value="stacked">Image Banners only (stacked)</option>
                         </select>

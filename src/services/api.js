@@ -1,6 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
-/** Called on 401 when a token was sent — keeps UI in sync with expired sessions. */
+/** Called on 401 when a token was sent, keeps UI in sync with expired sessions. */
 let onUnauthorized = null;
 
 export function setUnauthorizedHandler(handler) {
@@ -142,7 +142,7 @@ export const api = {
         const data = await res.json();
         return data.urls;
     },
-    /** Customer-facing photo-review uploader — same shape as upload() above,
+    /** Customer-facing photo-review uploader, same shape as upload() above,
      *  but a different endpoint (Auth::requireCustomer, not requireAdmin)
      *  with tighter server-side count/size limits since this accepts input
      *  from any signed-in shopper, not just the back office. */

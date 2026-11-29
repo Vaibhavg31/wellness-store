@@ -17,7 +17,7 @@ export default function PopularPicks({ title = 'Popular right now', count = 4 })
 
     return (
         <section className="mt-6 border-t border-line pt-12 pb-4">
-            <SectionHeader eyebrow="Discover" title={title} className="!mb-8" />
+            <SectionHeader eyebrow="Popular" title={title} className="!mb-8" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
                 {picks.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>

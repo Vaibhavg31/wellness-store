@@ -22,7 +22,7 @@ function saveUnlocked(result) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     } catch {
-        /* storage blocked — they can simply unlock again */
+        /* storage blocked, they can simply unlock again */
     }
 }
 

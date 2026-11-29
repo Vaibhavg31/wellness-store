@@ -1,5 +1,5 @@
 import { shouldSkipOtpVerify } from './otpConfig.js';
-// The FULL isEnabled() check (service toggle AND Brevo credentials configured) —
+// The FULL isEnabled() check (service toggle AND Brevo credentials configured),
 // matches PHP's AppConfig.php, which calls EmailService::isEnabled(), not the
 // bare ServicesConfig::isEmailEnabled() toggle.
 import { isEmailEnabled as isEmailFullyEnabled } from '../services/emailService.js';
@@ -48,7 +48,7 @@ export async function healthProfile() {
         emailVerification: skipEmailVerify() ? 'skipped' : 'required',
         phoneOtpAtCheckout: (await shouldSkipOtpVerify()) ? 'skipped' : 'required',
         recommendation: productionLike
-            ? 'Dev matches production auth & checkout — safe to test sign-up, email links, and OTP.'
+            ? 'Dev matches production auth & checkout: safe to test sign-up, email links, and OTP.'
             : await productionLikeHint(),
     };
 }

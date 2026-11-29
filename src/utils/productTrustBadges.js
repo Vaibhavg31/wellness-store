@@ -9,7 +9,7 @@ import { FREE_DELIVERY_THRESHOLD } from '@/constants';
  * "Free Delivery" and "Fast Returns" are special: their on-screen text is
  * computed live from site delivery settings (so it always matches the
  * current threshold/return window), but whether they show at all is still
- * entirely up to whether the admin picked them for this product — same as
+ * entirely up to whether the admin picked them for this product, same as
  * every other badge here. Nothing is added automatically.
  */
 export const BADGE_ICONS = {
@@ -42,7 +42,7 @@ export function resolveBadgeLabel(label, content) {
 
 /**
  * Build product-page trust badges: exactly the badges the admin picked for
- * this product, in order — nothing more, nothing less. Gated entirely by
+ * this product, in order, nothing more, nothing less. Gated entirely by
  * the product's showTrustBadges flag.
  */
 export function getProductTrustBadges(content, product) {

@@ -73,7 +73,21 @@ export default function OrderReasonDialog({ mode, order, token, isOpen, onClose,
     });
 
     return (
-        <Modal isOpen={isOpen} onClose={busy ? () => {} : onClose} title={copy.title} size="sm">
+        <Modal
+            isOpen={isOpen}
+            onClose={busy ? () => {} : onClose}
+            title={copy.title}
+            size="sm"
+            footer={(
+                <>
+                    {error && <p role="alert" className="mb-3 rounded-lg bg-danger-tint px-3 py-2 text-small text-danger">{error}</p>}
+                    <div className="grid grid-cols-2 gap-2">
+                        <Button variant="outline" onClick={onClose} disabled={busy}>{copy.keep}</Button>
+                        <Button onClick={submit} disabled={busy || !reason} className={mode === 'cancel' ? 'bg-danger hover:bg-danger' : undefined}>{busy ? 'Please wait…' : copy.confirm}</Button>
+                    </div>
+                </>
+            )}
+        >
             <p className="text-small text-muted">{copy.intro}</p>
             <fieldset className="mt-4">
                 <legend className="sr-only">Reason</legend>
@@ -93,11 +107,6 @@ export default function OrderReasonDialog({ mode, order, token, isOpen, onClose,
                     <textarea id="reason-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-small focus:border-primary focus:outline-none" />
                 </div>
             )}
-            {error && <p role="alert" className="mt-3 rounded-lg bg-danger-tint px-3 py-2 text-small text-danger">{error}</p>}
-            <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                <Button variant="outline" onClick={onClose} disabled={busy}>{copy.keep}</Button>
-                <Button onClick={submit} disabled={busy || !reason} className={mode === 'cancel' ? 'bg-danger hover:bg-danger' : undefined}>{busy ? 'Please wait…' : copy.confirm}</Button>
-            </div>
         </Modal>
     );
 }

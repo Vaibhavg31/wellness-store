@@ -10,7 +10,8 @@ const sizes = {
     lg: 'max-w-4xl',
 };
 
-export default function Modal({ isOpen, onClose, children, title, size = 'md' }) {
+/** `footer` stays on screen under the scrolling content, so a dialog's buttons are never hidden below a long list. */
+export default function Modal({ isOpen, onClose, children, title, footer, size = 'md' }) {
     const panelRef = useDialog(isOpen, onClose);
     const { mounted, closing } = usePresence(isOpen);
     if (!mounted) return null;
@@ -32,7 +33,8 @@ export default function Modal({ isOpen, onClose, children, title, size = 'md' })
                         <X size={18} />
                     </button>
                 </div>
-                <div className="overflow-y-auto overscroll-contain p-6">{children}</div>
+                <div className="min-h-0 overflow-y-auto overscroll-contain p-6">{children}</div>
+                {footer && <div className="shrink-0 border-t border-line px-6 py-4">{footer}</div>}
             </div>
         </div>,
         document.body,

@@ -106,7 +106,7 @@ export default function AdminMediaPage() {
         <div>
             <AdminPageHeader
                 title="Media library"
-                subtitle="Every image uploaded through the admin panel — products, banners, and site content"
+                subtitle="Every image uploaded through the admin panel: products, banners and site content"
                 actions={
                     <>
                         <Button className="gap-2" disabled={uploading} onClick={() => fileInputRef.current?.click()}>

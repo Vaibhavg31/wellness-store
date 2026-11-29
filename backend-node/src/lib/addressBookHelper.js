@@ -1,7 +1,7 @@
 import { UserRepository } from '../repositories/userRepository.js';
 import { validateAddress, normalizeAddress } from './addressHelper.js';
 
-/** Saved address book — max 3 per user, tracks last-used for checkout prefill. Mirrors AddressBookHelper.php. */
+/** Saved address book, max 3 per user, tracks last-used for checkout prefill. Mirrors AddressBookHelper.php. */
 export const MAX_ADDRESSES = 3;
 
 export async function syncFromCheckout(userId, shipping, addressBook) {

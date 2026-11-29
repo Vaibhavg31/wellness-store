@@ -1,4 +1,4 @@
-/** Verification check — ring + tick drawn with a CSS stroke animation (keyframes live in base.css). */
+/** Verification check, ring + tick drawn with a CSS stroke animation (keyframes live in base.css). */
 export default function VerifyAnimation({ size = 80, className = '' }) {
     return (
         <svg width={size} height={size} viewBox="0 0 80 80" fill="none" className={className} aria-hidden="true">

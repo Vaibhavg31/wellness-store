@@ -4,7 +4,7 @@ import Drawer from '@/components/ui/Drawer';
 import Button from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
 import QuantityStepper from '@/components/ui/QuantityStepper';
-import { useCart } from '@/contexts/CartContext';
+import { limitMessageFor, lineLimit, useCart } from '@/contexts/CartContext';
 import { useToast } from '@/contexts/ToastContext';
 import { formatPrice } from '@/utils/formatPrice';
 import CartLinePrice, { isClubLine } from '@/components/cart/CartLinePrice';
@@ -82,7 +82,8 @@ export default function CartDrawer() {
                                             <QuantityStepper
                                                 value={item.product.offerKind === 'bogo' ? item.quantity / 2 : item.quantity}
                                                 min={1}
-                                                max={item.product.offerKind === 'bogo' ? Math.max(1, Math.floor((item.product.stock ?? 98) / 2)) : (item.product.stock ?? 99)}
+                                                max={lineLimit(item.product.stock, { pairs: item.product.offerKind === 'bogo' })}
+                                                limitMessage={limitMessageFor(lineLimit(item.product.stock, { pairs: item.product.offerKind === 'bogo' }), { pairs: item.product.offerKind === 'bogo' })}
                                                 onChange={(q) => updateQuantity(item.product.id, item.product.offerKind === 'bogo' ? q * 2 : q, { variantId: item.product.variantId, offerId: item.product.offerId })}
                                                 className="scale-90 origin-left"
                                             />
@@ -127,7 +128,7 @@ export default function CartDrawer() {
                                         {best.qualifies ? (
                                             <>Use <strong className="font-mono">{best.offer.code}</strong> and save {best.saves > 0 ? formatPrice(best.saves) : best.offer.label.toLowerCase()}</>
                                         ) : (
-                                            <>Add <strong>{formatPrice(best.gap)}</strong> more to unlock <strong className="font-mono">{best.offer.code}</strong></>
+                                            <>Add <strong>{formatPrice(best.gap)}</strong> more to use <strong className="font-mono">{best.offer.code}</strong></>
                                         )}
                                     </span>
                                 </span>

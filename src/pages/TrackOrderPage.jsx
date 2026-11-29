@@ -37,7 +37,7 @@ export default function TrackOrderPage() {
     return (
         <>
             <Seo title="Track Your Order" description="Track your Chikit order with your order ID and the email or phone number you used." path="/track-order" noindex />
-            <PageHeader eyebrow="Order status" title="Track your order" description="No account needed — enter your order ID and the email or phone number you used at checkout." />
+            <PageHeader eyebrow="Order status" title="Track your order" description="No account needed. Enter your order ID and the email or phone number you used at checkout." />
             <div className="container-page py-8 lg:py-12">
                 <div className="mx-auto max-w-2xl">
                     <form onSubmit={submit} className="space-y-4 rounded-lg border border-line bg-surface p-5 sm:p-6" noValidate={false}>
