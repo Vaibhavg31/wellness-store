@@ -146,9 +146,9 @@ export function BannerSlider() {
                     <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow-md transition-colors hover:bg-surface sm:grid">
                         <ChevronRight size={22} />
                     </button>
-                    <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+                    <div className="absolute inset-x-0 bottom-3 flex justify-center gap-4">
                         {banners.map((banner, i) => (
-                            <button key={banner.id} type="button" onClick={() => go(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === index} className={`relative h-2 rounded-full shadow-sm transition-[width,background-color] duration-300 before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] ${i === index ? 'w-6 bg-white' : 'w-2 bg-white/60'}`} />
+                            <button key={banner.id} type="button" onClick={() => go(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === index} className={`relative h-2 rounded-full shadow-sm transition-[width,background-color] duration-300 before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] ${i === index ? 'w-6 bg-white' : 'w-2 bg-white/60'}`} />
                         ))}
                     </div>
                 </>
