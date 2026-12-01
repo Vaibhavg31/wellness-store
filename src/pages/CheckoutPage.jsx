@@ -78,7 +78,7 @@ const orderLines = (items) => items.map((item) => ({
 }));
 
 export default function CheckoutPage() {
-    const { items, total, couponCode, clearCart, syncPrices, applyServerPrices } = useCart();
+    const { items, total, couponCode, clearCart, syncPrices, applyServerPrices, recheckCoupon } = useCart();
     const { user, token, isAuthenticated, updateUser, logout } = useAuth();
 
     // Fresh prices and stock before paying, and a product the shop removed meanwhile is taken out with a note (BagNotice),
@@ -91,18 +91,20 @@ export default function CheckoutPage() {
     // The server prices the bag the way an order is charged; any line that differs (an offer or bundle price too) is
     // brought up to date before the shopper pays. Asked again whenever the bag's contents change.
     const bagKey = items.map((i) => [i.product.id, i.product.variantId || '', i.product.bundleId || '', i.product.offerId || '', i.product.offerGroup || '', i.quantity].join(':')).join('|');
+    // Why this bag cannot be ordered as it is (sold out, an offer or bundle that ended), said before "Place order" is tapped.
+    const [bagProblem, setBagProblem] = useState('');
     useEffect(() => {
         if (!bagKey) return undefined;
         let stale = false;
         const timer = setTimeout(() => {
             api.post('/api/orders/quote', { items: orderLines(items) }, token || undefined)
-                .then((quote) => { if (!stale) applyServerPrices(quote.lines); })
-                .catch(() => { /* a sold-out or ended item is explained when the order is placed */ });
+                .then((quote) => { if (!stale) { setBagProblem(''); applyServerPrices(quote.lines); } })
+                .catch((err) => { if (!stale) setBagProblem(err instanceof ApiError && err.status === 400 ? err.message : ''); });
         }, 600);
         return () => { stale = true; clearTimeout(timer); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [bagKey, token]);
-    const { content } = useSiteContent();
+    const { content, refetch: refetchContent } = useSiteContent();
     const { razorpayKeyId, razorpayReady: RAZORPAY_ENABLED } = useIntegrations();
 
     const razorpayAvailable = useMemo(() => {
@@ -562,7 +564,13 @@ export default function CheckoutPage() {
                 setError('Your session expired. Please sign in again to place your order.');
                 return;
             }
-            if (err instanceof ApiError && err.code === 'PRICE_CHANGED') applyServerPrices(err.quote?.lines);
+            if (err instanceof ApiError && err.code === 'PRICE_CHANGED') {
+                // Product prices come with the answer; the delivery fee and coupon are asked for again, or the same
+                // old total would be refused every time until the page was reloaded.
+                applyServerPrices(err.quote?.lines);
+                refetchContent();
+                recheckCoupon();
+            }
             setError(err instanceof Error ? err.message : 'Failed to place order');
         } finally {
             submittingRef.current = false;
@@ -653,6 +661,11 @@ export default function CheckoutPage() {
 
             <CheckoutSteps activeIndex={currentStep} />
             <BagNotice className="mb-6" />
+            {bagProblem && (
+                <p role="alert" className="mb-6 rounded-lg bg-danger-tint px-4 py-3 text-small text-danger">
+                    {bagProblem} <Link to="/cart" className="font-semibold underline">Open your bag</Link>
+                </p>
+            )}
 
             {/* Mobile / tablet, single sticky CTA */}
             <div className="sticky top-16 z-30 -mx-4 mb-6 space-y-2 border-b border-line bg-surface px-4 py-3 shadow-sm sm:-mx-6 sm:px-6 lg:hidden">

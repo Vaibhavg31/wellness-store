@@ -8,16 +8,40 @@ const ADMIN_TOKEN_KEY = 'chikit-admin-token';
 export const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || '/chikit-studio';
 
 const AuthContext = createContext(null);
+const SESSION_ENDED_KEY = 'chikit-session-ended';
+export const SESSION_ENDED_MESSAGE = 'Your sign-in has expired. Sign in again to carry on; your bag is still here.';
+
+/** True after the shop signed this customer out because their sign-in ran out (until they sign in again). */
+export function sessionHasEnded() {
+    try { return sessionStorage.getItem(SESSION_ENDED_KEY) === '1'; }
+    catch { return false; }
+}
+
+const savedUser = () => {
+    try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); }
+    catch { return null; }
+};
 
 export function AuthProvider({ children }) {
     const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-    const [user, setUser] = useState(() => {
-        try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); }
-        catch { return null; }
-    });
+    const [user, setUser] = useState(savedUser);
     const [adminToken, setAdminToken] = useState(() => localStorage.getItem(ADMIN_TOKEN_KEY));
 
+    // Signing in or out in one tab applies to the others at once.
+    useEffect(() => {
+        const onStorage = (e) => {
+            if (e.key === TOKEN_KEY || e.key === USER_KEY || e.key === null) {
+                setToken(localStorage.getItem(TOKEN_KEY));
+                setUser(savedUser());
+            }
+            if (e.key === ADMIN_TOKEN_KEY || e.key === null) setAdminToken(localStorage.getItem(ADMIN_TOKEN_KEY));
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
+
     const login = useCallback((newToken, userData) => {
+        try { sessionStorage.removeItem(SESSION_ENDED_KEY); } catch { /* storage blocked */ }
         localStorage.setItem(TOKEN_KEY, newToken);
         localStorage.setItem(USER_KEY, JSON.stringify(userData));
         setToken(newToken);
@@ -68,6 +92,9 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         setUnauthorizedHandler(() => {
+            if (localStorage.getItem(TOKEN_KEY)) {
+                try { sessionStorage.setItem(SESSION_ENDED_KEY, '1'); } catch { /* storage blocked */ }
+            }
             logout();
             adminLogout();
         });

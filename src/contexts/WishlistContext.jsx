@@ -1,9 +1,10 @@
 import { createContext, useContext, useCallback, useMemo, useRef } from 'react';
 import { useLocalStorage } from '@/hooks';
 import { trackEvent } from '@/utils/analytics';
+import { sanitizeWishlist } from '@/utils/savedBag';
 const WishlistContext = createContext(null);
 export function WishlistProvider({ children }) {
-    const [items, setItems] = useLocalStorage('chikit-wishlist', []);
+    const [items, setItems] = useLocalStorage('chikit-wishlist', [], sanitizeWishlist);
     const itemsRef = useRef(items);
     itemsRef.current = items;
     const noteWished = (product) => trackEvent('wishlist_add', { productId: product?.id, path: window.location.pathname, label: product?.title });

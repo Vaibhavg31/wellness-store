@@ -1,14 +1,33 @@
-import { useState, useEffect, useCallback } from 'react';
-export function useLocalStorage(key, initialValue) {
+import { useState, useEffect, useCallback, useRef } from 'react';
+
+/** A value kept in localStorage. `sanitize` checks what is read back; changes made in other tabs show here too. */
+export function useLocalStorage(key, initialValue, sanitize) {
+    const read = useRef(null);
+    read.current = (raw) => {
+        let value = initialValue;
+        try {
+            if (raw) value = JSON.parse(raw);
+        } catch {
+            /* damaged: start again */
+        }
+        return sanitize ? sanitize(value) : value;
+    };
     const [storedValue, setStoredValue] = useState(() => {
         try {
-            const item = window.localStorage.getItem(key);
-            return item ? JSON.parse(item) : initialValue;
+            return read.current(window.localStorage.getItem(key));
         }
         catch {
             return initialValue;
         }
     });
+    // Without this, the next change made in this tab wrote its old copy over what another tab had just saved.
+    useEffect(() => {
+        const onStorage = (e) => {
+            if (e.key === key || e.key === null) setStoredValue(read.current(e.key === null ? null : e.newValue));
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, [key]);
     // Resolve inside the functional setState form (not off the closed-over
     // `storedValue`) so two calls in the same tick, e.g. both awaited promise
     // handlers resolving before a re-render, each see the other's update

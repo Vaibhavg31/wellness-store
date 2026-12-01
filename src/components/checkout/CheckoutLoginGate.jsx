@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GoogleSignInButton, { useGoogleSignIn } from '@/components/auth/GoogleSignInButton';
-import { ADMIN_PATH } from '@/contexts/AuthContext';
+import { ADMIN_PATH, SESSION_ENDED_MESSAGE, sessionHasEnded } from '@/contexts/AuthContext';
 import { ChevronLeft, Lock, MapPin, CreditCard, Smartphone } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { imageUrl } from '@/services/api';
@@ -42,6 +42,8 @@ export default function CheckoutLoginGate() {
             </div>
 
             <CheckoutSteps activeIndex={0} />
+
+            {sessionHasEnded() && <p role="alert" className="mb-6 rounded-lg bg-accent-tint px-4 py-3 text-small text-ink">{SESSION_ENDED_MESSAGE}</p>}
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:items-start">
                 <aside className="order-1 space-y-6 lg:order-2 lg:col-span-2" aria-label="Order summary">

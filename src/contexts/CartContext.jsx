@@ -3,7 +3,8 @@ import { useLocalStorage } from '@/hooks';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '@/constants';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
+import { sanitizeBag, sanitizeCouponCode } from '@/utils/savedBag';
 import { trackEvent } from '@/utils/analytics';
 import { bogoUnitPrice, bundleUnitPrices, mixBoxPricing, repriceMixBoxes } from '@/utils/pricing';
 
@@ -101,8 +102,8 @@ function bundleItemUnitPrice(bundle, productId) {
 }
 
 export function CartProvider({ children }) {
-    const [items, setItems] = useLocalStorage('chikit-cart', []);
-    const [couponCode, setCouponCode] = useLocalStorage('chikit-coupon', '');
+    const [items, setItems] = useLocalStorage('chikit-cart', [], sanitizeBag);
+    const [couponCode, setCouponCode] = useLocalStorage('chikit-coupon', '', sanitizeCouponCode);
     const [couponState, setCouponState] = useState(null);
     const [couponLoading, setCouponLoading] = useState(false);
     // Why the coupon in the bag stopped applying (shown once, so it never just disappears without a word).
@@ -115,6 +116,8 @@ export function CartProvider({ children }) {
     const [autoApplied, setAutoApplied] = useState(false);
     const itemsRef = useRef(items);
     itemsRef.current = items;
+    const couponCodeRef = useRef(couponCode);
+    couponCodeRef.current = couponCode;
     const manualCouponRef = useRef(false);
     const autoApplySkipRef = useRef(sessionStorage.getItem(AUTO_SKIP_KEY) === '1');
     const lastItemCountRef = useRef(0);
@@ -325,14 +328,27 @@ export function CartProvider({ children }) {
             syncable.map((item) => api.get(`/api/products/${item.product.id}`))
         );
         const resultByLine = new Map(syncable.map((item, i) => [item, results[i]]));
-        // A product the shop has deleted or hidden answers 404. It is taken out of the bag with a note (it used to stay at its
-        // old price until "Place order" failed). Any other failure (offline, a hiccup) leaves the line alone.
-        const gone = syncable.filter((item, i) => results[i].status === 'rejected' && results[i].reason?.status === 404);
-        if (gone.length) {
-            setBagNotice(gone.length === 1
-                ? `${gone[0].product.title} is no longer available, so it was taken out of your bag.`
-                : `${gone.length} items are no longer available, so they were taken out of your bag.`);
-        }
+        // Everything taken out or lowered is said out loud. A product the shop has deleted or hidden answers 404; any other
+        // failure (offline, a hiccup) leaves the line alone.
+        const notes = [];
+        syncable.forEach((item, i) => {
+            const { status, value: fresh, reason } = results[i];
+            const name = item.product.title;
+            if (status === 'rejected') {
+                if (reason?.status === 404) notes.push(`${name} is no longer available, so it was taken out of your bag.`);
+                return;
+            }
+            if (!fresh) return;
+            const variant = item.product.variantId ? fresh.variants?.find((v) => v.id === item.product.variantId) : null;
+            if (item.product.variantId && !variant) {
+                notes.push(`${name} is no longer sold in that size, so it was taken out of your bag.`);
+                return;
+            }
+            const left = maxQtyFor(variant || fresh, item.quantity);
+            if (left === 0) notes.push(`${name} is sold out, so it was taken out of your bag.`);
+            else if (left < item.quantity) notes.push(`Only ${left} of ${name} can be ordered now, so the number in your bag was lowered to ${left}.`);
+        });
+        if (notes.length) setBagNotice(notes.join(' '));
 
         setItems((prev) => prev
             .map((item) => {
@@ -430,13 +446,15 @@ export function CartProvider({ children }) {
     const eligibleSubtotal = useMemo(() => couponEligibleSubtotal(items), [items]);
 
     const baseDeliveryFee = subtotal >= freeThreshold ? 0 : deliveryFeeAmount;
-    const discountAmount = couponState?.valid ? (couponState.breakdown?.discountAmount ?? 0) : 0;
-    const deliveryFee = couponState?.valid
-        ? (couponState.breakdown?.deliveryFee ?? baseDeliveryFee)
-        : baseDeliveryFee;
-    const total = couponState?.valid
-        ? (couponState.breakdown?.total ?? subtotal + deliveryFee)
-        : subtotal + baseDeliveryFee;
+    const coupon = couponState?.valid ? couponState.breakdown : null;
+    // The server's figures count while they are for this subtotal. While a changed bag is being re-checked, the rows are
+    // still worked out from the bag on screen, so they always add up to the total shown.
+    const couponIsCurrent = Boolean(coupon) && Math.abs(Number(coupon.subtotal ?? subtotal) - subtotal) < 0.01;
+    const discountAmount = Math.min(coupon?.discountAmount ?? 0, eligibleSubtotal);
+    const deliveryFee = couponIsCurrent
+        ? (coupon.deliveryFee ?? baseDeliveryFee)
+        : (coupon?.freeDeliveryFromCoupon ? 0 : baseDeliveryFee);
+    const total = Math.round(Math.max(0, subtotal - discountAmount + deliveryFee) * 100) / 100;
 
     const validateCoupon = useCallback(async (code, currentSubtotal = subtotal, { manual = false, eligible = eligibleSubtotal } = {}) => {
         const normalized = String(code || '').trim().toUpperCase();
@@ -463,8 +481,9 @@ export function CartProvider({ children }) {
                     setAutoApplied(false);
                     clearAutoSkip();
                 }
-            } else {
+            } else if (!manual || normalized === couponCodeRef.current) {
                 // A coupon that was already in the bag and no longer qualifies is dropped with an explanation, never silently.
+                // (A mistyped second code leaves the one already applied alone.)
                 if (!manual) setCouponNotice(`${normalized} was removed. ${result.message || 'It no longer applies to your bag.'}`);
                 setCouponState(null);
                 setCouponCode('');
@@ -472,19 +491,39 @@ export function CartProvider({ children }) {
             }
             return result;
         } catch (err) {
-            if (requestId !== couponRequestIdRef.current) {
-                return { valid: false, message: err instanceof Error ? err.message : 'Could not apply coupon' };
-            }
+            const failed = { valid: false, message: err instanceof Error ? err.message : 'Could not apply coupon' };
+            if (requestId !== couponRequestIdRef.current || manual) return failed;
             setCouponState(null);
+            // The shop could not be asked (no network, a busy server): that says nothing about the coupon, so it is kept.
+            if (!(err instanceof ApiError) || err.status === 0 || err.status === 429 || err.status >= 500) {
+                setCouponNotice(`We could not check ${normalized} just now, so it is not taken off yet. We will try again when the connection is back.`);
+                return failed;
+            }
             setCouponCode('');
             setAutoApplied(false);
-            return { valid: false, message: err instanceof Error ? err.message : 'Could not apply coupon' };
+            return failed;
         } finally {
             if (requestId === couponRequestIdRef.current) setCouponLoading(false);
         }
     }, [subtotal, eligibleSubtotal, token, setCouponCode, clearAutoSkip]);
 
     const applyCoupon = useCallback(async (code) => validateCoupon(code, subtotal, { manual: true }), [validateCoupon, subtotal]);
+
+    /** Ask the shop about the bag's coupon again (after it failed to answer, or after prices or delivery changed). */
+    const recheckCoupon = useCallback(() => {
+        if (couponCodeRef.current && itemsRef.current.length > 0) validateCoupon(couponCodeRef.current, subtotal);
+    }, [validateCoupon, subtotal]);
+
+    useEffect(() => {
+        window.addEventListener('online', recheckCoupon);
+        return () => window.removeEventListener('online', recheckCoupon);
+    }, [recheckCoupon]);
+
+    // A coupon applied or removed in another tab shows here too.
+    useEffect(() => {
+        if (!couponCode) setCouponState(null);
+        else if (couponState?.valid && String(couponState.coupon?.code || '').toUpperCase() !== couponCode) recheckCoupon();
+    }, [couponCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const tryAutoApply = useCallback(async (currentSubtotal = subtotal, eligible = eligibleSubtotal) => {
         if (manualCouponRef.current || autoApplySkipRef.current || currentSubtotal <= 0 || eligible <= 0) {
@@ -547,7 +586,7 @@ export function CartProvider({ children }) {
         if (!manualCouponRef.current && !autoApplySkipRef.current) {
             tryAutoApply(subtotal);
         }
-    }, [subtotal, eligibleSubtotal, items.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [subtotal, eligibleSubtotal, items.length, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // A campaign link (…/?coupon=CODE) keeps its code until the bag has something a coupon can discount, then applies it.
     useEffect(() => {
@@ -622,6 +661,7 @@ export function CartProvider({ children }) {
         autoAppliedCoupon: autoApplied,
         applyCoupon,
         removeCoupon,
+        recheckCoupon,
     }), [
         items,
         addToCart,
@@ -664,6 +704,7 @@ export function CartProvider({ children }) {
         autoApplied,
         applyCoupon,
         removeCoupon,
+        recheckCoupon,
     ]);
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
