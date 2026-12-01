@@ -31,7 +31,11 @@ export class BundleRepository extends BaseRepository {
         return this.hydrate(this.scalarFields(row), false);
     }
 
-    /** Attach items (with product snapshot) + computed pricing. publishedItemsOnly drops unpublished/deleted products. */
+    /**
+     * Attach items (with product snapshot) + computed pricing. publishedItemsOnly drops unpublished/deleted products.
+     * `incomplete` says a product was dropped: the shop then does not sell the bundle (it would be a different set, and a
+     * flat discount would come off fewer products).
+     */
     async hydrate(bundle, publishedItemsOnly) {
         const [rows] = await this.pool().query('SELECT * FROM bundle_items WHERE bundle_id = ? ORDER BY sort_order ASC', [bundle.id]);
 
@@ -57,7 +61,13 @@ export class BundleRepository extends BaseRepository {
 
         bundle.items = items;
         bundle.pricing = BundleRepository.computePricing(subtotal, bundle.discountType, bundle.discountValue);
+        bundle.incomplete = items.length !== rows.length;
         return bundle;
+    }
+
+    /** Whether shoppers may buy this hydrated bundle: all of its products, and at least two of them. */
+    static isSellable(bundle) {
+        return !bundle.incomplete && bundle.items.length >= 2;
     }
 
     static computePricing(subtotal, discountType, discountValue) {
@@ -140,7 +150,7 @@ export class BundleRepository extends BaseRepository {
     async getPublished() {
         const [rows] = await this.pool().query('SELECT * FROM bundles WHERE is_published = 1 ORDER BY sort_order ASC, created_at DESC');
         const bundles = await Promise.all(rows.map((row) => this.hydrate(this.scalarFields(row), true)));
-        return bundles.filter((b) => b.items.length >= 2);
+        return bundles.filter(BundleRepository.isSellable);
     }
 
     async getAllAdmin() {
@@ -152,7 +162,7 @@ export class BundleRepository extends BaseRepository {
         const [rows] = await this.pool().query('SELECT * FROM bundles WHERE id = ? AND is_published = 1 LIMIT 1', [id]);
         if (!rows[0]) return null;
         const bundle = await this.hydrate(this.scalarFields(rows[0]), true);
-        return bundle.items.length >= 2 ? bundle : null;
+        return BundleRepository.isSellable(bundle) ? bundle : null;
     }
 
     /** Server-trusted price for one product's line within a bundle purchase. */
@@ -175,6 +185,6 @@ export class BundleRepository extends BaseRepository {
             stock = defaultVariant.stock;
         }
 
-        return { unitPrice, quantity: line.quantity, stock, variantId, bundleTitle: bundle.title };
+        return { unitPrice, quantity: line.quantity, stock, variantId, bundleTitle: bundle.title, members: bundle.items.map((item) => item.productId) };
     }
 }

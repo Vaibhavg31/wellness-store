@@ -289,8 +289,18 @@ async function validatePaymentMethod(payment, items) {
  */
 async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
     if (rawItems.length === 0) throw new HttpError('Your bag is empty', 400);
+    if (rawItems.length > 100) throw new HttpError('There are too many items in your bag', 400);
 
     const club = await clubConfig();
+    // The rules below are about the bag as a whole, so a bag split into many lines cannot get round them.
+    const perItem = new Map(); // "product|pack|offer" → units asked for (the per-item limit)
+    const shelf = new Map(); // one stock count → { wanted, stock, title }
+    const bundleSets = new Map(); // bundleId → { title, members, picked }
+    const takeFromShelf = (key, wanted, stock, title) => {
+        const entry = shelf.get(key) ?? { wanted: 0, stock, title };
+        entry.wanted += wanted;
+        shelf.set(key, entry);
+    };
     const offerCache = new Map();
     const liveOffer = async (offerId) => {
         if (!offerCache.has(offerId)) offerCache.set(offerId, await offers.getByIdLive(offerId));
@@ -331,6 +341,10 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
                 throw new HttpError(bundleLine.stock <= 0 ? `"${title}" is out of stock` : `Only ${bundleLine.stock} left for "${title}". Please update your bag`, 400);
             }
 
+            if (!bundleSets.has(bundleId)) bundleSets.set(bundleId, { title: bundleLine.bundleTitle, members: bundleLine.members, picked: [] });
+            bundleSets.get(bundleId).picked.push(productId);
+            takeFromShelf(bundleLine.variantId ? `v:${bundleLine.variantId}` : `p:${productId}`, qty, bundleLine.stock, title);
+
             built.push({
                 productId, variantId: bundleLine.variantId, variantLabel: null, bundleId, bundleTitle: bundleLine.bundleTitle,
                 title: displayTitle, price: bundleLine.unitPrice, quantity: qty,
@@ -349,6 +363,11 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
         if (stock < qty) {
             throw new HttpError(stock <= 0 ? `"${displayTitle}" is out of stock` : `Only ${stock} left for "${displayTitle}". Please update your bag`, 400);
         }
+
+        const itemKey = `${productId}|${variant?.id ?? ''}|${offerId}`;
+        perItem.set(itemKey, (perItem.get(itemKey) ?? 0) + qty);
+        if (perItem.get(itemKey) > (offerId ? 18 : 9)) throw new HttpError('You can order up to 9 of one item. Please lower the quantity.', 400);
+        takeFromShelf(variant ? `v:${variant.id}` : `p:${productId}`, qty, stock, displayTitle);
 
         const listPrice = variant ? variant.price : Number(product.price || 0);
         const memberUnit = variant
@@ -382,6 +401,16 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
             ...(offerRef ? { offerId: offerRef.id, offerTitle: offerRef.title } : {}),
             ...(!offerRef && price < listPrice ? { offerTitle: club.cardName } : {}),
         });
+    }
+
+    // A bundle price is for the whole bundle: each of its products, once. Otherwise one product could be bought at the
+    // bundle discount without the rest.
+    for (const set of bundleSets.values()) {
+        const whole = set.picked.length === set.members.length && set.members.every((id) => set.picked.includes(id));
+        if (!whole) throw new HttpError(`Please add the whole "${set.title}" bundle, once: its price needs every product in it. Remove it from your bag and add it again.`, 400);
+    }
+    for (const { wanted, stock, title } of shelf.values()) {
+        if (wanted > stock) throw new HttpError(`Only ${stock} left for "${title}". Please update your bag`, 400);
     }
 
     // Each Pick & Mix box must hold exactly the offer's number of different products; its lines are then priced as one box.

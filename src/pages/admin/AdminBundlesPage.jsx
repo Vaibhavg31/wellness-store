@@ -44,6 +44,15 @@ function previewPricing(items, products) {
     return { subtotal: Math.round(subtotal * 100) / 100 };
 }
 
+/** Why shoppers do not see a bundle that is switched on ('' when they do): it is only sold whole. */
+function notSoldBecause(bundle) {
+    const hidden = bundle.items.filter((item) => item.product.isPublished === false).map((item) => item.product.title);
+    if (hidden.length) return `Not in the shop: ${hidden.join(', ')} ${hidden.length === 1 ? 'is' : 'are'} hidden. Show ${hidden.length === 1 ? 'it' : 'them'} in Products, or edit this bundle.`;
+    if (bundle.incomplete) return 'Not in the shop: one of its products was deleted. Edit this bundle.';
+    if (bundle.items.length < 2) return 'Not in the shop: a bundle needs at least 2 products.';
+    return '';
+}
+
 export default function AdminBundlesPage() {
     const { adminToken } = useAdminAuth();
     const { showToast } = useToast();
@@ -246,6 +255,7 @@ export default function AdminBundlesPage() {
                                                 ))}
                                             </div>
                                             <p className="text-xs text-admin-muted mt-1.5">{bundle.items.length} products</p>
+                                            {notSoldBecause(bundle) && <p className="mt-1 max-w-56 text-xs font-medium text-danger">{notSoldBecause(bundle)}</p>}
                                         </td>
                                         <td className="p-4 align-top">
                                             <p className="font-display text-base text-ink">{formatPrice(bundle.pricing.bundlePrice)}</p>
