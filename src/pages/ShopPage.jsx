@@ -5,6 +5,7 @@ import { ChevronDown, LayoutGrid, SlidersHorizontal } from 'lucide-react';
 import CategoryRail from '@/components/shop/CategoryRail';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import Button from '@/components/ui/Button';
+import LoadError from '@/components/ui/LoadError';
 import SearchField from '@/components/shop/SearchField';
 import FilterSheet from '@/components/shop/FilterSheet';
 import ShopFilters, { ActiveFilters } from '@/components/shop/ShopFilters';
@@ -25,7 +26,7 @@ const DEFAULT_FILTERS = { search: '', category: 'all', tag: 'all', maxPrice: Inf
 
 export default function ShopPage() {
     const [searchParams, setSearchParams] = useSearchParams();
-    const { products, loading } = useProducts();
+    const { products, loading, error, refetch } = useProducts();
     const { categories } = useCategories();
     const [filterOpen, setFilterOpen] = useState(false);
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -169,13 +170,13 @@ export default function ShopPage() {
 
                     <div className="mb-6 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line pb-4">
                         <p className="text-small text-muted" aria-live="polite">
-                            {loading ? ' ' : <><span className="font-semibold text-ink">{filtered.length}</span> {filtered.length === 1 ? 'product' : 'products'}</>}
+                            {loading || error ? ' ' : <><span className="font-semibold text-ink">{filtered.length}</span> {filtered.length === 1 ? 'product' : 'products'}</>}
                         </p>
                         <ActiveFilters filters={filters} categories={categories} ceiling={ceiling} onRemove={update} onClear={reset} />
                     </div>
 
-                    {loading ? <ProductGridSkeleton /> : <ProductGrid products={filtered} emptyMessage="No products match your filters. Try adjusting them." />}
-                    {!loading && filtered.length === 0 && filtersActive && (
+                    {loading ? <ProductGridSkeleton /> : error ? <LoadError onRetry={refetch} /> : <ProductGrid products={filtered} emptyMessage={products.length ? 'No products match your filters. Try adjusting them.' : 'New products are on the way. Please check back soon.'} />}
+                    {!loading && !error && filtered.length === 0 && filtersActive && (
                         <div className="-mt-6 flex justify-center pb-10">
                             <Button variant="outline" onClick={reset}>Clear search and filters</Button>
                         </div>

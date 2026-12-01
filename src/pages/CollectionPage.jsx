@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Seo, { SITE_URL } from '@/components/seo/Seo';
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
+import LoadError from '@/components/ui/LoadError';
 import ProductGrid, { ProductGridSkeleton } from '@/components/shop/ProductGrid';
 import { useCategories, useProducts } from '@/hooks/useApi';
 import { useSiteContent } from '@/contexts/SiteContentContext';
@@ -19,7 +20,7 @@ function newestFirst(products) {
 
 /** /new-launches: everything new, newest first. */
 export function NewLaunchesPage() {
-    const { products, loading } = useProducts();
+    const { products, loading, error, refetch } = useProducts();
     const { content } = useSiteContent();
     const label = ribbonItems(content.extras).find((i) => i.key === 'new')?.label ?? 'New Launches';
     const items = useMemo(() => newestFirst(products), [products]);
@@ -36,8 +37,8 @@ export function NewLaunchesPage() {
             />
             <div className="container-page py-8 lg:py-12">
                 <h2 className="sr-only">Products</h2>
-                <p className="mb-6 text-small text-muted" aria-live="polite">{!loading && `${items.length} ${items.length === 1 ? 'product' : 'products'}`}</p>
-                {loading ? <ProductGridSkeleton /> : <ProductGrid products={items} emptyMessage="New launches will appear here soon." />}
+                <p className="mb-6 text-small text-muted" aria-live="polite">{!loading && !error && `${items.length} ${items.length === 1 ? 'product' : 'products'}`}</p>
+                {loading ? <ProductGridSkeleton /> : error ? <LoadError onRetry={refetch} /> : <ProductGrid products={items} emptyMessage="New launches will appear here soon." />}
             </div>
         </>
     );
@@ -46,7 +47,7 @@ export function NewLaunchesPage() {
 /** /concern/:slug: the products that help with one health goal, with the other goals one tap away. */
 export default function ConcernPage() {
     const { slug = '' } = useParams();
-    const { products, loading } = useProducts();
+    const { products, loading, error, refetch } = useProducts();
     const { categories } = useCategories();
     const { content } = useSiteContent();
     const { available: whatsappOn, getWhatsAppUrl } = useWhatsApp();
@@ -96,10 +97,11 @@ export default function ConcernPage() {
                     ))}
                 </nav>
                 <h2 className="sr-only">Products</h2>
-                <p className="mb-6 text-small text-muted" aria-live="polite">{!loading && `${items.length} ${items.length === 1 ? 'product' : 'products'}`}</p>
+                <p className="mb-6 text-small text-muted" aria-live="polite">{!loading && !error && `${items.length} ${items.length === 1 ? 'product' : 'products'}`}</p>
                 {loading && <ProductGridSkeleton />}
+                {!loading && error && <LoadError onRetry={refetch} />}
                 {!loading && items.length > 0 && <ProductGrid products={items} />}
-                {!loading && items.length === 0 && (
+                {!loading && !error && items.length === 0 && (
                     <div className="mx-auto max-w-md rounded-xl bg-surface p-8 text-center ring-1 ring-line">
                         <h2 className="text-h3">New products are on the way</h2>
                         <p className="mt-2 text-muted">We are still adding formulations for {concern.label.toLowerCase()}. Ask us what suits you, or browse the full range.</p>

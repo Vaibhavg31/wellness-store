@@ -17,7 +17,9 @@ import {
     WHATSAPP_DISPLAY,
     WHATSAPP_NUMBER,
 } from '@/constants';
-import { HERO_PRODUCT_IMAGES } from '@/data/fallbackProducts';
+
+/** Hero stage, bundled Chikit packshot lineup. */
+const HERO_PRODUCT_IMAGES = ['/catalog/home/hero.webp'];
 
 /** Canonical defaults, merged with API settings; constants remain ultimate fallback. */
 export const DEFAULT_SITE_CONTENT = {

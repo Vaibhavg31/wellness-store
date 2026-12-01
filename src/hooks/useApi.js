@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '@/services/api';
-import { FALLBACK_PRODUCTS } from '@/data/fallbackProducts';
 
+/** The shop's products. Only real ones are ever shown: when they cannot be fetched, `error` says so and `refetch` tries again. */
 export function useProducts() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -10,13 +10,13 @@ export function useProducts() {
     const fetchProducts = useCallback(async (cancelledRef) => {
         try {
             setLoading(true);
+            setError(null);
             const data = await api.get('/api/products');
             if (cancelledRef?.current) return;
-            setProducts(Array.isArray(data) && data.length > 0 ? data : FALLBACK_PRODUCTS);
-            setError(null);
+            setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
             if (cancelledRef?.current) return;
-            setProducts(FALLBACK_PRODUCTS);
+            setProducts([]);
             setError(err instanceof Error ? err.message : 'Failed to load products');
         } finally {
             if (!cancelledRef?.current) setLoading(false);
@@ -35,28 +35,31 @@ export function useProducts() {
 export function useProduct(id) {
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    // True when the shop could not be asked (offline, server trouble), as opposed to "there is no such product".
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
     useEffect(() => {
         if (!id) return undefined;
 
         let cancelled = false;
         setLoading(true);
+        setFailed(false);
         api
             .get(`/api/products/${id}`)
             .then((data) => { if (!cancelled) setProduct(data); })
-            .catch(() => {
+            .catch((err) => {
                 if (cancelled) return;
-                const fallback = FALLBACK_PRODUCTS.find((p) => p.id === id);
-                setProduct(fallback ?? null);
-                if (!fallback) setError('Product not found');
+                setProduct(null);
+                setFailed(err?.status !== 404);
             })
             .finally(() => { if (!cancelled) setLoading(false); });
 
         return () => { cancelled = true; };
-    }, [id]);
+    }, [id, attempt]);
 
-    return { product, loading, error };
+    return { product, loading, failed, retry };
 }
 
 export function useTrendingProducts() {
@@ -140,17 +143,24 @@ export function useBundles() {
 export function useCategory(slug) {
     const [category, setCategory] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const retry = useCallback(() => setAttempt((n) => n + 1), []);
     useEffect(() => {
         if (!slug) return undefined;
         let cancelled = false;
+        // Moving to another category starts over, so the previous one's name is not shown above the new one's products.
+        setLoading(true);
+        setFailed(false);
+        setCategory(null);
         api
             .get(`/api/categories/${slug}`)
             .then((data) => { if (!cancelled) setCategory(data); })
-            .catch(() => { if (!cancelled) setCategory(null); })
+            .catch((err) => { if (!cancelled) setFailed(err?.status !== 404); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
-    }, [slug]);
-    return { category, loading };
+    }, [slug, attempt]);
+    return { category, loading, failed, retry };
 }
 
 export function useReviews(productId) {

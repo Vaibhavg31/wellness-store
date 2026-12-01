@@ -14,6 +14,7 @@ import WhyChoose from '@/components/home/WhyChoose';
 import Testimonials from '@/components/home/Testimonials';
 import NewsletterSection from '@/components/home/NewsletterSection';
 import { useProducts } from '@/hooks/useApi';
+import LoadError from '@/components/ui/LoadError';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 
 // Optional sections (switched off on a new store, see SECTION_META in the admin) are loaded only when the admin turns
@@ -64,18 +65,23 @@ function buildSections({ products, loading }) {
 }
 
 export default function HomePage() {
-    const { products, loading } = useProducts();
+    const { products, loading, error, refetch } = useProducts();
     const { content } = useSiteContent();
     const sections = content.sections ?? {};
     const renderers = buildSections({ products, loading });
+    const shown = Object.keys(sections).filter((key) => sections[key] !== false && renderers[key]);
 
     return (
         <>
             <Seo path="/" />
             <h1 className="sr-only">Chikit: Ayurveda and Wellness</h1>
-            {Object.keys(sections)
-                .filter((key) => sections[key] !== false && renderers[key])
-                .map((key) => <div key={key} className="contents">{renderers[key]()}</div>)}
+            {shown.map((key, i) => (
+                <div key={key} className="contents">
+                    {renderers[key]()}
+                    {/* Said once, near the top, when the products could not be fetched (their sections are then empty). */}
+                    {i === 0 && error && !loading && <LoadError onRetry={refetch} />}
+                </div>
+            ))}
         </>
     );
 }

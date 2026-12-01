@@ -4,6 +4,7 @@ import { trackEvent } from '@/utils/analytics';
 import { PackageX } from 'lucide-react';
 import ProductDetailView from '@/components/product/ProductDetailView';
 import EmptyState from '@/components/ui/EmptyState';
+import LoadError from '@/components/ui/LoadError';
 import PopularPicks from '@/components/shop/PopularPicks';
 import Seo from '@/components/seo/Seo';
 import Skeleton from '@/components/ui/Skeleton';
@@ -26,7 +27,7 @@ function ProductSkeleton() {
 
 export default function ProductDetailPage() {
     const { id = '' } = useParams();
-    const { product, loading } = useProduct(id);
+    const { product, loading, failed, retry } = useProduct(id);
     const { reviews, refetch: refetchReviews } = useReviews(id);
     const { banners: productBanners } = useBanners('product', product?.id);
 
@@ -37,6 +38,8 @@ export default function ProductDetailPage() {
     }, [productId]);
 
     if (loading) return <ProductSkeleton />;
+
+    if (!product && failed) return <div className="container-page py-8"><LoadError as="h1" what="this product" onRetry={retry} /></div>;
 
     if (!product) {
         // An old link (a removed or hidden product): say so plainly and offer favourites, instead of a bare heading.
