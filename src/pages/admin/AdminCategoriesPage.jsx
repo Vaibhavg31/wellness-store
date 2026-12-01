@@ -179,7 +179,7 @@ export default function AdminCategoriesPage() {
                                                     </div>
                                                 )}
                                                 <div className="min-w-0">
-                                                    <button type="button" onClick={() => openEdit(cat)} className="text-left font-medium text-ink hover:text-primary">{cat.label}</button>
+                                                    <button type="button" onClick={() => openEdit(cat)} className="inline-flex min-h-8 items-center text-left font-medium text-ink hover:text-primary">{cat.label}</button>
                                                     {cat.description && <p className="line-clamp-1 text-xs text-admin-muted">{cat.description}</p>}
                                                 </div>
                                             </div>
@@ -253,8 +253,8 @@ export default function AdminCategoriesPage() {
                         )}
                     </div>
                     <div>
-                        <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description</label>
-                        <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="w-full px-4 py-3 border border-line rounded-lg" />
+                        <label htmlFor="category-description" className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description</label>
+                        <textarea id="category-description" maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="w-full px-4 py-3 border border-line rounded-lg" />
                     </div>
                     <Input label="Position in the menu (1 is first)" kind="integer" type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
                     <label className="flex items-center gap-2 text-sm">

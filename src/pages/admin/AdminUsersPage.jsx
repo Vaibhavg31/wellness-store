@@ -492,17 +492,17 @@ export default function AdminUsersPage() {
                                     <th className="p-4 font-medium text-admin-muted">Contact</th>
                                     <th className="p-4 font-medium text-admin-muted">Phone</th>
                                     <th className="p-4 font-medium text-admin-muted">
-                                        <button type="button" onClick={() => toggleSort('orderCount')} className="inline-flex items-center gap-1 hover:text-ink">
+                                        <button type="button" onClick={() => toggleSort('orderCount')} className="inline-flex min-h-8 items-center gap-1 hover:text-ink">
                                             Orders <ArrowUpDown size={12} />
                                         </button>
                                     </th>
                                     <th className="p-4 font-medium text-admin-muted">
-                                        <button type="button" onClick={() => toggleSort('totalSpent')} className="inline-flex items-center gap-1 hover:text-ink">
+                                        <button type="button" onClick={() => toggleSort('totalSpent')} className="inline-flex min-h-8 items-center gap-1 hover:text-ink">
                                             Spent <ArrowUpDown size={12} />
                                         </button>
                                     </th>
                                     <th className="p-4 font-medium text-admin-muted">
-                                        <button type="button" onClick={() => toggleSort('createdAt')} className="inline-flex items-center gap-1 hover:text-ink">
+                                        <button type="button" onClick={() => toggleSort('createdAt')} className="inline-flex min-h-8 items-center gap-1 hover:text-ink">
                                             Joined <ArrowUpDown size={12} />
                                         </button>
                                     </th>
@@ -566,7 +566,7 @@ export default function AdminUsersPage() {
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); openUserDetail(user); }}
-                                                className="text-primary hover:text-primary-hover text-xs font-medium inline-flex items-center gap-0.5"
+                                                className="min-h-9 px-1 text-primary hover:text-primary-hover text-xs font-medium inline-flex items-center gap-0.5"
                                             >
                                                 View <ChevronRight size={14} />
                                             </button>

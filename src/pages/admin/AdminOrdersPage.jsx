@@ -315,7 +315,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                         <option value="">Choose a reason…</option>
                         {(reasons?.cancel ?? []).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                     </select>
-                    <textarea value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} rows={2} maxLength={500} placeholder="Note (required for Other)" className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
+                    <textarea value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} rows={2} maxLength={500} placeholder="Note (required for Other)" aria-label="Cancellation note" className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
                     <div className="flex gap-2">
                         <Button size="sm" variant="outline" onClick={() => setCancelOpen(false)} disabled={updating}>Keep order</Button>
                         <Button size="sm" onClick={confirmCancel} disabled={updating} className="normal-case tracking-normal">{updating ? 'Cancelling…' : 'Confirm cancel'}</Button>
@@ -345,7 +345,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                     <p className="text-xs text-admin-muted mt-2">Asked {order.returnRequestedAt ? formatOrderDate(order.returnRequestedAt) : ''}</p>
                     {['requested', 'approved'].includes(order.returnStatus) && (
                         <div className="mt-3 space-y-2">
-                            <textarea value={returnNote} onChange={(e) => setReturnNote(e.target.value)} rows={2} maxLength={500} placeholder={order.returnStatus === 'requested' ? 'Message to the customer (needed to decline)' : 'Note (optional)'} className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
+                            <textarea value={returnNote} onChange={(e) => setReturnNote(e.target.value)} rows={2} maxLength={500} placeholder={order.returnStatus === 'requested' ? 'Message to the customer (needed to decline)' : 'Note (optional)'} aria-label="Note about the return" className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
                             <div className="flex flex-wrap gap-2">
                                 {order.returnStatus === 'requested' && <Button size="sm" disabled={updating} onClick={() => answerReturn('approve')} className="normal-case tracking-normal">Approve return</Button>}
                                 {order.returnStatus === 'requested' && <Button size="sm" variant="outline" disabled={updating} onClick={() => answerReturn('reject')} className="normal-case tracking-normal text-danger border-danger/30">Decline</Button>}
@@ -397,6 +397,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                     value={order.status}
                     disabled={updating}
                     onChange={(e) => (e.target.value === 'cancelled' ? setCancelOpen(true) : updateStatus(e.target.value))}
+                    aria-label="Order status"
                     className="w-full text-sm border border-admin-border rounded-lg px-3 py-2.5 bg-admin-surface"
                 >
                     {!ADMIN_STATUS_OPTIONS.some((s) => s.value === order.status) && (
@@ -863,14 +864,14 @@ export default function AdminOrdersPage() {
                                     <th className="p-4 font-medium text-admin-muted">Customer</th>
                                     <th className="p-4 font-medium text-admin-muted">Items</th>
                                     <th className="p-4 font-medium text-admin-muted">
-                                        <button type="button" onClick={() => toggleSort('total')} className="inline-flex items-center gap-1 hover:text-ink">
+                                        <button type="button" onClick={() => toggleSort('total')} className="inline-flex min-h-8 items-center gap-1 hover:text-ink">
                                             Total <ArrowUpDown size={12} />
                                         </button>
                                     </th>
                                     <th className="p-4 font-medium text-admin-muted">Payment</th>
                                     <th className="p-4 font-medium text-admin-muted">Status</th>
                                     <th className="p-4 font-medium text-admin-muted">
-                                        <button type="button" onClick={() => toggleSort('createdAt')} className="inline-flex items-center gap-1 hover:text-ink">
+                                        <button type="button" onClick={() => toggleSort('createdAt')} className="inline-flex min-h-8 items-center gap-1 hover:text-ink">
                                             Date <ArrowUpDown size={12} />
                                         </button>
                                     </th>

@@ -300,8 +300,10 @@ export default function AdminBundlesPage() {
                     <Input label="Bundle Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Complete Wellness Kit" />
                     <Input label="Subtitle (optional)" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Frequently Bought Together" />
                     <div>
-                        <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description (optional)</label>
+                        <label htmlFor="bundle-description" className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description (optional)</label>
                         <textarea
+                            id="bundle-description"
+                            maxLength={5000}
                             value={form.description}
                             onChange={(e) => setForm({ ...form, description: e.target.value })}
                             rows={2}

@@ -67,13 +67,14 @@ export function ConcernsEditor({ extras, onChange, adminToken }) {
     return (
         <div className="space-y-3">
             {list.map((c, i) => (
-                <div key={`${c.slug || c.label}-${i}`} className={rowClass}>
+                <div key={i} className={rowClass}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-4 accent-primary" checked={c.enabled !== false} onChange={(e) => patch(i, { enabled: e.target.checked })} /> {c.enabled !== false ? 'Showing' : 'Hidden'}</label>
                         <RowTools index={i} count={list.length} onMove={(a, b) => set(move(list, a, b))} onRemove={() => set(list.filter((_, x) => x !== i))} />
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <AdminField label="Name"><Input value={c.label} maxLength={40} onChange={(e) => patch(i, { label: e.target.value, slug: concernSlug(e.target.value) })} /></AdminField>
+                        <AdminField label="Name">{/* The web address is made from the name only while the concern is new: renaming one must not break its link or the products ticked for it. */}
+                        <Input value={c.label} maxLength={40} onChange={(e) => patch(i, { label: e.target.value, ...(c.fresh || !c.slug ? { fresh: true, slug: concernSlug(e.target.value) } : {}) })} /></AdminField>
                         <AdminField label="Keywords" hint="Products with these words (or ticked for this concern on the product page) appear on its page."><Input value={c.search} maxLength={160} placeholder="digest, gut, aloe" onChange={(e) => patch(i, { search: e.target.value })} /></AdminField>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
@@ -86,7 +87,7 @@ export function ConcernsEditor({ extras, onChange, adminToken }) {
                     </div>
                 </div>
             ))}
-            {list.length < 24 && <Button variant="outline" size="sm" onClick={() => set([...list, { label: '', slug: '', search: '', icon: 'leaf', image: '', enabled: true }])}><Plus size={14} /> Add a concern</Button>}
+            {list.length < 24 && <Button variant="outline" size="sm" onClick={() => set([...list, { label: '', slug: '', search: '', icon: 'leaf', image: '', enabled: true, fresh: true }])}><Plus size={14} /> Add a concern</Button>}
             <div><button type="button" onClick={() => { if (confirm('Go back to the starting list of 14? Your edits to this list are lost.')) set([]); }} className="text-xs text-admin-muted underline">Reset to the starting list</button></div>
         </div>
     );

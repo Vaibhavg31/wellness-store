@@ -74,7 +74,7 @@ export function ImageUploadField({ value, onChange, adminToken, label = 'Image',
                     />
                 )}
                 <div className="flex-1 space-y-2">
-                    <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="Image URL or upload" />
+                    <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="Image URL or upload" aria-label="Picture address" />
                     <label className="inline-flex items-center gap-2 text-xs text-primary cursor-pointer hover:text-primary-hover">
                         <Upload size={14} />
                         {uploading ? 'Uploading...' : 'Upload image'}
@@ -318,13 +318,15 @@ export function StringListEditor({ items = [], onChange, placeholder = 'New item
     return (
         <div className="space-y-2">
             {items.map((item, i) => (
-                <div key={`${i}-${item.slice(0, 24)}`} className="flex gap-2 items-center">
+                // Keyed by place, not by text: a key that changed with the text rebuilt the box after every letter typed.
+                <div key={i} className="flex gap-2 items-center">
                     <GripVertical size={14} className="text-admin-muted/40 flex-shrink-0" />
                     <Input
                         value={item}
                         onChange={(e) => update(i, e.target.value)}
                         onBlur={() => handleBlur(i)}
                         placeholder={placeholder}
+                        aria-label={`Item ${i + 1}`}
                         className="flex-1"
                     />
                     <button
