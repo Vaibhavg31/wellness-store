@@ -15,6 +15,7 @@ import BirthdayGreeting from '@/components/layout/BirthdayGreeting';
 import RouteTracker from '@/components/layout/RouteTracker';
 import { PREVIEW_PATH } from '@/utils/productPreview';
 import PageLoader from '@/components/layout/PageLoader';
+import ErrorBoundary from '@/components/layout/ErrorBoundary';
 import RouteGroup from '@/components/layout/RouteGroup';
 import { installRoutePrefetch, pageLoaders } from '@/utils/routeLoaders';
 import MainLayout from '@/layouts/MainLayout';
@@ -156,6 +157,7 @@ export default function App() {
                                         <RouteTracker />
                                         <AnnouncementPopup />
                                         <BirthdayGreeting />
+                                        <ErrorBoundary>
                                         <Suspense fallback={<PageLoader fullscreen />}>
                                         <RouteGroup>
                                         <Routes>
@@ -186,6 +188,7 @@ export default function App() {
                                         </Routes>
                                         </RouteGroup>
                                         </Suspense>
+                                        </ErrorBoundary>
                                         {/* Last in DOM order so the skip link stays the first keyboard tab stop */}
                                         <WhatsAppButton />
                                     </ToastProvider>

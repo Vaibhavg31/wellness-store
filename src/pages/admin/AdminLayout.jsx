@@ -5,6 +5,7 @@ import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import { loginUrl } from '@/utils/authRedirect';
 import { Suspense } from 'react';
 import PageLoader from '@/components/layout/PageLoader';
+import ErrorBoundary from '@/components/layout/ErrorBoundary';
 import PageTransition from '@/components/layout/PageTransition';
 import Logo from '@/components/ui/Logo';
 import Drawer from '@/components/ui/Drawer';
@@ -109,9 +110,11 @@ export default function AdminLayout() {
                 </header>
 
                 <div className="max-w-[1440px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8">
-                    <Suspense fallback={<PageLoader />}>
-                        <PageTransition />
-                    </Suspense>
+                    <ErrorBoundary>
+                        <Suspense fallback={<PageLoader />}>
+                            <PageTransition />
+                        </Suspense>
+                    </ErrorBoundary>
                 </div>
             </main>
         </div>

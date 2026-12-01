@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import PageLoader from '@/components/layout/PageLoader';
+import ErrorBoundary from '@/components/layout/ErrorBoundary';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -21,9 +22,11 @@ export default function MainLayout() {
             <Header />
             <CartDrawer />
             <main id="main" className="min-h-[100dvh] flex-1">
-                <Suspense fallback={<PageLoader />}>
-                    <PageTransition />
-                </Suspense>
+                <ErrorBoundary>
+                    <Suspense fallback={<PageLoader />}>
+                        <PageTransition />
+                    </Suspense>
+                </ErrorBoundary>
             </main>
             <Footer />
             <OfferTab />
