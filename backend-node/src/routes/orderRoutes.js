@@ -329,7 +329,8 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
         if (!bundleId && qty > (offerId ? 18 : 9)) throw new HttpError(`You can order up to 9 of one item. Please lower the quantity.`, 400);
 
         const product = await products.getPublicById(productId);
-        if (!product) throw new HttpError(`Product unavailable: ${productId}`, 400);
+        // Said to the shopper, so it names the item as their bag did, never an internal id.
+        if (!product) throw new HttpError(`${typeof line.title === 'string' && line.title.trim() ? `"${line.title.trim().slice(0, 120)}"` : 'An item in your bag'} is no longer available. Please remove it from your bag and try again.`, 400);
 
         const title = product.title || '';
 

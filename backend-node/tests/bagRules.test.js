@@ -99,6 +99,13 @@ test('lines that share one shelf are checked against it together', async () => {
     assert.equal(ok.status, 200, JSON.stringify(ok.body));
 });
 
+test('a product that has gone is named the way the bag named it, without internal ids', async () => {
+    await refused([{ productId: 'hidden', title: 'Rose Water', quantity: 1 }], /^"Rose Water" is no longer available/);
+    const r = await quote([{ productId: 'prod-internal-123', quantity: 1 }]);
+    assert.match(r.body.error, /^An item in your bag is no longer available/);
+    assert.doesNotMatch(r.body.error, /prod-internal/);
+});
+
 test('a bag with an absurd number of lines is refused', async () => {
     await refused(Array(101).fill({ productId: 'a', quantity: 1 }), /too many items/);
 });
