@@ -474,6 +474,10 @@ export default function AdminProductFormPage() {
             setError('Please enter the MRP (a number greater than 0).');
             return;
         }
+        if (!optional.variants && price > originalPrice) {
+            setError('The selling price cannot be higher than the MRP. Lower the price or raise the MRP.');
+            return;
+        }
         if (!Number.isFinite(stock) || stock < 0) {
             setError('Please enter a valid stock quantity (0 or more).');
             return;
@@ -490,6 +494,10 @@ export default function AdminProductFormPage() {
                 }
                 if (!Number.isFinite(Number(v.price)) || Number(v.price) <= 0) {
                     setError(`Enter a valid price for "${v.label}".`);
+                    return;
+                }
+                if (Number(v.originalPrice) > 0 && Number(v.price) > Number(v.originalPrice)) {
+                    setError(`The price of "${v.label}" cannot be higher than its MRP.`);
                     return;
                 }
                 if (!Number.isFinite(Number(v.stock)) || Number(v.stock) < 0) {

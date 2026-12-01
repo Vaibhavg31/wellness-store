@@ -52,6 +52,17 @@ function validateProduct(body, creating) {
     }
 }
 
+/** Goods may not be sold above the printed MRP. (An MRP of 0 or none means it was not given.) */
+function assertNotAboveMrp(price, mrp, what) {
+    if (Number(mrp) > 0 && Number(price) > Number(mrp)) throw new HttpError(`${what} cannot be higher than its MRP`, 400);
+}
+
+/** Checks the base price and each pack size that is being saved; `saved` supplies the side that is not being changed. */
+function assertPricesWithinMrp(body, saved = {}) {
+    if ('price' in body || 'originalPrice' in body) assertNotAboveMrp(body.price ?? saved.price, body.originalPrice ?? saved.originalPrice, 'The selling price');
+    for (const v of Array.isArray(body.variants) ? body.variants : []) assertNotAboveMrp(v.price, v.originalPrice, `The price of "${v.label}"`);
+}
+
 /** A product may be saved as a hidden draft without a price, but never shown to shoppers until it has one. */
 function assertPriceBeforePublish(published, price, variants) {
     if (!published) return;
@@ -85,6 +96,7 @@ router.post('/products', asyncRoute(async (req, res) => {
     requireAdmin(req);
     const body = req.body || {};
     validateProduct(body, true);
+    assertPricesWithinMrp(body);
     assertPriceBeforePublish(body.isPublished ?? true, body.price, body.variants);
 
     const now = new Date().toISOString();
@@ -93,7 +105,8 @@ router.post('/products', asyncRoute(async (req, res) => {
         title: body.title,
         price: Number(body.price),
         originalPrice: Number(body.originalPrice),
-        discount: ProductRepository.calcDiscount(Number(body.price), Number(body.originalPrice), body.discount !== undefined ? Number(body.discount) : null),
+        // Always worked out from the two prices, so a "% off" label cannot claim a saving that is not there.
+        discount: ProductRepository.calcDiscount(Number(body.price), Number(body.originalPrice)),
         category: body.category,
         tags: body.tags ?? [],
         rating: Number(body.rating ?? 0),
@@ -151,11 +164,12 @@ router.put('/products/:id', asyncRoute(async (req, res) => {
     const changes = Object.fromEntries(Object.entries(body).filter(([k]) => allowed.includes(k)));
     if ('variants' in changes && !Array.isArray(changes.variants)) delete changes.variants;
     validateProduct(changes, false);
+    assertPricesWithinMrp(changes, product);
 
     const price = Number(changes.price ?? product.price);
     const originalPrice = Number(changes.originalPrice ?? product.originalPrice);
     assertPriceBeforePublish(changes.isPublished ?? product.isPublished, price, changes.variants ?? product.variants);
-    changes.discount = ProductRepository.calcDiscount(price, originalPrice, body.discount !== undefined ? Number(body.discount) : null);
+    changes.discount = ProductRepository.calcDiscount(price, originalPrice);
     changes.updatedAt = new Date().toISOString();
 
     const updated = await repo.update(req.params.id, changes);

@@ -251,7 +251,7 @@ export class ProductRepository extends BaseRepository {
                     v.image ? v.image : null,
                     price,
                     original,
-                    ProductRepository.calcDiscount(price, original, v.discount !== undefined ? Number(v.discount) : null),
+                    ProductRepository.calcDiscount(price, original),
                     Number.parseInt(v.stock ?? 0, 10),
                     v.sku ?? null,
                     v.isDefault ? 1 : 0,
