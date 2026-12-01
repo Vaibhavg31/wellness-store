@@ -4,6 +4,7 @@ import { requireCustomer, requireAdmin, optionalCustomer } from '../lib/auth.js'
 import { asyncRoute, sendJson, sendError, sendCsv, HttpError } from '../lib/response.js';
 import { generateId } from '../lib/db.js';
 import { checkRateLimit } from '../lib/rateLimiter.js';
+import { earlierOrderId, oneAtATime, rememberOrder } from '../lib/orderGate.js';
 import { exportTablePdf } from '../lib/exportHelper.js';
 import { revenueForOrder } from '../lib/orderRevenue.js';
 import * as addressBookHelper from '../lib/addressBookHelper.js';
@@ -1166,27 +1167,11 @@ router.post('/orders/quote', asyncRoute(async (req, res) => {
     sendJson(res, quoteView(await priceBag(body, userId, { phone: String(body.phone || '') })));
 }, 'Failed to price your bag'));
 
-router.post('/orders', asyncRoute(async (req, res) => {
-    const payload = await requireCustomer(req);
-    const body = req.body || {};
-    // The shopper can see this (a bag emptied in another tab), so it is said in their words.
-    if (!Array.isArray(body.items) || body.items.length === 0) return sendError(res, 'Your bag is empty', 400);
-
-    const payment = String(body.payment || 'cod').toLowerCase();
-    if (!['cod', 'razorpay'].includes(payment)) return sendError(res, 'Invalid payment method', 400);
-
-    // A delivery address is mandatory: the storefront form enforces it, but the server must too (an order with no
-    // address, phone or PIN code can never be delivered).
-    const shippingInput = body.shipping && typeof body.shipping === 'object' && !Array.isArray(body.shipping) ? body.shipping : {};
-    const addressErrors = validateAddress(shippingInput);
-    if (String(shippingInput.phone || '').replace(/\D/g, '').length < 10) addressErrors.phone = 'Enter a valid 10-digit mobile number';
-    const firstAddressError = Object.values(addressErrors)[0];
-    if (firstAddressError) return sendError(res, firstAddressError, 400);
-
-    const shipping = body.shipping && typeof body.shipping === 'object' ? body.shipping : {};
-    // The receipt and every status update go to this address, so a mistyped one is refused before anything is reserved.
-    const customerEmail = String(body.customerEmail || shipping.email || payload.email || '').trim();
-    if (customerEmail && !isValidEmail(customerEmail)) return sendError(res, 'Enter a valid email address', 400);
+/**
+ * Prices the bag, reserves the coupon and stock, and saves a website order. Returns { created } or { refusal: { status, body } };
+ * a refused bag or coupon throws. Callers run it one at a time for requests that could claim the same thing (lib/orderGate.js).
+ */
+async function saveWebsiteOrder({ body, payload, payment, shipping, customerEmail }) {
     // The delivery number counts too: a first-order coupon is not given again to a new account that delivers to a number which has ordered before.
     const bag = await priceBag(body, payload.userId || '', { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || '') });
     await validatePaymentMethod(payment, bag.items);
@@ -1199,7 +1184,7 @@ router.post('/orders', asyncRoute(async (req, res) => {
     // is shown the new figures and asked to confirm, instead of being charged an amount they never saw.
     const expected = Number(body.expectedTotal);
     if (body.expectedTotal !== undefined && body.expectedTotal !== null && Number.isFinite(expected) && Math.abs(expected - total) >= 0.01) {
-        return res.status(409).json({ error: `A price in your bag has changed. The total is now ₹${new Intl.NumberFormat('en-IN').format(total)}. Please check your bag and place the order again.`, code: 'PRICE_CHANGED', quote: quoteView(bag) });
+        return { refusal: { status: 409, body: { error: `A price in your bag has changed. The total is now ₹${new Intl.NumberFormat('en-IN').format(total)}. Please check your bag and place the order again.`, code: 'PRICE_CHANGED', quote: quoteView(bag) } } };
     }
 
     // Reserve coupon usage atomically BEFORE touching stock, closes the race where two
@@ -1245,7 +1230,7 @@ router.post('/orders', asyncRoute(async (req, res) => {
             await restoreStockItems(items);
             if (couponRecord) await couponService.releaseUsage(String(couponRecord.id));
             console.error(`[payments] could not start a Razorpay order for ${orderId}: ${err.message}`);
-            return sendError(res, 'We could not start the online payment just now. Please try again, or choose Cash on Delivery.', 502);
+            return { refusal: { status: 502, body: { error: 'We could not start the online payment just now. Please try again, or choose Cash on Delivery.' } } };
         }
     }
 
@@ -1257,6 +1242,50 @@ router.post('/orders', asyncRoute(async (req, res) => {
         if (couponRecord) await couponService.releaseUsage(String(couponRecord.id));
         throw err;
     }
+    return { created };
+}
+
+router.post('/orders', asyncRoute(async (req, res) => {
+    const payload = await requireCustomer(req);
+    const body = req.body || {};
+    // The shopper can see this (a bag emptied in another tab), so it is said in their words.
+    if (!Array.isArray(body.items) || body.items.length === 0) return sendError(res, 'Your bag is empty', 400);
+
+    const payment = String(body.payment || 'cod').toLowerCase();
+    if (!['cod', 'razorpay'].includes(payment)) return sendError(res, 'Invalid payment method', 400);
+
+    // A delivery address is mandatory: the storefront form enforces it, but the server must too (an order with no
+    // address, phone or PIN code can never be delivered).
+    const shippingInput = body.shipping && typeof body.shipping === 'object' && !Array.isArray(body.shipping) ? body.shipping : {};
+    const addressErrors = validateAddress(shippingInput);
+    if (String(shippingInput.phone || '').replace(/\D/g, '').length < 10) addressErrors.phone = 'Enter a valid 10-digit mobile number';
+    const firstAddressError = Object.values(addressErrors)[0];
+    if (firstAddressError) return sendError(res, firstAddressError, 400);
+
+    const shipping = body.shipping && typeof body.shipping === 'object' ? body.shipping : {};
+    // The receipt and every status update go to this address, so a mistyped one is refused before anything is reserved.
+    const customerEmail = String(body.customerEmail || shipping.email || payload.email || '').trim();
+    if (customerEmail && !isValidEmail(customerEmail)) return sendError(res, 'Enter a valid email address', 400);
+    if (!(await checkRateLimit(`order-${payload.userId}`, 30, 600))) return sendError(res, 'Too many orders in a short time. Please wait a few minutes.', 429);
+
+    // The storefront names each checkout, so the same one sent twice (a double tap, a retry after the answer was lost)
+    // returns the order already made. The contents are compared too: a changed bag is a new order.
+    const checkoutKey = typeof body.checkoutRef === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(body.checkoutRef) ? `${payload.userId}:${body.checkoutRef}` : '';
+    const fingerprint = JSON.stringify([body.items, body.couponCode || '', payment, body.expectedTotal ?? null, shipping]);
+
+    // Requests that could claim the same coupon or the same "first order" take turns, until the order is saved.
+    const phone = String(shipping.phone || '').replace(/\D/g, '').slice(-10);
+    const outcome = await oneAtATime([`customer:${payload.userId}`, `phone:${phone}`, `mail:${customerEmail.toLowerCase()}`], async () => {
+        const earlierId = earlierOrderId(checkoutKey, fingerprint);
+        const earlier = earlierId ? await repo.getById(earlierId) : null;
+        if (earlier && earlier.status !== 'cancelled') return { repeat: earlier };
+        const saved = await saveWebsiteOrder({ body, payload, payment, shipping, customerEmail });
+        if (saved.created) rememberOrder(checkoutKey, fingerprint, saved.created.id);
+        return saved;
+    });
+    if (outcome.repeat) return sendJson(res, { ...customerView(outcome.repeat), ...(isAwaitingPayment(outcome.repeat) ? { razorpayKeyId: razorpay.publicKeyId() } : {}) });
+    if (outcome.refusal) return res.status(outcome.refusal.status).json(outcome.refusal.body);
+    const { created } = outcome;
 
     // Best-effort convenience sync, must never turn a successfully placed order into a failure response.
     try {

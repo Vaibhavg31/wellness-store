@@ -375,9 +375,10 @@ export class OrderRepository extends BaseRepository {
         return Number(row.orders) > 0 ? 'pending' : 'none';
     }
 
+    /** Real orders of this customer (for "returning customer" offers): not cancelled, and paid when it was to be paid online. */
     async countNonCancelledOrders(userId) {
         if (!userId) return 0;
-        const [rows] = await this.pool().query('SELECT COUNT(*) AS count FROM orders WHERE user_id = ? AND status != ?', [userId, 'cancelled']);
+        const [rows] = await this.pool().query(`SELECT COUNT(*) AS count FROM orders WHERE user_id = ? AND ${OrderRepository.USAGE_FILTER}`, [userId]);
         return Number(rows[0].count);
     }
 
@@ -489,9 +490,13 @@ export class OrderRepository extends BaseRepository {
         return Number(rows[0].count);
     }
 
-    async countUsagesOfCouponByUser(couponCode, userId, email) {
+    /**
+     * How often this customer holds the coupon. An online order still waiting for its payment holds it too, or several
+     * unpaid orders could each take a once-only coupon and all be paid. `paidOnly` leaves those waiting orders out.
+     */
+    async countUsagesOfCouponByUser(couponCode, userId, email, { paidOnly = false } = {}) {
         const normalizedEmail = email.toLowerCase().trim();
-        let sql = `SELECT COUNT(*) AS count FROM orders WHERE coupon_code = ? AND ${OrderRepository.USAGE_FILTER}`;
+        let sql = `SELECT COUNT(*) AS count FROM orders WHERE coupon_code = ? AND ${paidOnly ? OrderRepository.USAGE_FILTER : "status != 'cancelled'"}`;
         const params = [couponCode];
 
         if (userId && normalizedEmail) {

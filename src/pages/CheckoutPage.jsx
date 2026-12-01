@@ -8,6 +8,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { formatPrice } from '@/utils/formatPrice';
 import { imageUrl, api, ApiError } from '@/services/api';
 import { payForOrder } from '@/utils/razorpay';
+import { checkoutRefFor, forgetCheckoutRef } from '@/utils/checkoutRef';
 import { useIntegrations } from '@/hooks/useIntegrations';
 import { isAwaitingPayment, paymentDeadline, shortOrderId } from '@/constants/orders';
 import PaymentDue from '@/components/checkout/PaymentDue';
@@ -379,7 +380,7 @@ export default function CheckoutPage() {
             ? `${form.address.trim()}, ${form.landmark.trim()}`
             : form.address.trim();
 
-        const order = await api.post('/api/orders', {
+        const request = {
             items: orderLines(items),
             couponCode: couponCode || undefined,
             // What this page showed: the server refuses to charge a different total without asking again.
@@ -400,8 +401,10 @@ export default function CheckoutPage() {
                 pincode: form.pincode,
             },
             payment: form.payment,
-            analytics: getAnalyticsIds(),
-        }, token);
+        };
+        // Sent again after a lost answer (or tapped twice), the same checkout gets the same order back, not a second one.
+        const checkoutRef = checkoutRefFor(JSON.stringify(request));
+        const order = await api.post('/api/orders', { ...request, checkoutRef, analytics: getAnalyticsIds() }, token);
 
         const refreshUser = async () => {
             try {
@@ -422,6 +425,7 @@ export default function CheckoutPage() {
                 prefill: { name: form.name, email: form.email, phone: normalizePhone(form.phone) },
             });
             if (result.status === 'paid') {
+                forgetCheckoutRef();
                 setPlaced(result.order);
                 clearCart();
                 await refreshUser();
@@ -432,6 +436,7 @@ export default function CheckoutPage() {
             return;
         }
 
+        forgetCheckoutRef();
         setPlaced(order);
         clearCart();
         await refreshUser();
@@ -446,6 +451,7 @@ export default function CheckoutPage() {
     }, [items]);
 
     const finishPaid = useCallback(async (order, fromBag = true) => {
+        forgetCheckoutRef();
         setPendingPay(null);
         setResumable(null);
         setPlaced(order);

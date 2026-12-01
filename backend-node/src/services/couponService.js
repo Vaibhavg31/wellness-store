@@ -199,8 +199,11 @@ export class CouponService {
         if (userId) {
             const maxPerUser = Number(coupon.maxUsesPerUser || 0);
             if (maxPerUser > 0) {
-                const userUses = await this.countUserUses(coupon.code || '', userId);
-                if (userUses >= maxPerUser) return 'You have already used this coupon';
+                if ((await this.countUserUses(coupon.code || '', userId)) >= maxPerUser) {
+                    return (await this.countUserUses(coupon.code || '', userId, { paidOnly: true })) >= maxPerUser
+                        ? 'You have already used this coupon'
+                        : 'You have already used this coupon on an order that is waiting for payment. Pay for that order, or cancel it to use the coupon again.';
+                }
             }
         }
 
@@ -252,8 +255,8 @@ export class CouponService {
         return null;
     }
 
-    async countUserUses(code, userId) {
-        return this.orders.countUsagesOfCouponByUser(CouponService.normalizeCode(code), userId, '');
+    async countUserUses(code, userId, options) {
+        return this.orders.countUsagesOfCouponByUser(CouponService.normalizeCode(code), userId, '', options);
     }
 
     successMessage(coupon, breakdown) {
