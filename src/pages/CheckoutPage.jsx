@@ -619,8 +619,8 @@ export default function CheckoutPage() {
                         </div>
                     )}
                     <div className="flex flex-col gap-3 sm:flex-row">
-                        <Button variant="outline" className="flex-1" to={`/orders/${pendingOrder.id}`}>View order {shortOrderId(pendingOrder.id)}</Button>
-                        {!stillWaiting && <Button className="flex-1" onClick={() => setPendingPay(null)}>Back to checkout</Button>}
+                        <Button variant="outline" className="sm:flex-1" to={`/orders/${pendingOrder.id}`}>View order {shortOrderId(pendingOrder.id)}</Button>
+                        {!stillWaiting && <Button className="sm:flex-1" onClick={() => setPendingPay(null)}>Back to checkout</Button>}
                     </div>
                 </div>
             </div>

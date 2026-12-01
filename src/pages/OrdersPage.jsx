@@ -71,7 +71,7 @@ function OrderCard({ order }) {
             <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
                 <p className="text-caption text-muted">{paymentLabel(order)}</p>
                 <div className="flex items-center gap-4">
-                    <button type="button" onClick={buyAgain} className="relative z-10 inline-flex items-center gap-1.5 text-small font-medium text-primary hover:underline"><RotateCcw size={14} aria-hidden="true" /> Buy again</button>
+                    <button type="button" onClick={buyAgain} className="relative z-10 inline-flex min-h-10 items-center gap-1.5 text-small font-medium text-primary hover:underline"><RotateCcw size={14} aria-hidden="true" /> Buy again</button>
                     <span className="inline-flex items-center gap-1 text-small font-medium text-primary">Track <ChevronRight size={16} aria-hidden="true" /></span>
                 </div>
             </div>

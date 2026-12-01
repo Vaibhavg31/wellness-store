@@ -203,7 +203,7 @@ export default function OrderDetailPage() {
                     <section className={card} aria-labelledby="order-items">
                         <div className="mb-4 flex items-center justify-between gap-3">
                             <h2 id="order-items" className="font-sans text-h4">Items</h2>
-                            <button type="button" onClick={buyAgain} className="inline-flex items-center gap-1.5 text-small font-medium text-primary hover:underline"><RotateCcw size={14} aria-hidden="true" /> Buy again</button>
+                            <button type="button" onClick={buyAgain} className="inline-flex min-h-10 items-center gap-1.5 text-small font-medium text-primary hover:underline"><RotateCcw size={14} aria-hidden="true" /> Buy again</button>
                         </div>
                         <OrderLineItems items={order.items} />
                         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-small">
@@ -234,9 +234,9 @@ export default function OrderDetailPage() {
                 )}
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                    <Button to="/shop" className="w-full flex-1">Continue shopping</Button>
-                    {whatsappOn && <Button href={getWhatsAppUrl(`Hi, I have a question about my order ${order.id}`)} target="_blank" rel="noopener noreferrer" variant="outline" className="flex-1"><MessageCircle size={16} aria-hidden="true" /> Need help?</Button>}
-                    <Button variant="outline" className="flex-1" onClick={() => openInvoice(order, content)}><FileText size={16} aria-hidden="true" /> Invoice</Button>
+                    <Button to="/shop" className="w-full sm:flex-1">Continue shopping</Button>
+                    {whatsappOn && <Button href={getWhatsAppUrl(`Hi, I have a question about my order ${order.id}`)} target="_blank" rel="noopener noreferrer" variant="outline" className="sm:flex-1"><MessageCircle size={16} aria-hidden="true" /> Need help?</Button>}
+                    <Button variant="outline" className="sm:flex-1" onClick={() => openInvoice(order, content)}><FileText size={16} aria-hidden="true" /> Invoice</Button>
                 </div>
             </div>
             <OrderReasonDialog mode={dialog || 'cancel'} order={order} token={token} isOpen={Boolean(dialog)} onClose={() => setDialog(null)} onDone={setOrder} showToast={showToast} />

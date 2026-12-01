@@ -8,7 +8,7 @@
  * back best match first. The long description counts only for whole words, never for fragments.
  */
 
-const WEIGHT = { title: 10, tag: 7, category: 6, ingredient: 5, feature: 3, description: 1.5 };
+const WEIGHT = { title: 10, tag: 7, category: 6, sku: 6, ingredient: 5, feature: 3, description: 1.5 };
 
 /** Lower-case, drop accents and punctuation: "Men’s Wellness!" → "mens wellness". */
 export function normalize(text) {
@@ -57,6 +57,8 @@ function indexFor(product, categoryLabel) {
         { weight: WEIGHT.tag, list: (product.tags ?? []).flatMap(words) },
         { weight: WEIGHT.category, list: [...words(categoryLabel), ...words(product.category)] },
         { weight: WEIGHT.ingredient, list: (product.ingredients ?? []).flatMap((i) => words(i.name)) },
+        // A product code (SKU), typed with or without its dashes.
+        { weight: WEIGHT.sku, list: (product.variants ?? []).flatMap((v) => [...words(v.sku), normalize(v.sku).replace(/ /g, '')].filter(Boolean)) },
         { weight: WEIGHT.feature, list: (product.features ?? []).flatMap(words) },
         { weight: WEIGHT.description, list: words(product.description), wholeWordOnly: true },
     ];
@@ -89,7 +91,8 @@ function scoreToken(token, index) {
  */
 export function searchProducts(products, query, { categories = [] } = {}) {
     const tokens = words(query);
-    if (tokens.length === 0) return products;
+    // Nothing typed shows everything; something typed that holds no letter or number (only signs) matches nothing.
+    if (tokens.length === 0) return String(query ?? '').trim() ? [] : products;
     const labels = new Map(categories.map((c) => [c.slug, c.label]));
 
     const scored = [];

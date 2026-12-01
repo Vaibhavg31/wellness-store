@@ -197,7 +197,7 @@ export default function LoginPage() {
                 {panel === 'signup' && <Input label="Confirm password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" />}
                 {panel === 'signin' && (
                     <div className="flex items-center justify-between text-small">
-                        <label className="flex cursor-pointer items-center gap-2 text-muted">
+                        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-muted">
                             <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="size-4 rounded border-line-strong accent-primary" />
                             Remember me
                         </label>

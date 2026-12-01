@@ -167,8 +167,8 @@ export default function SavedAddresses() {
                     {addresses.map((addr) => (
                         <div key={addr.id} className={`bg-canvas rounded-2xl p-5 border ${addr.isDefault ? 'border-primary/30' : 'border-line/40'}`}>
                             <div className="flex items-start justify-between gap-2 mb-2">
-                                <div>
-                                    <p className="font-medium text-ink flex items-center gap-2">
+                                <div className="min-w-0">
+                                    <p className="font-medium text-ink flex flex-wrap items-center gap-2">
                                         {addr.label || 'Address'}
                                         {addr.isDefault && (
                                             <span className="text-[10px] uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Default</span>
@@ -182,18 +182,18 @@ export default function SavedAddresses() {
                                         {addr.phone ? ` · ${addr.phone}` : ''}
                                     </p>
                                 </div>
-                                <div className="flex gap-1">
-                                    <button type="button" onClick={() => openEdit(addr)} className="p-2 text-muted hover:text-primary" aria-label="Edit">
+                                <div className="flex shrink-0 gap-1">
+                                    <button type="button" onClick={() => openEdit(addr)} className="grid size-10 place-items-center rounded-full text-muted hover:text-primary" aria-label={`Edit ${addr.label || 'saved'} address`}>
                                         <Pencil size={14} />
                                     </button>
-                                    <button type="button" onClick={() => remove(addr.id)} className="p-2 text-muted hover:text-danger" aria-label="Delete">
+                                    <button type="button" onClick={() => remove(addr.id)} className="grid size-10 place-items-center rounded-full text-muted hover:text-danger" aria-label={`Delete ${addr.label || 'saved'} address`}>
                                         <Trash2 size={14} />
                                     </button>
                                 </div>
                             </div>
                             <p className="text-sm text-ink leading-relaxed">{formatIndianAddress(addr)}</p>
                             {!addr.isDefault && (
-                                <button type="button" onClick={() => setDefault(addr.id)} className="mt-3 text-xs text-primary hover:text-primary-hover inline-flex items-center gap-1">
+                                <button type="button" onClick={() => setDefault(addr.id)} className="mt-1 min-h-10 text-xs text-primary hover:text-primary-hover inline-flex items-center gap-1">
                                     <Star size={12} /> Set as default
                                 </button>
                             )}
