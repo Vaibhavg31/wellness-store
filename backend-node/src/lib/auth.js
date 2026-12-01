@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
 import { HttpError } from './response.js';
 import { UserRepository } from '../repositories/userRepository.js';
 import { isAccountTokenValid, isSuperEmail } from './adminAccounts.js';
@@ -8,8 +9,19 @@ import { isAccountTokenValid, isSuperEmail } from './adminAccounts.js';
  * backend/lib/Auth.php, so tokens are interchangeable between the two
  * backends during the migration.
  */
+const EXAMPLE_SECRET = 'chikit-dev-secret-change-in-production';
+let temporary = null;
+
 function secret() {
-    return process.env.JWT_SECRET || 'chikit-dev-secret-change-in-production';
+    const set = process.env.JWT_SECRET;
+    if (set && set !== EXAMPLE_SECRET) return set;
+    if (process.env.APP_ENV === 'development') return set || EXAMPLE_SECRET;
+    // The example value is public, so anyone could sign themselves in with it. Never use it on a real server.
+    if (!temporary) {
+        temporary = crypto.randomBytes(48).toString('hex');
+        console.error('[auth] JWT_SECRET is not set: using a temporary one. Everyone is signed out at each restart until it is set.');
+    }
+    return temporary;
 }
 
 const EXPIRY_SECONDS = { '24h': 86400, '7d': 604800 };

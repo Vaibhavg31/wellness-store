@@ -5,6 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { requireAdmin, requireCustomer } from '../lib/auth.js';
 import { asyncRoute, sendJson, sendError } from '../lib/response.js';
+import { checkRateLimit } from '../lib/rateLimiter.js';
 import { uploadsDirPath } from '../lib/db.js';
 import sharp from 'sharp';
 import { processImage } from '../lib/imageProcessor.js';
@@ -23,6 +24,34 @@ const MAX_REVIEW_IMAGE_SIZE = 3 * 1024 * 1024;
 const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_SIZE, files: 10 } });
 const reviewImageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_REVIEW_IMAGE_SIZE, files: MAX_REVIEW_IMAGES } });
 const videoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_VIDEO_SIZE, files: 1 } });
+
+/** Who may upload is checked before the file is read into memory. */
+const allow = (check) => async (req, res, next) => {
+    try {
+        req.uploader = await check(req);
+        next();
+    } catch (err) {
+        sendError(res, err.statusCode ? err.message : 'Could not upload', err.statusCode || 500);
+    }
+};
+
+/** Runs multer and says in words why it refused a file. */
+const receive = (middleware, limit) => (req, res, next) => middleware(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') return sendError(res, `That file is too large. The limit is ${limit / (1024 * 1024)} MB.`, 413);
+    if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') return sendError(res, 'Too many files at once. Please send fewer.', 400);
+    return next(err);
+});
+
+/** A customer's review photos: a handful of uploads an hour is plenty, and keeps the disk from being filled. */
+const reviewAllowance = async (req, res, next) => {
+    try {
+        if (!(await checkRateLimit(`review-photos-${req.uploader.userId}`, 30, 3600))) return sendError(res, 'Too many photo uploads. Please try again in a little while.', 429);
+        return next();
+    } catch (err) {
+        return next(err);
+    }
+};
 
 function extOf(filename) {
     return path.extname(filename).replace('.', '').toLowerCase();
@@ -75,15 +104,13 @@ async function saveImageFile(file) {
     return url;
 }
 
-router.post('/upload', imageUpload.single('image'), asyncRoute(async (req, res) => {
-    requireAdmin(req);
+router.post('/upload', allow(requireAdmin), receive(imageUpload.single('image'), MAX_SIZE), asyncRoute(async (req, res) => {
     if (!req.file) return sendError(res, 'No image uploaded', 400);
     const url = await saveImageFile(req.file);
     sendJson(res, { url });
 }, 'Failed to upload image'));
 
-router.post('/upload/multiple', imageUpload.array('images', 10), asyncRoute(async (req, res) => {
-    requireAdmin(req);
+router.post('/upload/multiple', allow(requireAdmin), receive(imageUpload.array('images', 10), MAX_SIZE), asyncRoute(async (req, res) => {
     const files = req.files || [];
     if (files.length === 0) return sendError(res, 'No images uploaded', 400);
     if (files.length > 10) return sendError(res, 'Maximum 10 images allowed', 400);
@@ -93,8 +120,7 @@ router.post('/upload/multiple', imageUpload.array('images', 10), asyncRoute(asyn
     sendJson(res, { urls });
 }, 'Failed to upload images'));
 
-router.post('/upload/review-images', reviewImageUpload.array('images', MAX_REVIEW_IMAGES), asyncRoute(async (req, res) => {
-    await requireCustomer(req);
+router.post('/upload/review-images', allow(requireCustomer), reviewAllowance, receive(reviewImageUpload.array('images', MAX_REVIEW_IMAGES), MAX_REVIEW_IMAGE_SIZE), asyncRoute(async (req, res) => {
     const files = req.files || [];
     if (files.length === 0) return sendError(res, 'No images uploaded', 400);
     if (files.length > MAX_REVIEW_IMAGES) return sendError(res, `Maximum ${MAX_REVIEW_IMAGES} photos per review`, 400);
@@ -107,8 +133,7 @@ router.post('/upload/review-images', reviewImageUpload.array('images', MAX_REVIE
     sendJson(res, { urls });
 }, 'Failed to upload review images'));
 
-router.post('/upload/video', videoUpload.single('video'), asyncRoute(async (req, res) => {
-    requireAdmin(req);
+router.post('/upload/video', allow(requireAdmin), receive(videoUpload.single('video'), MAX_VIDEO_SIZE), asyncRoute(async (req, res) => {
     const file = req.file;
     if (!file) return sendError(res, 'No video uploaded', 400);
     if (file.size > MAX_VIDEO_SIZE) return sendError(res, `Video too large (max ${Math.floor(MAX_VIDEO_SIZE / (1024 * 1024))}MB). Trim or compress it and try again.`, 400);
