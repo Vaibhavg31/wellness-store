@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { corsMiddleware } from './lib/cors.js';
+import { httpsOnly } from './lib/secureTransport.js';
 import { sendError } from './lib/response.js';
 import { requireAdmin } from './lib/auth.js';
 import { uploadsDirPath } from './lib/db.js';
@@ -45,8 +46,11 @@ export function createApp() {
         res.set('X-Content-Type-Options', 'nosniff');
         res.set('X-Frame-Options', 'SAMEORIGIN');
         res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        // Kept to rules that cannot break a payment or sign-in window: no framing, no plug-ins, no rewritten base address.
+        res.set('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
         next();
     });
+    app.use(httpsOnly());
     // The HTTPS proxy sits in front of this process on a private address. Trusting only private addresses means req.ip is
     // the visitor's real address, so per-visitor limits (spins, logins, offers) count each person on their own instead of
     // lumping everyone behind the proxy together, and a visitor on the open internet cannot fake it with a header.
