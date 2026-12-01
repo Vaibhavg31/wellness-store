@@ -76,6 +76,11 @@ function frontendUrl() {
     return String(process.env.FRONTEND_URL || 'http://localhost:5173').trim().replace(/\/$/, '');
 }
 
+/** Link times are stored as UTC without a zone; read them as UTC whatever the server's own clock zone is. */
+const utcMillis = (dbTime) => Date.parse(`${String(dbTime ?? '').replace(' ', 'T')}Z`);
+
+const BAD_VERIFY_LINK = 'This verification link is invalid or has expired. If you have already confirmed your email, just sign in.';
+
 async function createVerificationToken(email) {
     const token = crypto.randomBytes(32).toString('hex');
     const hash = crypto.createHash('sha256').update(token).digest('hex');
@@ -287,8 +292,7 @@ router.post('/auth/reset-password', asyncRoute(async (req, res) => {
     const row = rows[0];
     if (!row) return sendError(res, 'Invalid or expired reset link', 400);
 
-    const expires = new Date(row.expires_at).getTime();
-    if (expires && expires < Date.now()) return sendError(res, 'Reset link has expired. Request a new one.', 400);
+    if (!(utcMillis(row.expires_at) > Date.now())) return sendError(res, 'Reset link has expired. Request a new one.', 400);
 
     const user = await repo.findByEmail(email);
     if (!user) return sendError(res, 'Account not found', 404);
@@ -314,25 +318,24 @@ router.post('/auth/verify-email', asyncRoute(async (req, res) => {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !token) return sendError(res, 'Invalid verification link', 400);
 
+    if (!(await checkRateLimit(`verify-email-${clientIp(req)}`, 20, 900))) return sendError(res, 'Too many attempts. Try again later.', 429);
+
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     const pool = getPool();
     const [rows] = await pool.query('SELECT * FROM email_verification_tokens WHERE email = ? AND token_hash = ? LIMIT 1', [email, tokenHash]);
     const row = rows[0];
 
-    if (!row) {
-        const user = await repo.findByEmail(email);
-        if (user && isEmailVerified(user)) return completeEmailVerificationLogin(res, user, 'Email already verified. You are signed in.');
-        return sendError(res, 'Invalid or expired verification link', 400);
-    }
-
-    const expires = new Date(row.expires_at).getTime();
-    if (expires && expires < Date.now()) return sendError(res, 'Verification link has expired. Request a new one from your account.', 400);
+    // Only the link that was emailed signs anyone in. Without it there is no way to know who is asking, so every address
+    // gets the same answer, whether it has an account (verified or not) or none.
+    if (!row) return sendError(res, BAD_VERIFY_LINK, 400);
+    if (!(utcMillis(row.expires_at) > Date.now())) return sendError(res, 'Verification link has expired. Request a new one from your account.', 400);
 
     if (!(await markUserEmailVerified(email))) return sendError(res, 'Account not found', 404);
     await pool.query('DELETE FROM email_verification_tokens WHERE email = ?', [email]);
 
     const user = await repo.findByEmail(email);
     if (!user) return sendError(res, 'Account not found', 404);
+    if (user.isBlocked) return sendError(res, 'Your account has been blocked. Please contact support.', 403);
 
     await completeEmailVerificationLogin(res, user, 'Email verified successfully. You are now signed in.');
 }, 'Failed to verify email'));
