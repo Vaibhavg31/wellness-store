@@ -50,7 +50,7 @@ export default function CountField({ value, min = 1, max = 99, onCommit, limitMe
                     e.currentTarget.blur();
                 }
             }}
-            className={cn('w-10 min-w-0 cursor-text rounded-md border border-transparent bg-transparent p-0 text-center font-semibold tabular-nums hover:border-primary/30 focus:border-primary focus:bg-white focus:outline-none', className)}
+            className={cn('w-10 min-w-0 cursor-text rounded-md border border-transparent bg-transparent p-0 text-center font-semibold tabular-nums hover:border-primary/30 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/40', className)}
         />
     );
 }

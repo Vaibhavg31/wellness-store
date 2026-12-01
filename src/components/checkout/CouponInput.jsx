@@ -108,7 +108,7 @@ export default function CouponInput({ compact = false }) {
                     aria-label="Coupon code"
                     autoCapitalize="characters"
                     autoComplete="off"
-                    className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 py-2.5 font-mono text-sm uppercase tracking-wider focus:border-primary focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 py-2.5 font-mono text-sm uppercase tracking-wider focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
                 <Button
                     type="button"
