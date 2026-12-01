@@ -27,7 +27,7 @@ export default function LoginPage() {
     const [searchParams] = useSearchParams();
     const redirectTo = getSafeRedirect(searchParams.get('redirect'));
     const isCheckoutLogin = redirectTo === '/checkout';
-    const isAdminAccess = redirectTo === ADMIN_PATH;
+    const isAdminAccess = redirectTo === ADMIN_PATH || redirectTo.startsWith(`${ADMIN_PATH}/`);
 
     const { loginWithEmail, registerWithEmail, isAuthenticated, isAdmin, adminLogin } = useAuth();
     const { welcomeUser } = useCustomerSession();
@@ -49,12 +49,16 @@ export default function LoginPage() {
 
     useEffect(() => {
         if (isAdmin) navigate(ADMIN_PATH, { replace: true });
-        else if (isAuthenticated) navigate(redirectTo, { replace: true });
-    }, [isAdmin, isAuthenticated, navigate, redirectTo]);
+        // A signed-in shopper asking for the studio stays here to sign in as the team: the studio would send them straight back.
+        else if (isAuthenticated && !isAdminAccess) navigate(redirectTo, { replace: true });
+    }, [isAdmin, isAuthenticated, isAdminAccess, navigate, redirectTo]);
 
     const goAfterLogin = (role, adminRedirect, userName) => {
         if (role === 'admin') {
             navigate(adminRedirect || ADMIN_PATH, { replace: true });
+        } else if (isAdminAccess) {
+            setError('This account cannot open the Studio. Sign in with a shop admin account.');
+            setLoading(false);
         } else {
             welcomeUser(userName);
             navigate(redirectTo, { replace: true });
@@ -138,7 +142,7 @@ export default function LoginPage() {
     const panelCopy = isAdminAccess
         ? {
             heading: <>Run the store<br />from one <span className="text-primary italic">Studio</span></>,
-            body: `Sign in with your admin Google account to manage products, orders, and storefront content for ${BRAND_NAME}.`,
+            body: `Sign in with your ${googleSignInEnabled ? 'admin Google account' : 'studio account'} to manage products, orders, and storefront content for ${BRAND_NAME}.`,
         }
         : isCheckoutLogin
             ? {
@@ -291,7 +295,7 @@ export default function LoginPage() {
                 {isAdminAccess ? (
                     <div className="text-center">
                         <h1 className="text-h2">Studio access</h1>
-                        <p className="mt-2 text-small text-muted">{`Sign in with your admin Google account to open ${BRAND_NAME} Studio`}</p>
+                        <p className="mt-2 text-small text-muted">{`Sign in with your ${googleSignInEnabled ? 'admin Google account' : 'studio username and password'} to open ${BRAND_NAME} Studio`}</p>
                     </div>
                 ) : (
                     <>
