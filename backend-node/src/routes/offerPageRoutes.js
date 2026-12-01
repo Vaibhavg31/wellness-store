@@ -7,7 +7,10 @@ import { OfferRepository, OFFER_KINDS } from '../repositories/offerRepository.js
 const router = Router();
 const repo = new OfferRepository();
 
-function validate(body, { creating }) {
+/** `current` is the saved offer when editing, so changing one field is checked against the rest of the offer. */
+function validate(body, { creating, current = null }) {
+    const offer = { ...current, ...body };
+    const rulesChange = creating || ['kind', 'price', 'pickCount', 'productIds'].some((key) => key in body);
     if (creating || 'title' in body) {
         if (!String(body.title ?? '').trim()) throw new HttpError('Give the offer page a title', 400);
     }
@@ -15,15 +18,14 @@ function validate(body, { creating }) {
         if (!OFFER_KINDS.includes(body.kind)) throw new HttpError('Choose what kind of offer this is', 400);
     }
     if ('title' in body) assertText(body.title, 'Title', 255, { required: true });
-    if ('startsAt' in body || 'endsAt' in body) assertDateRange(body.startsAt, body.endsAt, { startLabel: 'Start date', endLabel: 'End date' });
-    const kind = body.kind;
-    if (kind === 'mix_match' && (creating || 'price' in body)) {
-        if (!(Number(body.price) > 0)) throw new HttpError('A "pick any" offer needs the price for the whole box', 400);
-        if (!Number.isInteger(Number(body.price))) throw new HttpError('The box price must be in whole rupees (no paise)', 400);
+    if ('startsAt' in body || 'endsAt' in body) assertDateRange(offer.startsAt, offer.endsAt, { startLabel: 'Start date', endLabel: 'End date' });
+    if (rulesChange && offer.kind === 'mix_match') {
+        if (!(Number(offer.price) > 0)) throw new HttpError('A "pick any" offer needs the price for the whole box', 400);
+        if (!Number.isInteger(Number(offer.price))) throw new HttpError('The box price must be in whole rupees (no paise)', 400);
+        // A number outside the range used to be changed without a word.
+        if ('pickCount' in body) assertWhole(body.pickCount, 'Products in a box', { min: 1, max: 10 });
     }
-    // A number outside the range used to be changed without a word.
-    if (kind === 'mix_match' && 'pickCount' in body) assertWhole(body.pickCount, 'Products in a box', { min: 1, max: 10 });
-    if (kind === 'bogo' && (creating || 'productIds' in body) && !(body.productIds ?? []).length) {
+    if (rulesChange && offer.kind === 'bogo' && !(offer.productIds ?? []).length) {
         throw new HttpError('Add at least one product to a "buy 1 get 1" offer', 400);
     }
 }
@@ -54,7 +56,9 @@ router.post('/offers', asyncRoute(async (req, res) => {
 router.put('/offers/:id', asyncRoute(async (req, res) => {
     requireAdmin(req);
     const body = req.body || {};
-    validate(body, { creating: false });
+    const current = await repo.getById(req.params.id);
+    if (!current) return sendError(res, 'Offer not found', 404);
+    validate(body, { creating: false, current });
     const updated = await repo.updateOffer(req.params.id, body);
     if (!updated) return sendError(res, 'Offer not found', 404);
     sendJson(res, updated);

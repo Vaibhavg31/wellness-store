@@ -298,6 +298,12 @@ export class OrderRepository extends BaseRepository {
 
     // ── Domain methods ──────────────────────────────────────────────────
 
+    /** Every order. (The base version cannot be used: reading an order takes more queries, so it returned unfinished ones.) */
+    async getAll() {
+        const [rows] = await this.pool().query('SELECT * FROM orders');
+        return this.mapRowsBatched(rows);
+    }
+
     async findByRazorpayOrderId(razorpayOrderId) {
         if (!razorpayOrderId) return null;
         const [rows] = await this.pool().query('SELECT * FROM orders WHERE razorpay_order_id = ? LIMIT 1', [razorpayOrderId]);
@@ -415,9 +421,10 @@ export class OrderRepository extends BaseRepository {
         return this.mapRowsBatched(unique);
     }
 
-    async computeStatsForUser(userId, email) {
+    /** Order figures for one customer, from their orders (as returned by getForUser). */
+    static statsOf(orders) {
         const stats = { orderCount: 0, totalSpent: 0, deliveredCount: 0, lastOrderAt: '' };
-        for (const order of await this.getForUser(userId, email)) {
+        for (const order of orders) {
             stats.orderCount += 1;
             const status = order.status || '';
             if (!['cancelled', 'returned'].includes(status)) stats.totalSpent += Number(order.total || 0);

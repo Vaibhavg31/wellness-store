@@ -4,6 +4,7 @@ import { asyncRoute, sendJson, sendError, HttpError } from '../lib/response.js';
 import { generateId } from '../lib/db.js';
 import { CouponRepository } from '../repositories/couponRepository.js';
 import { CouponService } from '../services/couponService.js';
+import { assertText } from '../lib/validate.js';
 
 const router = Router();
 const repo = new CouponRepository();
@@ -15,6 +16,9 @@ const service = new CouponService();
  */
 function assertValidCoupon(c) {
     if (!/^[A-Z0-9_-]{2,40}$/.test(c.code)) throw new HttpError('Coupon code must be 2-40 letters, numbers, dashes or underscores (no spaces)', 400);
+    assertText(c.title, 'Title', 255);
+    assertText(c.description, 'Description', 2000);
+    if (!Number.isInteger(c.minPreviousOrders) || c.minPreviousOrders > 1000) throw new HttpError('Past orders needed must be a whole number from 1 to 1000', 400);
     const money = (v, label) => { if (!Number.isFinite(v) || v < 0 || v > 10000000) throw new HttpError(`${label} must be a number from 0 to 10,000,000`, 400); };
     money(c.value, 'Discount value'); money(c.minOrderAmount, 'Minimum order'); money(c.maxDiscount, 'Maximum discount');
     const rupees = (v, label) => { if (!Number.isInteger(v)) throw new HttpError(`${label} must be in whole rupees (no paise)`, 400); };
@@ -88,8 +92,8 @@ router.post('/coupons', asyncRoute(async (req, res) => {
     const coupon = {
         id: generateId('coupon'),
         code,
-        title: String(body.title ?? code).trim(),
-        description: String(body.description ?? '').trim(),
+        title: body.title ?? code,
+        description: body.description ?? '',
         type,
         value: numberOf(body.value),
         minOrderAmount: numberOf(body.minOrderAmount),
@@ -110,6 +114,8 @@ router.post('/coupons', asyncRoute(async (req, res) => {
 
     if (type === 'free_delivery') coupon.value = 0;
     assertValidCoupon(coupon);
+    coupon.title = coupon.title.trim();
+    coupon.description = coupon.description.trim();
 
     sendJson(res, await repo.create(coupon), 201);
 }, 'Failed to create coupon'));

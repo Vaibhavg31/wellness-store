@@ -103,8 +103,8 @@ function sanitizeUser(user) {
 async function enrichUser(user) {
     const userId = String(user.id || '');
     const email = String(user.email || '');
-    const stats = await orderRepo.computeStatsForUser(userId, email);
     const orders = await orderRepo.getForUser(userId, email);
+    const stats = OrderRepository.statsOf(orders);
     const revenue = sumRevenue(orders);
 
     return sanitizeUser({
