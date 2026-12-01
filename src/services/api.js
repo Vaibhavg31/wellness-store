@@ -195,11 +195,14 @@ export const api = {
 };
 
 /**
- * Resolves an image path to a URL. Pass `width` to request a right-sized
- * rendition from the Unsplash CDN (other hosts are returned unchanged).
+ * Resolves an image path to a URL. Pass `width` (how wide the picture is shown, roughly) to get a right-sized copy: the
+ * bundled product pictures come in 240 and 600 pixel copies, and the Unsplash CDN resizes on request. Other pictures
+ * are returned unchanged.
  */
 export function imageUrl(path, width) {
     if (!path) return '';
+    const bundled = width && /^\/catalog\/products\/[a-z0-9]+-\d\.webp$/.test(path);
+    if (bundled && width <= 600) return path.replace(/\.webp$/, width <= 240 ? '-240.webp' : '-600.webp');
     // Bundled artwork (public/catalog, public/brand) is served by the storefront itself, not by the API host.
     if (path.startsWith('/catalog/') || path.startsWith('/brand/')) return path;
     if (path.startsWith('http')) {
