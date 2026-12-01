@@ -6,6 +6,7 @@ import { useDialog } from '@/hooks/useDialog';
 import { api } from '@/services/api';
 import { formatPrice, tidyRupees } from '@/utils/formatPrice';
 import { copyText } from '@/utils/copyText';
+import { EMAIL_HELP, isValidEmail } from '@/utils/fieldRules';
 
 const STORAGE_KEY = 'chikit-offer';
 
@@ -67,6 +68,7 @@ export default function OfferPanel({ offer, onClose, onUnlocked, preview = false
     const submit = async (event) => {
         event.preventDefault();
         setError('');
+        if (offer.requireEmail && !isValidEmail(email)) { setError(EMAIL_HELP); return; }
         setBusy(true);
         try {
             const unlocked = preview

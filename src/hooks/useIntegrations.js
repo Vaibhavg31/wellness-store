@@ -21,5 +21,8 @@ export function useIntegrations() {
         razorpayMode: fromServer.razorpay?.mode || (razorpayKeyId.startsWith('rzp_live_') ? 'live' : razorpayKeyId ? 'test' : null),
         googleClientId,
         googleReady: Boolean(googleClientId),
+        // Unknown (an older server, or settings not loaded yet) counts as set up, the usual case.
+        emailReady: fromServer.email?.ready !== false,
+        verifyByEmail: fromServer.signup?.emailLink !== false,
     };
 }

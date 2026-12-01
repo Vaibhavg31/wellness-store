@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShoppingBag, Shield, Truck, Leaf } from 'lucide-react';
 import GoogleSignInButton, { useGoogleSignIn } from '@/components/auth/GoogleSignInButton';
+import { useIntegrations } from '@/hooks/useIntegrations';
 import AuthShell from '@/components/auth/AuthShell';
 import AuthSlider from '@/components/auth/AuthSlider';
 import AuthPhone from '@/components/auth/AuthPhone';
@@ -32,6 +33,7 @@ export default function LoginPage() {
     const { loginWithEmail, registerWithEmail, isAuthenticated, isAdmin, adminLogin } = useAuth();
     const { welcomeUser } = useCustomerSession();
     const { configured: GOOGLE_ENABLED, enabled: googleSignInEnabled } = useGoogleSignIn();
+    const { verifyByEmail } = useIntegrations();
 
     const [mode, setMode] = useState('signin');
     const [error, setError] = useState('');
@@ -185,8 +187,8 @@ export default function LoginPage() {
                 {mode === panel ? <h1 className="text-h2">{panel === 'signin' ? (isCheckoutLogin ? 'Sign in to buy' : 'Sign in') : 'Create account'}</h1> : <p className="text-h2 font-display">{panel === 'signin' ? 'Sign in' : 'Create account'}</p>}
                 <p className="mt-2 text-small text-muted">
                     {panel === 'signup'
-                        ? 'Enter your details and we will email you a secure link to verify and sign in'
-                        : 'Use email and password, or continue with Google'}
+                        ? (verifyByEmail ? 'Enter your details and we will email you a secure link to verify and sign in' : 'Enter your details to create your account')
+                        : (googleSignInEnabled ? 'Use email and password, or continue with Google' : 'Use your email and password')}
                 </p>
             </div>
 
@@ -204,7 +206,7 @@ export default function LoginPage() {
                         <Link to="/forgot-password" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Forgot password?</Link>
                     </div>
                 )}
-                {panel === 'signup' && <p className="text-center text-caption text-muted">We&apos;ll send a magic link to verify your email. Click it to complete sign-in.</p>}
+                {panel === 'signup' && verifyByEmail && <p className="text-center text-caption text-muted">We&apos;ll send a link to confirm your email. Open it to finish signing up.</p>}
                 <Button size="lg" className="w-full" type="submit" loading={loading}>{panel === 'signin' ? 'Sign in with email' : 'Create account'}</Button>
             </form>
         </div>

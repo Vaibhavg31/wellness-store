@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { useToast } from '@/contexts/ToastContext';
 import { api } from '@/services/api';
+import { fieldProps } from '@/utils/fieldRules';
 
 export default function NewsletterSection() {
     const { content } = useSiteContent();
@@ -47,7 +48,7 @@ export default function NewsletterSection() {
                                 type="email"
                                 required
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                {...fieldProps({ kind: 'email', type: 'email' }, { onChange: (e) => setEmail(e.target.value) })}
                                 placeholder="Your email address"
                                 autoComplete="email"
                                 className="h-12 w-full min-w-0 rounded-full sm:flex-1 bg-surface px-5 text-body text-ink placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-primary/30"

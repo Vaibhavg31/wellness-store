@@ -7,6 +7,8 @@ import { SettingsRepository } from '../repositories/settingsRepository.js';
 import { googleClientId } from '../lib/servicesConfig.js';
 import { paymentWindowMinutes } from '../lib/onlinePayments.js';
 import * as razorpay from '../services/razorpayService.js';
+import { isAuthEmailEnabled } from '../services/emailService.js';
+import { shouldSkipEmailVerify } from './authRoutes.js';
 
 const router = Router();
 const repo = new SettingsRepository();
@@ -118,16 +120,19 @@ function assertValidSettings(c) {
  * key id to open Checkout and the Google client id to show the button. Putting new keys in config.json and restarting the server is
  * all it takes; the storefront does not have to be rebuilt. (The secrets never leave the server.)
  */
-function publicIntegrations() {
+async function publicIntegrations() {
     return {
         razorpay: { keyId: razorpay.publicKeyId(), mode: razorpay.keyMode() },
         google: { clientId: googleClientId() },
+        // So the sign-in pages only promise e-mails that can actually be sent.
+        email: { ready: await isAuthEmailEnabled() },
+        signup: { emailLink: !shouldSkipEmailVerify() },
     };
 }
 
 router.get('/settings', asyncRoute(async (req, res) => {
     // Deliberately not browser-cached, see backend/lib/Routes/SettingsRoutes.php for why.
-    sendJson(res, { ...(await repo.get()), integrations: publicIntegrations() });
+    sendJson(res, { ...(await repo.get()), integrations: await publicIntegrations() });
 }, 'Failed to fetch settings'));
 
 /** Admin: whether Razorpay and Google sign-in are connected, so the Settings page can say what is missing. No secrets. */

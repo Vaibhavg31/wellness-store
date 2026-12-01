@@ -10,6 +10,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useCategories } from '@/hooks/useApi';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { api } from '@/services/api';
+import { fieldProps } from '@/utils/fieldRules';
 import { hasInstagramUrl } from '@/utils/socialLinks';
 import { DEVELOPER_CREDIT, DEVELOPER_NAME, DEVELOPER_URL } from '@/constants';
 
@@ -54,7 +55,7 @@ function NewsletterForm() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                {...fieldProps({ kind: 'email', type: 'email' }, { onChange: (e) => setEmail(e.target.value) })}
                 placeholder="Your email"
                 autoComplete="email"
                 className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-small text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
