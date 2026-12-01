@@ -110,16 +110,27 @@ export function useBanners(target = null, productId = null) {
     return { banners, loading };
 }
 
+// The header, the footer and the page all list the categories: one request serves them for a minute, and a page opened
+// later starts with the list already drawn.
+let categoriesRequest = null;
+let categoriesFetchedAt = 0;
+let categoriesCache = null;
+const fetchCategories = () => {
+    if (!categoriesRequest || Date.now() - categoriesFetchedAt > 60_000) {
+        categoriesFetchedAt = Date.now();
+        categoriesRequest = api.get('/api/categories')
+            .then((data) => { categoriesCache = Array.isArray(data) ? data : []; return categoriesCache; })
+            .catch(() => { categoriesRequest = null; return categoriesCache ?? []; });
+    }
+    return categoriesRequest;
+};
+
 export function useCategories() {
-    const [categories, setCategories] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [categories, setCategories] = useState(() => categoriesCache ?? []);
+    const [loading, setLoading] = useState(() => categoriesCache === null);
     useEffect(() => {
         let cancelled = false;
-        api
-            .get('/api/categories')
-            .then((data) => { if (!cancelled) setCategories(data); })
-            .catch(() => { if (!cancelled) setCategories([]); })
-            .finally(() => { if (!cancelled) setLoading(false); });
+        fetchCategories().then((data) => { if (!cancelled) { setCategories(data); setLoading(false); } });
         return () => { cancelled = true; };
     }, []);
     return { categories, loading };
