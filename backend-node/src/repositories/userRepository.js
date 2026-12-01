@@ -1,5 +1,6 @@
 import { BaseRepository } from './base.js';
 import { generateId } from '../lib/db.js';
+import { filterFrom, filterTo } from '../lib/shopTime.js';
 
 /** Customer accounts, `users` + `user_addresses`. Mirrors UserRepository.php. */
 export class UserRepository extends BaseRepository {
@@ -173,15 +174,13 @@ export class UserRepository extends BaseRepository {
         }
 
         if (filters.from) {
-            const t = new Date(filters.from);
             sql += ' AND created_at >= ?';
-            params.push(Number.isNaN(t.getTime()) ? '1970-01-01 00:00:00' : t.toISOString().slice(0, 19).replace('T', ' '));
+            params.push(filterFrom(filters.from));
         }
 
         if (filters.to) {
-            const t = new Date(`${filters.to} 23:59:59`);
             sql += ' AND created_at <= ?';
-            params.push(Number.isNaN(t.getTime()) ? '9999-12-31 23:59:59' : t.toISOString().slice(0, 19).replace('T', ' '));
+            params.push(filterTo(filters.to));
         }
 
         const sortMap = { createdAt: 'created_at', lastLogin: 'last_login', email: 'email', name: 'name' };

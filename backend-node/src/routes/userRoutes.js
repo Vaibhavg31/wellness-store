@@ -6,6 +6,7 @@ import { validateAddress, normalizeAddress } from '../lib/addressHelper.js';
 import { MAX_ADDRESSES } from '../lib/addressBookHelper.js';
 import { sumRevenue } from '../lib/orderRevenue.js';
 import { exportTablePdf } from '../lib/exportHelper.js';
+import { indiaDateTime } from '../lib/shopTime.js';
 import { UserRepository } from '../repositories/userRepository.js';
 import { OrderRepository } from '../repositories/orderRepository.js';
 
@@ -210,15 +211,16 @@ router.get('/users/admin/export', asyncRoute(async (req, res) => {
     const format = String(req.query.format || 'csv').toLowerCase();
     if (!['csv', 'pdf'].includes(format)) return sendError(res, 'Invalid export format. Use csv or pdf.', 400);
 
+    // Dates are India time.
     const headers = ['User ID', 'Name', 'Email', 'Phone', 'Phone Verified', 'Phone Verified At', 'Joined', 'Last Login',
         'Blocked', 'Order Count', 'Total Spent', 'Revenue', 'Delivered Orders', 'Last Order At', 'Guest'];
 
     const rows = enriched.map((user) => [
         user.id || '', user.name || '', user.email || '', user.phone || '',
-        user.phoneVerified ? 'Yes' : 'No', user.phoneVerifiedAt || '',
-        user.createdAt || '', user.lastLogin || '', user.isBlocked ? 'Yes' : 'No',
+        user.phoneVerified ? 'Yes' : 'No', indiaDateTime(user.phoneVerifiedAt),
+        indiaDateTime(user.createdAt), indiaDateTime(user.lastLogin), user.isBlocked ? 'Yes' : 'No',
         String(user.orderCount || 0), String(user.totalSpent || 0), String(user.revenue || 0),
-        String(user.deliveredCount || 0), user.lastOrderAt || '', user.isGuest ? 'Yes' : 'No',
+        String(user.deliveredCount || 0), indiaDateTime(user.lastOrderAt), user.isGuest ? 'Yes' : 'No',
     ]);
 
     const from = filters.from || 'all';

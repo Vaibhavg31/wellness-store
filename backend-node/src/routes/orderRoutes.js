@@ -5,6 +5,7 @@ import { asyncRoute, sendJson, sendError, sendCsv, HttpError } from '../lib/resp
 import { generateId } from '../lib/db.js';
 import { checkRateLimit } from '../lib/rateLimiter.js';
 import { earlierOrderId, oneAtATime, rememberOrder } from '../lib/orderGate.js';
+import { indiaDateTime } from '../lib/shopTime.js';
 import { exportTablePdf } from '../lib/exportHelper.js';
 import { revenueForOrder } from '../lib/orderRevenue.js';
 import * as addressBookHelper from '../lib/addressBookHelper.js';
@@ -563,7 +564,7 @@ router.get('/orders/admin/export', asyncRoute(async (req, res) => {
     const format = String(req.query.format || 'csv').toLowerCase();
     if (!['csv', 'pdf'].includes(format)) return sendError(res, 'Invalid export format. Use csv or pdf.', 400);
 
-    const headers = ['Order ID', 'Date', 'Status', 'Source', 'Customer Name', 'Email', 'Phone', 'City', 'State',
+    const headers = ['Order ID', 'Date (India time)', 'Status', 'Source', 'Customer Name', 'Email', 'Phone', 'City', 'State',
         'Pincode', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery Fee', 'Total', 'Revenue', 'Payment',
         'Payment Status', 'Coupon', 'Tracking', 'Carrier', 'User ID', 'Cancel Reason', 'Return Status', 'Return Reason'];
 
@@ -571,7 +572,7 @@ router.get('/orders/admin/export', asyncRoute(async (req, res) => {
         const shipping = order.shipping || {};
         const itemTitles = (order.items || []).map((item) => `${item.title || 'Item'} x${item.quantity ?? 1}`);
         return [
-            order.id || '', order.createdAt || '', order.status || '', order.orderSource || 'website',
+            order.id || '', indiaDateTime(order.createdAt), order.status || '', order.orderSource || 'website',
             shipping.name || '', order.email || '', shipping.phone || '', shipping.city || '', shipping.state || '',
             shipping.pincode || '', shipping.address || '', itemTitles.join('; '),
             String(order.subtotal || 0), String(order.discountAmount || 0), String(order.deliveryFee || 0), String(order.total || 0),
