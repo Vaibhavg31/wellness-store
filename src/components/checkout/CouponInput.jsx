@@ -118,7 +118,7 @@ export default function CouponInput({ compact = false }) {
                     disabled={couponLoading || !input.trim()}
                     className="flex-shrink-0 px-4"
                 >
-                    {couponLoading ? <Loader2 size={14} className="animate-spin" /> : 'Apply'}
+                    {couponLoading ? <><Loader2 size={14} className="animate-spin" aria-hidden="true" /><span className="sr-only">Checking the code</span></> : 'Apply'}
                 </Button>
             </div>
             <p className="text-caption leading-snug text-muted">One coupon per order. Coupons work on regular-priced products, not on offer boxes, pairs or bundles.</p>
