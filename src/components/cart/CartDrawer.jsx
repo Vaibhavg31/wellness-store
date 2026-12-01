@@ -29,7 +29,7 @@ const lineKey = ({ product }) => `${product.id}-${product.variantId || ''}-${pro
 
 export default function CartDrawer() {
     const {
-        items, isDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart, removeOfferGroup, itemCount, subtotal, eligibleSubtotal, discountAmount,
+        items, isDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart, removeOfferGroup, removeBundleFromCart, itemCount, subtotal, eligibleSubtotal, discountAmount,
         showFreeDeliveryUpsell, amountUntilFreeDelivery, freeDeliveryProgress,
         couponCode, couponDetails, autoAppliedCoupon, applyCoupon, removeCoupon,
     } = useCart();
@@ -66,7 +66,7 @@ export default function CartDrawer() {
             ) : (
                 <div className="flex min-h-full flex-col">
                     <ul className="flex-1 divide-y divide-line">
-                        {items.map((item) => (
+                        {items.map((item, index) => (
                             <li key={lineKey(item)} className="flex gap-3 py-4 first:pt-0">
                                 <img src={imageUrl(item.product.images?.[0])} alt="" width="64" height="64" className="size-16 shrink-0 rounded-md bg-canvas-alt object-cover" />
                                 <div className="min-w-0 flex-1">
@@ -91,12 +91,18 @@ export default function CartDrawer() {
                                         <CartLinePrice product={item.product} quantity={item.quantity} className="text-small" />
                                     </div>
                                 </div>
-                                {!item.product.bundleId && (
+                                {/* A bundle or box goes as one set: its button says so. A bundle shows it on its first line only. */}
+                                {(!item.product.bundleId || items.findIndex((i) => i.product.bundleId === item.product.bundleId) === index) && (
                                     <button
                                         type="button"
-                                        onClick={() => (item.product.offerGroup ? removeOfferGroup(item.product.offerGroup) : removeFromCart(item.product.id, { variantId: item.product.variantId, offerId: item.product.offerId }))}
+                                        onClick={() => {
+                                            if (item.product.bundleId) removeBundleFromCart(item.product.bundleId);
+                                            else if (item.product.offerGroup) removeOfferGroup(item.product.offerGroup);
+                                            else removeFromCart(item.product.id, { variantId: item.product.variantId, offerId: item.product.offerId });
+                                        }}
                                         className="grid size-9 shrink-0 place-items-center self-start rounded-full text-muted hover:bg-danger-tint hover:text-danger"
-                                        aria-label={`Remove ${item.product.title}`}
+                                        aria-label={item.product.bundleId ? `Remove the whole bundle ${item.product.bundleTitle}` : item.product.offerGroup ? `Remove the whole box with ${item.product.title}` : `Remove ${item.product.title}`}
+                                        title={item.product.bundleId ? 'Remove the whole bundle' : item.product.offerGroup ? 'Remove the whole box' : undefined}
                                     >
                                         <Trash2 size={16} />
                                     </button>
