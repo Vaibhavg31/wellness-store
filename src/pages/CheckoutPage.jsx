@@ -629,7 +629,9 @@ export default function CheckoutPage() {
 
     const ctaLabel = loading
         ? (form.payment === 'razorpay' ? 'Opening Razorpay…' : 'Placing order…')
-        : phoneReady
+        // With mobile verification switched off nothing is verified, so the button always says what it does; a missing
+        // number is explained when it is pressed.
+        : phoneReady || skipPhoneVerify
             ? (form.payment === 'razorpay' ? 'Pay securely' : 'Place order')
             : 'Verify mobile & continue';
 
