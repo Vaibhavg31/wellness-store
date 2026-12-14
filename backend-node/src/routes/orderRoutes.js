@@ -1270,6 +1270,11 @@ router.post('/orders', asyncRoute(async (req, res) => {
     if (customerEmail && !isValidEmail(customerEmail)) return sendError(res, 'Enter a valid email address', 400);
     if (!(await checkRateLimit(`order-${payload.userId}`, 30, 600))) return sendError(res, 'Too many orders in a short time. Please wait a few minutes.', 429);
 
+    // A repeat only gets the earlier order back while that order is still the same attempt: waiting for its payment, or made
+    // moments ago (a double tap, a lost answer). Once it is paid, switched to cash or older, the same bag is a new order.
+    const RETRY_WINDOW_MS = 2 * 60 * 1000;
+    const isStillThatAttempt = (earlier) => isAwaitingPayment(earlier) || Date.now() - new Date(earlier.createdAt || 0).getTime() < RETRY_WINDOW_MS;
+
     // The storefront names each checkout, so the same one sent twice (a double tap, a retry after the answer was lost)
     // returns the order already made. The contents are compared too: a changed bag is a new order.
     const checkoutKey = typeof body.checkoutRef === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(body.checkoutRef) ? `${payload.userId}:${body.checkoutRef}` : '';
@@ -1280,7 +1285,7 @@ router.post('/orders', asyncRoute(async (req, res) => {
     const outcome = await oneAtATime([`customer:${payload.userId}`, `phone:${phone}`, `mail:${customerEmail.toLowerCase()}`], async () => {
         const earlierId = earlierOrderId(checkoutKey, fingerprint);
         const earlier = earlierId ? await repo.getById(earlierId) : null;
-        if (earlier && earlier.status !== 'cancelled') return { repeat: earlier };
+        if (earlier && earlier.status !== 'cancelled' && isStillThatAttempt(earlier)) return { repeat: earlier };
         const saved = await saveWebsiteOrder({ body, payload, payment, shipping, customerEmail });
         if (saved.created) rememberOrder(checkoutKey, fingerprint, saved.created.id);
         return saved;

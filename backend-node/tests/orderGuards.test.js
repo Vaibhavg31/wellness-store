@@ -113,6 +113,26 @@ test('a new checkout, another customer, or a cancelled order starts a new order'
     assert.equal(orders.length, 4);
 });
 
+test('the same bag ordered again after the first order was finished elsewhere is a new order, not the old one', async () => {
+    reset();
+    // Paid from My Orders (or switched to cash there) some time after checkout: the browser may still send the old checkout name.
+    const first = await place('u13', { checkoutRef: 'ref-cccc-1' });
+    assert.equal(first.status, 201);
+    orders[0].createdAt = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    orders[0].status = 'confirmed';
+    const again = await place('u13', { checkoutRef: 'ref-cccc-1' });
+    assert.equal(again.status, 201, JSON.stringify(again.body));
+    assert.notEqual(again.body.id, first.body.id);
+    assert.equal(orders.length, 2);
+    // An online order still waiting for its payment is returned, however long ago it was made (until its hold ends).
+    reset();
+    const online = await place('u14', { checkoutRef: 'ref-cccc-2' });
+    Object.assign(orders[0], { payment: 'razorpay', paymentStatus: 'pending', status: 'placed', createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString() });
+    const retry = await place('u14', { checkoutRef: 'ref-cccc-2' });
+    assert.equal(orders.length, 1, `${orders.length} orders, ${online.status} ${retry.status}`);
+    assert.equal(retry.body.id, online.body.id);
+});
+
 test('two different customers ordering together are not held up or mixed', async () => {
     reset();
     const results = await Promise.all([place('u9', { couponCode: 'ONCE' }), place('u10', { couponCode: 'ONCE', shipping: { name: 'Ravi Kumar', phone: '9123456780', address: '4 Park St', city: 'Pune', state: 'Maharashtra', pincode: '411001' } })]);

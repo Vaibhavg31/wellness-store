@@ -5,6 +5,7 @@ import { api } from '@/services/api';
 import { formatPrice } from '@/utils/formatPrice';
 import { payForOrder } from '@/utils/razorpay';
 import { getAnalyticsIds } from '@/utils/analytics';
+import { forgetCheckoutRef } from '@/utils/checkoutRef';
 import { paymentDeadline, shortOrderId } from '@/constants/orders';
 
 function useCountdown(deadline) {
@@ -63,7 +64,7 @@ export default function PaymentDue({ order, token, variant = 'order', codAllowed
 
     const tryAgain = () => run('pay', async () => {
         const result = await payForOrder({ order, token, prefill });
-        if (result.status === 'paid') return onPaid?.(result.order);
+        if (result.status === 'paid') { forgetCheckoutRef(); return onPaid?.(result.order); }
         if (result.status === 'refunded' || result.status === 'closed') {
             setError(result.message);
             return onChanged?.(result.order);
@@ -74,16 +75,17 @@ export default function PaymentDue({ order, token, variant = 'order', codAllowed
 
     const payOnDelivery = () => run('cod', async () => {
         const updated = await api.post(`/api/orders/${encodeURIComponent(order.id)}/pay-on-delivery`, { analytics: getAnalyticsIds() }, token);
-        if (updated.payment === 'cod' || updated.paymentStatus === 'paid') return onPaid?.(updated);
+        if (updated.payment === 'cod' || updated.paymentStatus === 'paid') { forgetCheckoutRef(); return onPaid?.(updated); }
         onChanged?.(updated);
     });
 
     const cancel = () => run('cancel', async () => {
         try {
             const updated = await api.post('/api/orders/cancel-pending', { orderId: order.id }, token);
+            forgetCheckoutRef();
             onCancelled?.(updated);
         } catch (err) {
-            if (err?.code === 'ALREADY_PAID' && err.order) return onPaid?.(err.order);
+            if (err?.code === 'ALREADY_PAID' && err.order) { forgetCheckoutRef(); return onPaid?.(err.order); }
             throw err;
         }
     });
