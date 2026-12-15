@@ -66,58 +66,6 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
 
     return (
         <div className={compact ? 'space-y-3 sm:space-y-4' : 'space-y-4'}>
-            <Textarea
-                label="Street address"
-                value={value.address}
-                onChange={(e) => update({ address: e.target.value })}
-                rows={2}
-                required
-                error={errors.address}
-                placeholder="House / Flat no., Building, Street, Area"
-                className="!resize-none !rounded-xl !px-4"
-            />
-
-            <Input
-                label="Landmark (optional)"
-                value={value.landmark || ''}
-                onChange={(e) => update({ landmark: e.target.value })}
-                placeholder="Near metro, mall, landmark, etc."
-                className={inputClass}
-            />
-
-            <div className={`grid gap-3 ${compact ? 'sm:grid-cols-2 sm:gap-4' : 'sm:grid-cols-2 gap-4'}`}>
-                <motion.div
-                    initial={false}
-                    animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    <Input kind="place"
-                        label="City / District"
-                        value={value.city}
-                        onChange={(e) => update({ city: e.target.value })}
-                        placeholder="e.g. Mumbai"
-                        required
-                        error={errors.city}
-                        className={inputClass}
-                    />
-                </motion.div>
-                <motion.div
-                    initial={false}
-                    animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    <Input kind="place"
-                        label="State"
-                        value={value.state || ''}
-                        onChange={(e) => update({ state: e.target.value })}
-                        placeholder="e.g. Maharashtra"
-                        required
-                        error={errors.state}
-                        className={inputClass}
-                    />
-                </motion.div>
-            </div>
-
             <div>
                 <Input kind="pincode"
                     label="PIN Code"
@@ -133,6 +81,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                         }
                     }}
                     placeholder="6-digit PIN"
+                    autoComplete="postal-code"
                     required
                     error={errors.pincode}
                     className={inputClass}
@@ -189,10 +138,62 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                     )}
                 </AnimatePresence>
                 <p className="mt-1.5 text-[11px] text-muted/80 leading-relaxed">
-                    {compact
-                        ? 'Enter PIN last to auto-fill city & state.'
-                        : 'Enter PIN last. We\'ll auto-fill city and state when possible.'}
+                    We fill in your city and state from the PIN.
                 </p>
+            </div>
+
+            <Textarea
+                label="Street address"
+                value={value.address}
+                onChange={(e) => update({ address: e.target.value })}
+                rows={2}
+                required
+                error={errors.address}
+                placeholder="House / Flat no., Building, Street, Area"
+                className="!resize-none !rounded-xl !px-4"
+            />
+
+            <Input
+                label="Landmark (optional)"
+                value={value.landmark || ''}
+                onChange={(e) => update({ landmark: e.target.value })}
+                placeholder="Near metro, mall, landmark, etc."
+                className={inputClass}
+            />
+
+            <div className={`grid gap-3 ${compact ? 'sm:grid-cols-2 sm:gap-4' : 'sm:grid-cols-2 gap-4'}`}>
+                <motion.div
+                    initial={false}
+                    animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    <Input kind="place"
+                        label="City / District"
+                        value={value.city}
+                        onChange={(e) => update({ city: e.target.value })}
+                        placeholder="e.g. Mumbai"
+                        autoComplete="address-level2"
+                        required
+                        error={errors.city}
+                        className={inputClass}
+                    />
+                </motion.div>
+                <motion.div
+                    initial={false}
+                    animate={{ opacity: lookupState === 'found' ? 1 : 0.9 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    <Input kind="place"
+                        label="State"
+                        value={value.state || ''}
+                        onChange={(e) => update({ state: e.target.value })}
+                        placeholder="e.g. Maharashtra"
+                        autoComplete="address-level1"
+                        required
+                        error={errors.state}
+                        className={inputClass}
+                    />
+                </motion.div>
             </div>
 
             {value.address.trim() && pincodeValid && value.city && (

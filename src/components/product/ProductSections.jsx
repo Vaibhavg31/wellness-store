@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, ChevronLeft, ChevronRight, ChevronDown, CircleHelp, Leaf } from 'lucide-react';
 import Marquee from '@/components/ui/Marquee';
 import { RIBBON_ICONS } from '@/components/home/FeatureRibbon';
@@ -123,9 +123,31 @@ export function ProductHighlights({ product }) {
     );
 }
 
+/**
+ * The videos whose own file is really there. A video saved in the admin with a file that is missing from the server would
+ * show as a dark tile that plays nothing, so a file that answers "not found" is left out (and a section with none left is not shown).
+ * Links to other sites are not checked, and a failed check for any other reason (offline, slow) keeps the video.
+ */
+function useVideosThatExist(videos) {
+    const [gone, setGone] = useState(() => new Set());
+    const key = videos.map((v) => v.videoUrl).join('|');
+    useEffect(() => {
+        let cancelled = false;
+        videos.filter((v) => v.videoUrl.startsWith('/') && !v.videoUrl.startsWith('//')).forEach((v) => {
+            fetch(imageUrl(v.videoUrl), { method: 'HEAD' })
+                .then((res) => { if (!cancelled && (res.status === 404 || res.status === 410)) setGone((prev) => new Set(prev).add(v.videoUrl)); })
+                .catch(() => {});
+        });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key]);
+    return useMemo(() => videos.filter((v) => !gone.has(v.videoUrl)), [videos, gone]);
+}
+
 /** Short videos about the product, reels style: a swipeable row of tall tiles, each opening full screen with sound. Uploaded or pasted in the admin. */
 export function ProductVideos({ product }) {
-    const videos = useMemo(() => (product.videos ?? []).filter((v) => v.url).map((v, i) => ({ id: `${product.id}-v${i}`, title: v.title, videoUrl: v.url, poster: v.poster })), [product]);
+    const listed = useMemo(() => (product.videos ?? []).filter((v) => v.url).map((v, i) => ({ id: `${product.id}-v${i}`, title: v.title, videoUrl: v.url, poster: v.poster })), [product]);
+    const videos = useVideosThatExist(listed);
     const [openIndex, setOpenIndex] = useState(null);
     const scroller = useRef(null);
     if (videos.length === 0) return null;

@@ -4,6 +4,9 @@ import GoogleSignInButton, { useGoogleSignIn } from '@/components/auth/GoogleSig
 import { ADMIN_PATH, SESSION_ENDED_MESSAGE, sessionHasEnded } from '@/contexts/AuthContext';
 import { ChevronLeft, Lock, MapPin, CreditCard, Smartphone } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { useSiteContent } from '@/contexts/SiteContentContext';
+import { useIntegrations } from '@/hooks/useIntegrations';
+import { DEV_SKIP_PHONE_VERIFY } from '@/hooks/useMsg91Otp';
 import { imageUrl } from '@/services/api';
 import Button from '@/components/ui/Button';
 import { loginUrl } from '@/utils/authRedirect';
@@ -14,11 +17,14 @@ import CouponInput from '@/components/checkout/CouponInput';
 import ActiveCoupons from '@/components/checkout/ActiveCoupons';
 import PriceBreakdown from '@/components/checkout/PriceBreakdown';
 
-const NEXT = [
-    { icon: Smartphone, text: 'Verify your mobile number once' },
-    { icon: MapPin, text: 'Add or pick your delivery address' },
-    { icon: CreditCard, text: 'Pay online or choose cash on delivery' },
-];
+/** The steps that really follow sign-in, from the shop's own switches: no mobile code step while mobile verification is off, and the payment line says what can actually be used. */
+function nextSteps({ otpOn, online, cod }) {
+    return [
+        otpOn && { icon: Smartphone, text: 'Verify your mobile number once' },
+        { icon: MapPin, text: 'Add or pick your delivery address' },
+        { icon: CreditCard, text: online && cod ? 'Pay online or choose cash on delivery' : online ? 'Pay securely online' : 'Pay cash on delivery' },
+    ].filter(Boolean);
+}
 
 /**
  * Checkout for someone who is not signed in yet: the whole order summary and price breakdown (items, coupon, delivery, total) are
@@ -27,6 +33,13 @@ const NEXT = [
  */
 export default function CheckoutLoginGate() {
     const { items, total } = useCart();
+    const { content } = useSiteContent();
+    const { razorpayReady } = useIntegrations();
+    const steps = nextSteps({
+        otpOn: !DEV_SKIP_PHONE_VERIFY && content.services?.otpEnabled !== false,
+        online: razorpayReady && content.payments?.onlinePaymentEnabled !== false && items.every((i) => i.product.onlinePaymentEnabled !== false),
+        cod: content.payments?.codEnabled !== false && items.every((i) => i.product.codEnabled !== false),
+    });
     const { enabled: googleEnabled } = useGoogleSignIn();
     const [googleError, setGoogleError] = useState('');
     const navigate = useNavigate();
@@ -92,7 +105,7 @@ export default function CheckoutLoginGate() {
                         <Button to={loginUrl('/checkout')} size="lg" variant={googleEnabled ? 'outline' : undefined} className={`${googleEnabled ? 'mt-3' : 'mt-6'} w-full sm:max-w-xs`}>{googleEnabled ? 'Sign in with email' : 'Sign in & continue'}</Button>
                         <p className="mt-5 text-caption font-semibold uppercase tracking-[0.14em] text-accent-ink">What happens next</p>
                         <ul className="mt-3 space-y-2.5">
-                            {NEXT.map(({ icon: Icon, text }) => (
+                            {steps.map(({ icon: Icon, text }) => (
                                 <li key={text} className="flex items-center gap-3 text-small text-ink">
                                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-tint text-primary"><Icon size={15} aria-hidden="true" /></span>
                                     {text}
