@@ -125,23 +125,25 @@ export function ProductHighlights({ product }) {
 
 /**
  * The videos whose own file is really there. A video saved in the admin with a file that is missing from the server would
- * show as a dark tile that plays nothing, so a file that answers "not found" is left out (and a section with none left is not shown).
- * Links to other sites are not checked, and a failed check for any other reason (offline, slow) keeps the video.
+ * show as a dark tile that plays nothing, so a video on this site is shown only once its file answers (nothing flashes up and
+ * then goes away), and a section with none left is not shown. Links to other sites are not checked, and a check that fails for
+ * any other reason (offline, slow) keeps the video.
  */
 function useVideosThatExist(videos) {
-    const [gone, setGone] = useState(() => new Set());
+    const [verdict, setVerdict] = useState({});
     const key = videos.map((v) => v.videoUrl).join('|');
+    const ownFile = (url) => url.startsWith('/') && !url.startsWith('//');
     useEffect(() => {
         let cancelled = false;
-        videos.filter((v) => v.videoUrl.startsWith('/') && !v.videoUrl.startsWith('//')).forEach((v) => {
+        videos.filter((v) => ownFile(v.videoUrl)).forEach((v) => {
             fetch(imageUrl(v.videoUrl), { method: 'HEAD' })
-                .then((res) => { if (!cancelled && (res.status === 404 || res.status === 410)) setGone((prev) => new Set(prev).add(v.videoUrl)); })
-                .catch(() => {});
+                .then((res) => !(res.status === 404 || res.status === 410), () => true)
+                .then((exists) => { if (!cancelled) setVerdict((prev) => ({ ...prev, [v.videoUrl]: exists })); });
         });
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
-    return useMemo(() => videos.filter((v) => !gone.has(v.videoUrl)), [videos, gone]);
+    return useMemo(() => videos.filter((v) => (ownFile(v.videoUrl) ? verdict[v.videoUrl] === true : true)), [videos, verdict]);
 }
 
 /** Short videos about the product, reels style: a swipeable row of tall tiles, each opening full screen with sound. Uploaded or pasted in the admin. */
