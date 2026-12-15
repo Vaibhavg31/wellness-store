@@ -141,8 +141,10 @@ function renderItemsTable(order, withHeading) {
         const qty = Number(item.quantity || 1);
         const price = formatInr(item.price || 0);
         const lineTotal = formatInr((Number(item.price) || 0) * qty);
-        const image = String(item.image || '').trim();
-        const imageCell = image
+        // Mail apps cannot load "/catalog/..." (they have no site to resolve it against), so a stored path becomes a full address.
+        const stored = String(item.image || '').trim();
+        const image = stored.startsWith('/') && !stored.startsWith('//') ? `${frontendUrl()}${stored}` : stored;
+        const imageCell = /^(https?:)?\/\//i.test(image)
             ? `<img src="${esc(image)}" alt="" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#f3ece3;">`
             : '<div style="width:56px;height:56px;border-radius:8px;background:#f3ece3;"></div>';
 
