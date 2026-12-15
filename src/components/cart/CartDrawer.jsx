@@ -60,12 +60,19 @@ export default function CartDrawer() {
             onClose={closeCartDrawer}
             title="Your bag"
             subtitle={itemCount > 0 ? `${itemCount} item${itemCount === 1 ? '' : 's'}` : undefined}
+            flush
         >
             {items.length === 0 ? (
-                <EmptyState icon={ShoppingBag} title="Your bag is empty" description="Add something Ayurvedic to get started." actionLabel="Browse products" actionHref="/shop" />
+                <div className="h-full overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
+                    <EmptyState icon={ShoppingBag} title="Your bag is empty" description="Add something Ayurvedic to get started." actionLabel="Browse products" actionHref="/shop" />
+                </div>
             ) : (
-                <div className="flex min-h-full flex-col">
-                    <ul className="flex-1 divide-y divide-line">
+                // Two stacked parts: the list scrolls, the totals and Checkout do not scroll at all. (They used to be a sticky footer
+                // inside the scrolling list; a sticky footer stops at the list's padding, so a strip of the next product showed below
+                // the Checkout button while scrolling.)
+                <div className="flex h-full min-h-0 flex-col">
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
+                    <ul className="divide-y divide-line">
                         {items.map((item, index) => (
                             <li key={lineKey(item)} className="flex gap-3 py-4 first:pt-0">
                                 <img src={imageUrl(item.product.images?.[0])} alt="" width="64" height="64" className="size-16 shrink-0 rounded-md bg-canvas-alt object-cover" />
@@ -110,9 +117,10 @@ export default function CartDrawer() {
                             </li>
                         ))}
                     </ul>
+                    </div>
 
-                    {/* Pinned to the bottom of the drawer so Checkout stays in reach on short screens (landscape, small phones). */}
-                    <div className="sticky bottom-0 -mx-5 -mb-5 mt-4 space-y-4 border-t border-line bg-surface px-5 pb-5 pt-4 safe-area-pb sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+                    {/* Always at the bottom of the drawer so Checkout stays in reach. On a very short screen (landscape) it scrolls on its own instead of squeezing the list away. */}
+                    <div className="max-h-[60dvh] shrink-0 space-y-4 overflow-y-auto overscroll-contain border-t border-line bg-surface px-5 pb-5 pt-4 safe-area-pb sm:px-6 sm:pb-6">
                         {couponCode ? (
                             <div className="flex items-center justify-between gap-2 rounded-lg bg-success-tint px-3 py-2.5">
                                 <span className="flex min-w-0 items-center gap-2 text-caption text-ink">

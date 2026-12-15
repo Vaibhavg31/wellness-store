@@ -401,7 +401,7 @@ export default function AdminBundlesPage() {
                         Published (visible to customers)
                     </label>
 
-                    <div className="sticky bottom-0 pt-4 pb-2 bg-canvas border-t border-admin-border -mx-5 px-5 sm:-mx-6 sm:px-6 mt-6">
+                    <div className="sticky -bottom-5 sm:-bottom-6 pt-4 pb-2 bg-canvas border-t border-admin-border -mx-5 px-5 sm:-mx-6 sm:px-6 mt-6">
                         <Button variant="turmeric" className="w-full" onClick={handleSave} disabled={saving}>
                             {saving ? 'Saving…' : editing ? 'Update Bundle' : 'Create Bundle'}
                         </Button>

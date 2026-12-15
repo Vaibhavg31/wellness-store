@@ -246,7 +246,7 @@ export default function AdminOffersPage() {
                     <Input label="Order in the menu (smaller first)" kind="integer" type="number" value={form.sortOrder} onChange={(e) => set({ sortOrder: e.target.value })} />
                     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isEnabled} onChange={(e) => set({ isEnabled: e.target.checked })} /> Live on the store (within its dates)</label>
 
-                    <div className="sticky bottom-0 -mx-5 mt-6 border-t border-admin-border bg-canvas px-5 pb-2 pt-4 sm:-mx-6 sm:px-6">
+                    <div className="sticky -bottom-5 mt-6 border-t border-admin-border bg-canvas px-5 pb-2 pt-4 sm:-bottom-6 sm:-mx-6 sm:px-6 -mx-5">
                         <Button variant="turmeric" className="w-full" onClick={save} disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create offer page'}</Button>
                     </div>
                 </div>

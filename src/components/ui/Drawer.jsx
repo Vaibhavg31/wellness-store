@@ -27,7 +27,8 @@ export default function Drawer({ isOpen, onClose, children, title, subtitle, sid
                 aria-label={title}
                 tabIndex={-1}
                 className={cn(
-                    'absolute top-0 flex h-dvh w-full flex-col bg-surface shadow-lg focus:outline-none',
+                    // inset-y-0 (not h-dvh): the panel is exactly as tall as the fixed layer it sits in, so no strip of the page shows below it while a phone's address bar slides in or out.
+                    'absolute inset-y-0 flex w-full flex-col bg-surface shadow-lg focus:outline-none',
                     side === 'right'
                         ? cn('right-0', closing ? 'animate-slide-out-right' : 'animate-slide-in-right')
                         : cn('left-0', closing ? 'animate-slide-out-left' : 'animate-slide-in-left'),

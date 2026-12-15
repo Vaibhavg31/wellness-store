@@ -443,7 +443,7 @@ export default function AdminCouponsPage() {
                         <span><span className="block font-medium text-ink">Switched on</span><span className="block text-xs text-admin-muted">Customers can use this code</span></span>
                     </label>
 
-                    <div className="sticky bottom-0 pt-4 pb-2 bg-canvas border-t border-admin-border -mx-5 px-5 sm:-mx-6 sm:px-6 mt-6">
+                    <div className="sticky -bottom-5 sm:-bottom-6 pt-4 pb-2 bg-canvas border-t border-admin-border -mx-5 px-5 sm:-mx-6 sm:px-6 mt-6">
                         {formError && <p role="alert" className="mb-2 rounded-lg bg-danger-tint px-3 py-2 text-sm text-danger">{formError}</p>}
                         <Button variant="turmeric" className="w-full" onClick={handleSave} disabled={saving}>
                             {saving ? 'Saving…' : editing ? 'Save coupon' : 'Create coupon'}
