@@ -46,3 +46,19 @@ Every point above was re-checked against the client's Google Doc, the icon PDF (
 * **Brand colour sweep:** the Razorpay payment window and the admin colour field still used the old maroon `#5A0009`; both are now the plum `#602460`. The stored (unused) theme accent is the brand beige `#FEE1C5` and the page background is white, matching `tokens.css`.
 * **Chikit Club:** checked end to end on a test account (mobile, email, birthday/gender/address, card number). Until MSG91 / Brevo keys exist the two OTP checks accept the number and email as entered; with keys they become real codes with no code change. Members are listed (and exported as CSV) under Admin → Chikit Club for retargeting; a product's Club price is the "Chikit Club price" switch on its product page.
 * **Search:** "ry" finds nothing, "aloe" finds aloe products, typos still match.
+
+## Round 2 (December 2026): the client's second list
+
+Checked against the live shop (phone and laptop) and the Studio. Changes in this round:
+
+* **Cash on delivery charge** (Website content → Delivery & returns). Added to the total for cash on delivery only; online payment never pays it. Set to ₹50 on the live shop. It is part of the total on the server (quote, order, "pay on delivery instead"), and is shown at checkout, on the confirmation, the order page, the invoice, the email and the CSV export.
+* **Coupons: "Online payment only"** (Coupons → switch at the bottom). The coupon gives nothing on cash on delivery, the checkout says why, and it is never added automatically.
+* **Welcome coupon**: minimum order raised to ₹500 (Coupons → Welcome offer). A bag below it never gets the discount; one coupon applies at a time.
+* **Pick & Mix**: a quick double tap on "Add to box" no longer removes the pick.
+* **Product page**: videos sit above the hero ingredients; a slow running offer ribbon sits under the price (it reads the same settings as the top ribbon); a small review summary under the description opens the reviews; thumbnails sit under the photo on every screen; the Chikit Club price is a beige tag with the price in bold.
+* **Shop on a phone** is one straight page with the sticky category bar (same as the home page). Searching, filtering or sorting shows the usual single list.
+* **Ribbons** run slower; **Health Needs** icons are smaller on laptops; "Chikit Circle" wording is now "Chikit Club" in the saved settings.
+
+Already in place and re-checked: cancel and return reason lists, one coupon per order, the 9-per-product limit (and stock limit), bundle pictures side by side, pack comparison cards, Buy 1 Get 1 in pairs, Pick & Mix price rule (the picks must be worth the box price).
+
+Waiting on the client: mobile and email OTP (needs MSG91 and Brevo keys), online payment (Razorpay keys). Until online payment exists every order is cash on delivery, so every order carries the ₹50.
