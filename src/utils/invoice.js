@@ -28,6 +28,7 @@ export function invoiceHtml(order, content) {
         ['Subtotal', formatPrice(order.subtotal)],
         ...(order.discountAmount > 0 ? [[`Discount${order.couponCode ? ` (${order.couponCode})` : ''}`, `− ${formatPrice(order.discountAmount)}`]] : []),
         ['Delivery', deliveryText(order)],
+        ...(order.codFee > 0 ? [['Cash on delivery charge', formatPrice(order.codFee)]] : []),
     ].map(([label, value]) => `<tr><td>${esc(label)}</td><td class="num">${esc(value)}</td></tr>`).join('');
 
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

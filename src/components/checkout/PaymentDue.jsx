@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, Clock, CreditCard, Truck, XCircle } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { api } from '@/services/api';
+import { useSiteContent } from '@/contexts/SiteContentContext';
 import { formatPrice } from '@/utils/formatPrice';
 import { payForOrder } from '@/utils/razorpay';
 import { getAnalyticsIds } from '@/utils/analytics';
@@ -28,6 +29,8 @@ function useCountdown(deadline) {
  * onPaid(order) / onChanged(order) / onCancelled(order) report what happened; `message` is the reason the last try failed.
  */
 export default function PaymentDue({ order, token, variant = 'order', codAllowed = false, message = '', prefill, onPaid, onChanged, onCancelled }) {
+    const { content } = useSiteContent();
+    const codFee = Math.max(0, Math.round(Number(content.extras?.delivery?.codFee) || 0));
     const deadline = paymentDeadline(order);
     const { left, text } = useCountdown(deadline);
     const [busy, setBusy] = useState('');
@@ -127,7 +130,7 @@ export default function PaymentDue({ order, token, variant = 'order', codAllowed
                         </Button>
                         {codAllowed && (
                             <Button variant="outline" onClick={payOnDelivery} loading={busy === 'cod'} disabled={Boolean(busy)} className="sm:flex-1">
-                                <Truck size={16} aria-hidden="true" /> Pay on delivery instead
+                                <Truck size={16} aria-hidden="true" /> Pay on delivery instead{codFee > 0 ? ` (+${formatPrice(codFee)})` : ''}
                             </Button>
                         )}
                     </div>

@@ -119,7 +119,8 @@ const DEFAULTS = {
     seo: { title: 'Chikit | Ayurveda and Wellness', description: 'Rooted in Ayurveda. Made with care for everyday health.' },
     popup: { enabled: false, type: 'info', title: 'Welcome to Chikit', message: 'Sign up for our newsletter and get 10% off your first order.', image: '', ctaLabel: 'Shop Now', ctaHref: '/shop', couponCode: 'WELCOME10', productId: null, delaySeconds: 2, frequency: 'session' },
     extras: {
-        delivery: { minDays: 0, maxDays: 0 },
+        // codFee: the extra charge for paying cash on delivery (whole rupees, 0 = none). Online payments never pay it.
+        delivery: { minDays: 0, maxDays: 0, codFee: 0 },
         disclaimer: 'These statements have not been evaluated by the FSSAI. This product is not intended to diagnose, treat, cure or prevent any disease and is not a substitute for medical advice. Results may vary from person to person.',
         announcements: [],
         restockReminderDays: 30,
@@ -253,7 +254,7 @@ function sanitizeExtras(input) {
     const minDays = days(e.delivery?.minDays);
     const maxDays = Math.max(minDays, days(e.delivery?.maxDays));
     return {
-        delivery: { minDays, maxDays },
+        delivery: { minDays, maxDays, codFee: Math.min(500, Math.max(0, Number.parseInt(e.delivery?.codFee, 10) || 0)) },
         disclaimer: typeof e.disclaimer === 'string' ? e.disclaimer.slice(0, 600) : d.disclaimer,
         announcements: (Array.isArray(e.announcements) ? e.announcements : [])
             .map((a) => ({ text: String(a?.text ?? '').trim().slice(0, 140), href: String(a?.href ?? '').trim().slice(0, 200) }))

@@ -79,7 +79,7 @@ const orderLines = (items) => items.map((item) => ({
 }));
 
 export default function CheckoutPage() {
-    const { items, total, couponCode, clearCart, syncPrices, applyServerPrices, recheckCoupon } = useCart();
+    const { items, total: bagTotal, couponCode, couponOnlineBlocked, setPayMode, clearCart, syncPrices, applyServerPrices, recheckCoupon } = useCart();
     const { user, token, isAuthenticated, updateUser, logout } = useAuth();
 
     // Fresh prices and stock before paying, and a product the shop removed meanwhile is taken out with a note (BagNotice),
@@ -159,11 +159,11 @@ export default function CheckoutPage() {
         if (!hasItems || placed) return;
         if (!funnelSent.current.start) {
             funnelSent.current.start = true;
-            trackEvent('checkout_start', { path: '/checkout', pageType: 'checkout', value: total, qty: items.length });
+            trackEvent('checkout_start', { path: '/checkout', pageType: 'checkout', value: bagTotal, qty: items.length });
         }
         if (isAuthenticated && !funnelSent.current.form) {
             funnelSent.current.form = true;
-            trackEvent('checkout_form', { path: '/checkout', pageType: 'checkout', value: total, qty: items.length });
+            trackEvent('checkout_form', { path: '/checkout', pageType: 'checkout', value: bagTotal, qty: items.length });
         }
     }, [hasItems, placed, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
     const [loading, setLoading] = useState(false);
@@ -189,6 +189,16 @@ export default function CheckoutPage() {
         pincode: readSavedPincode(),
         payment: defaultPayment,
     });
+
+    // Cash on delivery costs a little extra (set in the admin); paying online never does. What the shopper pays is the bag plus that charge.
+    const codFeeSetting = Math.max(0, Math.round(Number(content.extras?.delivery?.codFee) || 0));
+    const codFee = form.payment === 'cod' ? codFeeSetting : 0;
+    // The bag works out its coupon discount for the way the shopper chooses to pay (an online-only coupon gives nothing on cash on delivery).
+    useEffect(() => {
+        setPayMode(form.payment);
+        return () => setPayMode('');
+    }, [form.payment, setPayMode]);
+    const total = Math.round((bagTotal + codFee) * 100) / 100;
 
     useEffect(() => {
         setForm((prev) => {
@@ -382,7 +392,7 @@ export default function CheckoutPage() {
 
         const request = {
             items: orderLines(items),
-            couponCode: couponCode || undefined,
+            couponCode: (couponOnlineBlocked ? '' : couponCode) || undefined,
             // What this page showed: the server refuses to charge a different total without asking again.
             expectedTotal: Math.round(total * 100) / 100,
             customerEmail: form.email,
@@ -440,7 +450,7 @@ export default function CheckoutPage() {
         setPlaced(order);
         clearCart();
         await refreshUser();
-    }, [items, total, couponCode, form, token, clearCart, selectedAddressId, updateUser, razorpayKeyId]);
+    }, [items, total, couponCode, couponOnlineBlocked, form, token, clearCart, selectedAddressId, updateUser, razorpayKeyId]);
 
     // An earlier unpaid order resumed here may hold different items from the bag; the bag is only emptied when it is that order.
     const bagMatches = useCallback((order) => {
@@ -762,6 +772,8 @@ export default function CheckoutPage() {
 
                     <CheckoutSection icon={CreditCard} title="Payment">
                         <PaymentOptions
+                            couponNotice={couponOnlineBlocked ? `Your coupon ${couponCode} works with online payment only. Choose Pay online to use it.` : ''}
+                            codFee={codFeeSetting}
                             value={form.payment}
                             onChange={(payment) => setForm({ ...form, payment })}
                             razorpayAvailable={razorpayAvailable}
@@ -817,7 +829,7 @@ export default function CheckoutPage() {
 
                         <div className="space-y-2 border-t border-line pt-4 text-small">
                             <CouponInput compact />
-                            <PriceBreakdown totalClassName="text-primary" />
+                            <PriceBreakdown totalClassName="text-primary" codFee={codFee} />
                         </div>
                         </div>
 

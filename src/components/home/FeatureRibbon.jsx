@@ -43,7 +43,7 @@ export default function FeatureRibbon() {
 
     return (
         <section aria-label="Why shop with us" className="border-y border-line bg-canvas-alt text-ink">
-            <Marquee secondsPerItem={2.7}>
+            <Marquee secondsPerItem={4}>
                 {items.map((item) => {
                     const Icon = RIBBON_ICONS[item.icon] ?? BadgeCheck;
                     return (

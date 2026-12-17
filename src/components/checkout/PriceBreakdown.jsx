@@ -5,7 +5,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { deliveryWindow } from '@/utils/delivery';
 import ClubSavings from '@/components/cart/ClubSavings';
 
-export default function PriceBreakdown({ showUpsell = true, totalClassName = 'text-primary' }) {
+export default function PriceBreakdown({ showUpsell = true, totalClassName = 'text-primary', codFee = 0 }) {
     const {
         subtotal,
         deliveryFee,
@@ -13,6 +13,8 @@ export default function PriceBreakdown({ showUpsell = true, totalClassName = 'te
         total,
         couponCode,
         couponBreakdown,
+        couponOnlineBlocked,
+        couponDetails,
         showFreeDeliveryUpsell,
         amountUntilFreeDelivery,
         freeDeliveryProgress,
@@ -45,12 +47,19 @@ export default function PriceBreakdown({ showUpsell = true, totalClassName = 'te
                     <span className="font-medium">{formatPrice(subtotal)}</span>
                 </div>
             )}
+            {couponOnlineBlocked && (
+                <div className="flex justify-between">
+                    <span className="text-muted">Coupon{couponCode ? ` (${couponCode})` : ''}</span>
+                    <span className="text-caption font-medium text-muted">Online payment only</span>
+                </div>
+            )}
             {discountAmount > 0 && (
                 <div>
                     <div className="flex justify-between">
                         <span className="text-muted">Coupon{couponCode ? ` (${couponCode})` : ''}</span>
                         <span className="font-medium text-success">−{formatPrice(discountAmount)}</span>
                     </div>
+                    {couponDetails?.onlineOnly && <p className="mt-0.5 text-caption text-muted">This coupon works with online payment only.</p>}
                     {couponBreakdown?.capped && <p className="mt-0.5 text-caption text-muted">Maximum coupon discount reached ({formatPrice(couponBreakdown.maxDiscount)})</p>}
                 </div>
             )}
@@ -60,6 +69,12 @@ export default function PriceBreakdown({ showUpsell = true, totalClassName = 'te
                     {deliveryFee === 0 ? 'FREE' : formatPrice(deliveryFee)}
                 </span>
             </div>
+            {codFee > 0 && (
+                <div className="flex justify-between">
+                    <span className="text-muted">Cash on delivery charge</span>
+                    <span className="font-medium">{formatPrice(codFee)}</span>
+                </div>
+            )}
             {showUpsell && showFreeDeliveryUpsell && (
                 <div className="rounded-lg bg-canvas-alt border border-line/40 px-3 py-2.5 space-y-2">
                     <div className="flex items-center gap-2 text-sm text-ink">
@@ -81,7 +96,7 @@ export default function PriceBreakdown({ showUpsell = true, totalClassName = 'te
             )}
             <div className="border-t border-line/60 pt-4 flex justify-between items-baseline font-display text-xl">
                 <span className="text-base font-sans font-semibold text-ink">Total amount</span>
-                <span className={totalClassName}>{formatPrice(total)}</span>
+                <span className={totalClassName}>{formatPrice(Math.round((total + codFee) * 100) / 100)}</span>
             </div>
             <p className="-mt-2 text-right text-caption text-muted">Inclusive of all taxes</p>
             {eta && <p className="flex items-center gap-2 text-caption text-muted"><Truck size={13} className="text-primary" aria-hidden="true" /> Estimated delivery {eta}</p>}

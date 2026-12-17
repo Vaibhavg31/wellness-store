@@ -441,7 +441,7 @@ async function validateAndBuildItems(rawItems, { isMember = false } = {}) {
  * Placing an order and "what will this cost?" (/orders/quote) both use this, so the two can never disagree. A coupon that
  * does not apply is reported in `couponError` and left out of the figures.
  */
-async function priceBag(body, userId, who = {}) {
+async function priceBag(body, userId, who = {}, payment = '') {
     const buyer = userId ? await users.getById(userId) : null;
     const { items, subtotal } = await validateAndBuildItems(body.items, { isMember: Boolean(buyer?.clubMember) });
     const delivery = await couponService.deliverySettings();
@@ -464,14 +464,16 @@ async function priceBag(body, userId, who = {}) {
             if (breakdown.freeDeliveryFromCoupon && baseDeliveryFee > 0) bag.deliverySaved = baseDeliveryFee;
         }
     }
-    bag.total = round2(Math.max(0, subtotal - bag.discountAmount + bag.deliveryFee));
+    // Paying cash on delivery costs a little extra; paying online does not. Only a bag that is being priced for COD carries it.
+    bag.codFee = payment === 'cod' ? delivery.codFee : 0;
+    bag.total = round2(Math.max(0, subtotal - bag.discountAmount + bag.deliveryFee) + bag.codFee);
     return bag;
 }
 
 /** The priced bag as the shopper may see it. The lines are in the order they were sent. */
 const quoteView = (bag) => ({
     lines: bag.items.map((i) => ({ productId: i.productId, variantId: i.variantId || null, bundleId: i.bundleId || null, offerId: i.offerId || null, title: i.title, price: i.price, quantity: i.quantity })),
-    subtotal: bag.subtotal, discountAmount: bag.discountAmount, deliveryFee: bag.deliveryFee, total: bag.total, couponCode: bag.couponError ? '' : bag.couponCode, couponError: bag.couponError,
+    subtotal: bag.subtotal, discountAmount: bag.discountAmount, deliveryFee: bag.deliveryFee, codFee: bag.codFee || 0, total: bag.total, couponCode: bag.couponError ? '' : bag.couponCode, couponError: bag.couponError,
 });
 
 async function buildDirectOrderItems(rawItems) {
@@ -566,7 +568,7 @@ router.get('/orders/admin/export', asyncRoute(async (req, res) => {
     if (!['csv', 'pdf'].includes(format)) return sendError(res, 'Invalid export format. Use csv or pdf.', 400);
 
     const headers = ['Order ID', 'Date (India time)', 'Status', 'Source', 'Customer Name', 'Email', 'Phone', 'City', 'State',
-        'Pincode', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery Fee', 'Total', 'Revenue', 'Payment',
+        'Pincode', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery Fee', 'COD Charge', 'Total', 'Revenue', 'Payment',
         'Payment Status', 'Coupon', 'Tracking', 'Carrier', 'User ID', 'Cancel Reason', 'Return Status', 'Return Reason'];
 
     const rows = orders.map((order) => {
@@ -576,7 +578,7 @@ router.get('/orders/admin/export', asyncRoute(async (req, res) => {
             order.id || '', indiaDateTime(order.createdAt), order.status || '', order.orderSource || 'website',
             shipping.name || '', order.email || '', shipping.phone || '', shipping.city || '', shipping.state || '',
             shipping.pincode || '', shipping.address || '', itemTitles.join('; '),
-            String(order.subtotal || 0), String(order.discountAmount || 0), String(order.deliveryFee || 0), String(order.total || 0),
+            String(order.subtotal || 0), String(order.discountAmount || 0), String(order.deliveryFee || 0), String(order.codFee || 0), String(order.total || 0),
             String(revenueForOrder(order)), order.payment || '', order.paymentStatus || '', order.couponCode || '',
             order.trackingNumber || '', order.carrier || '', order.userId || '',
             order.cancelReason || '', order.returnStatus || '', order.returnReason || '',
@@ -985,7 +987,9 @@ router.post('/orders/:id/pay-on-delivery', asyncRoute(async (req, res) => {
     await validatePaymentMethod('cod', order.items || []);
 
     const now = new Date().toISOString();
-    const won = await repo.updateIf(order.id, { payment: 'razorpay', paymentStatus: 'pending', status: 'placed' }, { payment: 'cod', paymentStatus: 'cod', updatedAt: now });
+    // Cash on delivery carries its own small charge, which an online order did not have: it joins the total here.
+    const codFee = (await couponService.deliverySettings()).codFee;
+    const won = await repo.updateIf(order.id, { payment: 'razorpay', paymentStatus: 'pending', status: 'placed' }, { payment: 'cod', paymentStatus: 'cod', codFee, total: round2(Number(order.total || 0) + codFee), updatedAt: now });
     if (!won) return sendJson(res, customerView(await repo.getById(order.id)));
     const updated = await repo.update(order.id, {
         paymentError: null,
@@ -1017,6 +1021,7 @@ function publicTrackingView(order) {
         subtotal: o.subtotal,
         discountAmount: o.discountAmount,
         deliveryFee: o.deliveryFee,
+        codFee: o.codFee,
         couponCode: o.couponCode,
         couponType: o.couponType,
         total: o.total,
@@ -1166,7 +1171,8 @@ router.post('/orders/quote', asyncRoute(async (req, res) => {
     if (body.items.length > 100) return sendError(res, 'There are too many items in your bag', 400);
     const payload = optionalCustomer(req);
     const userId = payload ? String(payload.userId || '') : '';
-    sendJson(res, quoteView(await priceBag(body, userId, { phone: String(body.phone || '') })));
+    const payment = String(body.payment || '').toLowerCase();
+    sendJson(res, quoteView(await priceBag(body, userId, { phone: String(body.phone || ''), payment }, payment)));
 }, 'Failed to price your bag'));
 
 /**
@@ -1175,13 +1181,13 @@ router.post('/orders/quote', asyncRoute(async (req, res) => {
  */
 async function saveWebsiteOrder({ body, payload, payment, shipping, customerEmail }) {
     // The delivery number counts too: a first-order coupon is not given again to a new account that delivers to a number which has ordered before.
-    const bag = await priceBag(body, payload.userId || '', { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || '') });
+    const bag = await priceBag(body, payload.userId || '', { phone: String(shipping.phone || ''), email: String(body.customerEmail || shipping.email || ''), payment }, payment);
     await validatePaymentMethod(payment, bag.items);
     await requireVerifiedEmail(payload.userId || '');
     await requireVerifiedPhone(payload.userId || '', String(shipping.phone || ''));
     if (bag.couponError) throw new HttpError(bag.couponError, 400);
 
-    const { items, subtotal, couponCode, couponRecord, couponType, discountAmount, deliveryFee, deliverySaved, total } = bag;
+    const { items, subtotal, couponCode, couponRecord, couponType, discountAmount, deliveryFee, codFee, deliverySaved, total } = bag;
     // The storefront sends the total it showed. If a price changed since (an offer ended, the shop edited a price), the shopper
     // is shown the new figures and asked to confirm, instead of being charged an amount they never saw.
     const expected = Number(body.expectedTotal);
@@ -1207,7 +1213,7 @@ async function saveWebsiteOrder({ body, payload, payment, shipping, customerEmai
 
     const order = {
         id: orderId, orderSource: 'website', userId: payload.userId, email: customerEmail || (payload.email || ''),
-        items, subtotal, discountAmount, deliveryFee, total, status: 'placed', shipping, payment,
+        items, subtotal, discountAmount, deliveryFee, codFee, total, status: 'placed', shipping, payment,
         paymentStatus: payment === 'cod' ? 'cod' : 'pending', createdAt: now, updatedAt: now,
         statusHistory: [{ status: 'placed', at: now, by: 'system', note: 'Order placed' }],
     };

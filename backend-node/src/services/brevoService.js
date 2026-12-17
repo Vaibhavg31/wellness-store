@@ -167,6 +167,7 @@ function renderSummary(order) {
     const subtotal = formatInr(order.subtotal || 0);
     const discount = Number(order.discountAmount || 0);
     const delivery = Number(order.deliveryFee || 0);
+    const codFee = Number(order.codFee || 0);
     const total = formatInr(order.total || 0);
 
     const discountRow = discount > 0
@@ -179,6 +180,7 @@ function renderSummary(order) {
         : '';
 
     const deliveryLabel = delivery <= 0 ? 'Free' : formatInr(delivery);
+    const codRow = codFee > 0 ? `<tr><td style="padding:4px 0;color:#4a3f35;">Cash on delivery charge</td><td style="padding:4px 0;text-align:right;color:#2c241c;">${formatInr(codFee)}</td></tr>` : '';
 
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#faf7f2;border-radius:12px;">
 <tr><td style="padding:16px 20px;">
@@ -188,6 +190,7 @@ ${couponNote}
 <tr><td style="padding:4px 0;color:#4a3f35;">Subtotal</td><td style="padding:4px 0;text-align:right;color:#2c241c;">${subtotal}</td></tr>
 ${discountRow}
 <tr><td style="padding:4px 0;color:#4a3f35;">Delivery</td><td style="padding:4px 0;text-align:right;color:#2c241c;">${deliveryLabel}</td></tr>
+${codRow}
 <tr><td style="padding:12px 0 0;font-size:16px;font-weight:700;color:#2c241c;border-top:1px solid #e8ddd0;">Total</td><td style="padding:12px 0 0;text-align:right;font-size:16px;font-weight:700;color:#2c241c;border-top:1px solid #e8ddd0;">${total}</td></tr>
 </table>
 </td></tr>

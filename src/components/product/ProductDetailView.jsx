@@ -10,6 +10,7 @@ import BundleCard from '@/components/product/BundleCard';
 import RecentlyViewed from '@/components/product/RecentlyViewed';
 import DeliveryCheck from '@/components/product/DeliveryCheck';
 import OffersList from '@/components/product/OffersList';
+import OfferRibbon from '@/components/product/OfferRibbon';
 import PaymentAssurance from '@/components/product/PaymentAssurance';
 import ExpertChat from '@/components/product/ExpertChat';
 import ClubPrice from '@/components/product/ClubPrice';
@@ -202,6 +203,7 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                             {youSave > 0 && <span className="text-small font-medium text-success">You save {formatPrice(youSave)}</span>}
                             <ClubPrice memberPrice={memberPrice} className="py-1" />
                             <p className="basis-full text-caption text-muted">MRP inclusive of all taxes</p>
+                            <OfferRibbon className="basis-full" />
                         </div>
 
                         {hasVariants && (
@@ -250,8 +252,8 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
 
             <ProductHighlights product={product} />
             <InfoBanners product={product} />
-            <HeroIngredients product={product} />
             <ProductVideos product={product} />
+            <HeroIngredients product={product} />
             <ProductFaq product={product} />
 
             {productBanners.length > 0 && (

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import Rating from '@/components/ui/Rating';
 import { imageUrl } from '@/services/api';
@@ -70,6 +70,28 @@ function Nutrition({ nutrition }) {
     );
 }
 
+/**
+ * A small review summary under the description: the average, the count and one tap to the full reviews (or, with none yet, a nudge to write the first).
+ */
+function ReviewGlance({ product, reviews, onOpen }) {
+    const count = product.reviewCount || reviews.length;
+    const average = Number(product.rating) || (reviews.length ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length : 0);
+    return (
+        <button type="button" onClick={onOpen} className="mt-6 flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-canvas-alt px-4 py-3 text-left transition-colors hover:border-primary/50">
+            {count > 0 ? (
+                <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                    <Rating value={average} size={15} />
+                    <span className="text-small font-semibold text-ink">{average.toFixed(1)}</span>
+                    <span className="text-small text-muted">from {count} {count === 1 ? 'review' : 'reviews'}</span>
+                </span>
+            ) : (
+                <span className="text-small text-muted">No reviews yet. Be the first to review this product.</span>
+            )}
+            <span className="inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">{count > 0 ? 'Read reviews' : 'Write a review'} <ArrowRight size={15} aria-hidden="true" /></span>
+        </button>
+    );
+}
+
 export default function ProductTabs({ product, reviews }) {
     // A link ending in #reviews (the after-delivery review email) opens straight on the reviews.
     const [active, setActive] = useState(() => (typeof window !== 'undefined' && window.location.hash === '#reviews' ? 'reviews' : 'description'));
@@ -131,7 +153,19 @@ export default function ProductTabs({ product, reviews }) {
             </div>
 
             <div id={`${baseId}-panel-${active}`} role="tabpanel" aria-labelledby={`${baseId}-tab-${active}`} className="animate-fade-in">
-                {active === 'description' && <p className="text-muted">{product.description}</p>}
+                {active === 'description' && (
+                    <>
+                        <p className="text-muted">{product.description}</p>
+                        <ReviewGlance
+                            product={product}
+                            reviews={reviews}
+                            onOpen={() => {
+                                if ((product.reviewCount || reviews.length) > 0) window.dispatchEvent(new Event('chikit:show-reviews'));
+                                else document.getElementById('write-review')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }}
+                        />
+                    </>
+                )}
                 {active === 'features' && (
                     <ul className="space-y-3">
                         {product.features.map((feature) => (

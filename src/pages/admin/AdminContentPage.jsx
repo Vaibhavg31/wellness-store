@@ -20,6 +20,7 @@ import { AdminErrorBanner, AdminSaveBar, AdminSelect } from '@/components/admin/
 import BannerManager from '@/components/admin/BannerManager';
 import { BestSellersEditor, ConcernsEditor, FeatureRibbonEditor, RibbonMenuEditor, TrendingEditor, WatchShopEditor } from '@/components/admin/StorefrontEditors';
 import HeroProductPicker from '@/components/admin/HeroProductPicker';
+import { formatPrice } from '@/utils/formatPrice';
 import { DayRitualEditor, HerbsEditor, PacksEditor, RoutinesEditor } from '@/components/admin/SectionEditors';
 import {
     AdminSection, AdminField, AdminTextarea, ImageUploadField, VideoUploadField,
@@ -1200,7 +1201,7 @@ export default function AdminContentPage() {
                     {tab === 'experience' && (
                         <>
                             <AdminSection title="Delivery charge & returns" description="What delivery costs, from which order amount it is free, and how many days customers have to return an item.">
-                                <div className="grid sm:grid-cols-3 gap-4">
+                                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                     <AdminField label="Delivery charge (₹)" hint="0 = no delivery charge.">
                                         <Input kind="integer" type="number" value={content.delivery.fee} onChange={(e) => update('delivery', { ...content.delivery, fee: Number(e.target.value) })} />
                                     </AdminField>
@@ -1210,9 +1211,12 @@ export default function AdminContentPage() {
                                     <AdminField label="Days to return" hint="Shown on product pages. 0 hides the returns line.">
                                         <Input kind="integer" type="number" min={0} value={content.delivery.returnDays ?? 7} onChange={(e) => update('delivery', { ...content.delivery, returnDays: Number(e.target.value) })} />
                                     </AdminField>
+                                    <AdminField label="Cash on delivery charge (₹)" hint="Added to the total when a customer pays cash on delivery. Online payments never pay it. 0 = no charge.">
+                                        <Input kind="integer" type="number" min={0} max={500} value={content.extras.delivery.codFee ?? 0} onChange={(e) => updateExtras({ delivery: { ...content.extras.delivery, codFee: Math.min(500, Math.max(0, Number(e.target.value) || 0)) } })} />
+                                    </AdminField>
                                 </div>
                                 <p className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 text-sm text-ink" role="status">
-                                    <strong>What customers pay:</strong> {deliveryRule(content.delivery).sentence} Press Save to apply it to the website.
+                                    <strong>What customers pay:</strong> {deliveryRule(content.delivery).sentence}{Number(content.extras.delivery.codFee) > 0 ? ` Paying cash on delivery adds ${formatPrice(content.extras.delivery.codFee)}; paying online adds nothing.` : ''} Press Save to apply it to the website.
                                 </p>
                             </AdminSection>
 

@@ -50,7 +50,7 @@ router.post('/coupons/validate', asyncRoute(async (req, res) => {
     const body = req.body || {};
     const payload = optionalCustomer(req);
     const userId = payload ? String(payload.userId || '') : null;
-    sendJson(res, await service.validate(String(body.code || ''), Number(body.subtotal || 0), userId, body.eligibleSubtotal, { phone: String(body.phone || '') }));
+    sendJson(res, await service.validate(String(body.code || ''), Number(body.subtotal || 0), userId, body.eligibleSubtotal, { phone: String(body.phone || ''), payment: String(body.payment || '').toLowerCase() }));
 }, 'Failed to validate coupon'));
 
 router.post('/coupons/auto-apply', asyncRoute(async (req, res) => {
@@ -105,6 +105,7 @@ router.post('/coupons', asyncRoute(async (req, res) => {
         showOnWebsite: Boolean(body.showOnWebsite ?? true),
         autoApply: Boolean(body.autoApply ?? false),
         audience,
+        onlineOnly: Boolean(body.onlineOnly ?? false),
         minPreviousOrders: Math.max(1, Number.parseInt(body.minPreviousOrders ?? 1, 10)),
         startsAt: String(body.startsAt ?? '').trim(),
         expiresAt: String(body.expiresAt ?? '').trim(),
@@ -136,7 +137,7 @@ router.put('/coupons/:id', asyncRoute(async (req, res) => {
 
     const body = req.body || {};
     const allowed = ['code', 'title', 'description', 'type', 'value', 'minOrderAmount', 'maxDiscount', 'maxUses',
-        'maxUsesPerUser', 'isEnabled', 'showOnWebsite', 'autoApply', 'audience', 'minPreviousOrders', 'startsAt', 'expiresAt'];
+        'maxUsesPerUser', 'isEnabled', 'showOnWebsite', 'autoApply', 'audience', 'onlineOnly', 'minPreviousOrders', 'startsAt', 'expiresAt'];
     const changes = Object.fromEntries(Object.entries(body).filter(([k]) => allowed.includes(k)));
 
     if ('code' in changes) {

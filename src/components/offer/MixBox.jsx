@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Crown, Plus, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
@@ -110,12 +110,17 @@ export default function MixBox({ offer, products }) {
     }, [full, isMember, clubOpen, picked, offer.price]); // eslint-disable-line react-hooks/exhaustive-deps
     const pickedIds = useMemo(() => new Set(picked.map((p) => p.id)), [picked]);
 
+    // A quick second tap on the same button (a double tap) must not undo the first: the product stays picked. Taking it out needs a
+    // tap that comes after the moment has passed.
+    const justPicked = useRef({ id: '', at: 0 });
     const toggle = (product) => {
+        if (justPicked.current.id === product.id && Date.now() - justPicked.current.at < 600) return;
         setPicked((current) => {
             if (current.some((p) => p.id === product.id)) return current.filter((p) => p.id !== product.id);
             if (current.length >= slots) return current;
             return [...current, product];
         });
+        justPicked.current = { id: product.id, at: Date.now() };
     };
 
     const commit = () => {

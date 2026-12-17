@@ -119,6 +119,8 @@ export function CartProvider({ children }) {
     const couponCodeRef = useRef(couponCode);
     couponCodeRef.current = couponCode;
     const manualCouponRef = useRef(false);
+    // How the order is to be paid, set by the checkout page ('' everywhere else). A coupon meant for online payment gives nothing on cash on delivery.
+    const [payMode, setPayMode] = useState('');
     const autoApplySkipRef = useRef(sessionStorage.getItem(AUTO_SKIP_KEY) === '1');
     const lastItemCountRef = useRef(0);
     // Shared sequence number so a slower, older validate/auto-apply response
@@ -450,8 +452,9 @@ export function CartProvider({ children }) {
     // The server's figures count while they are for this subtotal. While a changed bag is being re-checked, the rows are
     // still worked out from the bag on screen, so they always add up to the total shown.
     const couponIsCurrent = Boolean(coupon) && Math.abs(Number(coupon.subtotal ?? subtotal) - subtotal) < 0.01;
-    const discountAmount = Math.min(coupon?.discountAmount ?? 0, eligibleSubtotal);
-    const deliveryFee = couponIsCurrent
+    const couponOnlineBlocked = Boolean(couponState?.valid && couponState.coupon?.onlineOnly && payMode === 'cod');
+    const discountAmount = couponOnlineBlocked ? 0 : Math.min(coupon?.discountAmount ?? 0, eligibleSubtotal);
+    const deliveryFee = couponOnlineBlocked ? baseDeliveryFee : couponIsCurrent
         ? (coupon.deliveryFee ?? baseDeliveryFee)
         : (coupon?.freeDeliveryFromCoupon ? 0 : baseDeliveryFee);
     const total = Math.round(Math.max(0, subtotal - discountAmount + deliveryFee) * 100) / 100;
@@ -656,6 +659,8 @@ export function CartProvider({ children }) {
         bagNotice,
         dismissBagNotice,
         couponDetails: couponState?.valid ? couponState.coupon : null,
+        couponOnlineBlocked,
+        setPayMode,
         couponMessage: couponState?.message || '',
         couponLoading,
         autoAppliedCoupon: autoApplied,
@@ -695,6 +700,7 @@ export function CartProvider({ children }) {
         freeDeliveryProgress,
         isInCart,
         couponState,
+        couponOnlineBlocked,
         couponCode,
         couponNotice,
         bagNotice,

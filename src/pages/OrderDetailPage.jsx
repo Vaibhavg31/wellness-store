@@ -212,6 +212,7 @@ export default function OrderDetailPage() {
                                 <div className="flex justify-between text-success"><dt>Coupon{order.couponCode ? ` (${order.couponCode})` : ''}</dt><dd>−{formatPrice(order.discountAmount || 0)}</dd></div>
                             )}
                             <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{deliveryText(order)}</dd></div>
+                            {order.codFee > 0 && <div className="flex justify-between text-muted"><dt>Cash on delivery charge</dt><dd>{formatPrice(order.codFee)}</dd></div>}
                             <div className="flex justify-between pt-1 font-display text-h4 text-ink"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
                             <p className="pt-1 text-caption text-muted">{paymentLabel(order)}</p>
                         </dl>

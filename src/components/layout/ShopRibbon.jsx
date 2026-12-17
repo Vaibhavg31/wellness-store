@@ -36,7 +36,7 @@ export function ConcernTile({ concern, onClick }) {
         // 18 concerns fit in three short rows instead of three tall rows of oversized pictures.
         <Link to={`/concern/${concern.slug}`} onClick={onClick} className="group flex flex-col items-center gap-2 text-center lg:flex-row lg:gap-2.5 lg:rounded-xl lg:p-2 lg:text-left lg:transition-colors lg:hover:bg-primary-soft">
             <span className={cn(
-                'relative grid aspect-square w-full max-w-[4.5rem] shrink-0 place-items-center overflow-hidden transition-[box-shadow,transform] duration-300 group-hover:shadow-md lg:size-11 lg:max-w-none',
+                'relative grid aspect-square w-full max-w-[4.5rem] shrink-0 place-items-center overflow-hidden transition-[box-shadow,transform] duration-300 group-hover:shadow-md lg:size-9 lg:max-w-none',
                 brandIcon ? 'rounded-full ring-1 ring-line group-hover:ring-primary/40' : 'rounded-xl bg-accent-tint ring-1 ring-line',
             )}>
                 {concern.image

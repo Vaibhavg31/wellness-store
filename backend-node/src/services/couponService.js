@@ -4,6 +4,7 @@ import { SettingsRepository } from '../repositories/settingsRepository.js';
 import { UserRepository } from '../repositories/userRepository.js';
 
 export const FIRST_ORDER_ONLY = 'This coupon is for your first order only';
+export const ONLINE_ONLY = 'This coupon works with online payment only. Choose Pay online to use it.';
 
 /** Mirrors backend/lib/CouponService.php exactly (discount math, eligibility, audience rules). */
 export class CouponService {
@@ -24,7 +25,8 @@ export class CouponService {
     async deliverySettings() {
         const settings = await this.settings.get();
         const delivery = settings.delivery || {};
-        return { fee: Number(delivery.fee ?? 99), freeThreshold: Number(delivery.freeThreshold ?? 1999) };
+        const codFee = Math.max(0, Math.round(Number(settings.extras?.delivery?.codFee) || 0));
+        return { fee: Number(delivery.fee ?? 99), freeThreshold: Number(delivery.freeThreshold ?? 1999), codFee };
     }
 
     /**
@@ -51,6 +53,7 @@ export class CouponService {
         let bestSavings = -1;
 
         for (const coupon of await this.coupons.getAutoApply()) {
+            if (coupon.onlineOnly) continue; // it needs to know how the order is paid, which is only chosen at checkout
             if ((await this.eligibilityError(coupon, subtotal, userId, eligible)) !== null) continue;
 
             const breakdown = await this.calculateBreakdown(subtotal, coupon, eligible);
@@ -177,6 +180,9 @@ export class CouponService {
             if (!Number.isNaN(endTs) && now > endTs) return 'This coupon has expired';
         }
 
+        // A coupon meant for online payment is refused once the order is to be paid in cash.
+        if (coupon.onlineOnly && who.payment === 'cod') return ONLINE_ONLY;
+
         const type = coupon.type || 'percent';
         const reduces = type === 'percent' || type === 'flat';
         if (reduces && subtotal > 0 && eligibleSubtotal <= 0) {
@@ -286,6 +292,7 @@ export class CouponService {
             maxDiscount: Number(coupon.maxDiscount || 0),
             label: CouponService.labelFor(coupon),
             firstOrderOnly: (coupon.audience || 'everyone') === 'new_customers',
+            onlineOnly: Boolean(coupon.onlineOnly),
         };
     }
 
@@ -311,6 +318,7 @@ export class CouponService {
             minOrderAmount: Number(coupon.minOrderAmount || 0),
             maxDiscount: Number(coupon.maxDiscount || 0),
             firstOrderOnly: (coupon.audience || 'everyone') === 'new_customers',
+            onlineOnly: Boolean(coupon.onlineOnly),
         };
     }
 }

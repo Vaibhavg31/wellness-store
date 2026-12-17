@@ -380,6 +380,12 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                         <span>Delivery</span>
                         <span>{deliveryText(order)}</span>
                     </div>
+                    {order.codFee > 0 && (
+                        <div className="flex justify-between text-admin-muted">
+                            <span>Cash on delivery charge</span>
+                            <span>{formatPrice(order.codFee)}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between font-semibold text-ink pt-1 border-t border-admin-border-light">
                         <span>Total</span>
                         <span>{formatPrice(order.total)}</span>

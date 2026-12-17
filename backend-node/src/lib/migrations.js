@@ -119,6 +119,10 @@ const COLUMNS = [
     ['order_items', 'offer_title', 'VARCHAR(160) NULL'],
     // Whether an admin-created order took its items out of stock, so cancelling it only gives back what was taken.
     ['orders', 'stock_adjusted', 'TINYINT(1) NULL'],
+    // The extra charge for paying cash on delivery, in whole rupees (0 for an online order). It is part of total.
+    ['orders', 'cod_fee', 'DECIMAL(10,2) NOT NULL DEFAULT 0'],
+    // A coupon that only works when the order is paid online (not cash on delivery).
+    ['coupons', 'online_only', 'TINYINT(1) NOT NULL DEFAULT 0'],
     // When the after-delivery review request email went out (lib/reviewRequests.js), so it is sent once.
     ['orders', 'review_request_sent_at', 'DATETIME NULL'],
     // Why an order was cancelled, and a return the customer asked for (see lib/orderReasons.js and the order routes).

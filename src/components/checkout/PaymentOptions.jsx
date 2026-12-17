@@ -1,5 +1,5 @@
 import { Wallet } from 'lucide-react';
-import { cn } from '@/utils/formatPrice';
+import { cn, formatPrice } from '@/utils/formatPrice';
 
 function Option({ value, current, onChange, title, description, icon: Icon }) {
     const selected = current === value;
@@ -14,12 +14,13 @@ function Option({ value, current, onChange, title, description, icon: Icon }) {
     );
 }
 
-export default function PaymentOptions({ value, onChange, razorpayAvailable, codAvailable, onlineEnabledInSettings, razorpayConfigured }) {
+export default function PaymentOptions({ value, onChange, razorpayAvailable, codAvailable, onlineEnabledInSettings, razorpayConfigured, codFee = 0, couponNotice = '' }) {
     return (
         <fieldset className="space-y-3">
             <legend className="sr-only">Payment method</legend>
-            {razorpayAvailable && <Option value="razorpay" current={value} onChange={onChange} icon={Wallet} title="Pay online" description="UPI · Cards · Net banking via Razorpay" />}
-            {codAvailable && <Option value="cod" current={value} onChange={onChange} title="Cash on delivery" description="Pay when your order arrives" />}
+            {razorpayAvailable && <Option value="razorpay" current={value} onChange={onChange} icon={Wallet} title="Pay online" description={codAvailable && codFee > 0 ? 'UPI · Cards · Net banking via Razorpay. No extra charge.' : 'UPI · Cards · Net banking via Razorpay'} />}
+            {codAvailable && <Option value="cod" current={value} onChange={onChange} title="Cash on delivery" description={codFee > 0 ? `Pay when your order arrives. Adds ${formatPrice(codFee)} to the total.` : 'Pay when your order arrives'} />}
+            {couponNotice && <p className="rounded-lg bg-accent-tint px-4 py-3 text-small text-ink" role="status">{couponNotice}</p>}
             {!razorpayAvailable && !codAvailable && (
                 <p className="rounded-lg bg-danger-tint px-4 py-3 text-small text-danger" role="alert">No payment methods are available for the items in your bag. Please contact support.</p>
             )}

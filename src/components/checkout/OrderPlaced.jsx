@@ -48,6 +48,7 @@ export default function OrderPlaced({ placed }) {
                             <div className="flex justify-between text-success"><dt>Coupon{placed.couponCode ? ` (${placed.couponCode})` : ''}</dt><dd>−{formatPrice(placed.discountAmount)}</dd></div>
                         )}
                         <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>{placed.deliveryFee > 0 ? formatPrice(placed.deliveryFee) : 'Free'}</dd></div>
+                        {placed.codFee > 0 && <div className="flex justify-between text-muted"><dt>Cash on delivery charge</dt><dd>{formatPrice(placed.codFee)}</dd></div>}
                         <div className="flex justify-between pt-1 font-display text-h4 text-ink"><dt>Total</dt><dd>{formatPrice(placed.total)}</dd></div>
                         <p className="pt-1 text-caption text-muted">
                             {paidOnline ? 'Paid online. Nothing more to pay.' : `Pay ${formatPrice(placed.total)} in cash when your order arrives.`}

@@ -39,6 +39,7 @@ const EMPTY_FORM = {
     isEnabled: true,
     showOnWebsite: true,
     autoApply: false,
+    onlineOnly: false,
     audience: 'everyone',
     minPreviousOrders: 1,
     startsAt: '',
@@ -154,6 +155,7 @@ export default function AdminCouponsPage() {
             isEnabled: coupon.isEnabled !== false,
             showOnWebsite: coupon.showOnWebsite !== false,
             autoApply: coupon.autoApply === true,
+            onlineOnly: coupon.onlineOnly === true,
             audience: coupon.audience || 'everyone',
             minPreviousOrders: coupon.minPreviousOrders || 1,
             startsAt: toLocalInput(coupon.startsAt),
@@ -408,7 +410,7 @@ export default function AdminCouponsPage() {
                                             name="coupon-delivery"
                                             className="mt-1"
                                             checked={mode === value}
-                                            onChange={() => setForm({ ...form, autoApply: value === 'auto', showOnWebsite: value === 'public' })}
+                                            onChange={() => setForm({ ...form, autoApply: value === 'auto', showOnWebsite: value === 'public', ...(value === 'auto' ? { onlineOnly: false } : {}) })}
                                         />
                                         <span>
                                             <span className="block font-medium text-ink">{title}</span>
@@ -437,6 +439,11 @@ export default function AdminCouponsPage() {
                             </div>
                         </div>
                     )}
+
+                    <label className="flex items-center gap-3 rounded-lg border border-admin-border p-3 text-sm">
+                        <input type="checkbox" className="size-5 accent-primary" checked={form.onlineOnly} disabled={form.autoApply} onChange={(e) => setForm({ ...form, onlineOnly: e.target.checked })} />
+                        <span><span className="block font-medium text-ink">Online payment only</span><span className="block text-xs text-admin-muted">{form.autoApply ? 'Not available for a coupon that is added automatically: it cannot know how the customer will pay yet.' : 'The coupon gives nothing when the customer pays cash on delivery.'}</span></span>
+                    </label>
 
                     <label className="flex items-center gap-3 rounded-lg border border-admin-border p-3 text-sm">
                         <input type="checkbox" className="size-5 accent-primary" checked={form.isEnabled} onChange={(e) => setForm({ ...form, isEnabled: e.target.checked })} />
