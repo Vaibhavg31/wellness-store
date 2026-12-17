@@ -3,6 +3,8 @@ import Seo from '@/components/seo/Seo';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, LayoutGrid, SlidersHorizontal } from 'lucide-react';
 import CategoryRail from '@/components/shop/CategoryRail';
+import CategoryScroller from '@/components/home/CategoryScroller';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import Button from '@/components/ui/Button';
 import LoadError from '@/components/ui/LoadError';
@@ -95,6 +97,11 @@ export default function ShopPage() {
         }
     };
 
+    // On a phone the plain shop is one straight page: a bar of categories sticks under the header, lights up the section on screen and glides to a
+    // section when tapped. As soon as anything is searched, filtered or sorted, the shop is the usual single list of what matches.
+    const phone = !useMediaQuery('(min-width: 1024px)');
+    const sectioned = phone && !searched && filters.category === 'all' && filters.tag === 'all' && filters.maxPrice === Infinity && filters.sort === 'newest';
+
     const filtersActive = filters.category !== 'all' || filters.tag !== 'all' || filters.maxPrice !== Infinity || filters.search;
     const reset = () => {
         setFilters(DEFAULT_FILTERS);
@@ -128,11 +135,25 @@ export default function ShopPage() {
                             <p className="mt-1.5 max-w-2xl text-small text-muted sm:text-body">{blurb}</p>
                         </div>
                     </div>
-                    <CategoryRail className="mt-5 sm:mt-6" surface="alt" label="Shop by category" items={railItems} activeId={filters.category} onSelect={(id) => update('category', id)} loading={categories.length === 0} />
+                    {!sectioned && <CategoryRail className="mt-5 sm:mt-6" surface="alt" label="Shop by category" items={railItems} activeId={filters.category} onSelect={(id) => update('category', id)} loading={categories.length === 0} />}
                 </div>
             </header>
 
-            <div className="container-page py-6 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-14 lg:py-12">
+            {sectioned && (
+                <>
+                    <div className="container-page pt-5">
+                        <SearchField value={filters.search} onChange={(v) => update('search', v)} placeholder="Search products…" className="mb-3" />
+                        <div className="flex items-center gap-3">
+                            <Button variant="outline" onClick={() => setFilterOpen(true)} className="flex-1">
+                                <SlidersHorizontal size={16} aria-hidden="true" /> Filters &amp; sort
+                            </Button>
+                        </div>
+                    </div>
+                    {error ? <div className="container-page py-8"><LoadError onRetry={refetch} /></div> : <CategoryScroller products={products} loading={loading} />}
+                </>
+            )}
+
+            {!sectioned && <div className="container-page py-6 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-14 lg:py-12">
                 <aside className="hidden lg:block" aria-label="Filters">
                     <div className="sticky top-28">
                         <div className="mb-5 flex items-center justify-between border-b border-line pb-4">
@@ -182,7 +203,7 @@ export default function ShopPage() {
                         </div>
                     )}
                 </section>
-            </div>
+            </div>}
 
             <FilterSheet
                 isOpen={filterOpen}

@@ -44,7 +44,7 @@ export default function ProductGallery({ images, title, tags = [] }) {
     };
 
     return (
-        <div className="mx-auto min-w-0 lg:max-w-[min(100%,calc((100svh-14rem)*0.8))]">
+        <div className="mx-auto min-w-0 lg:max-w-[min(100%,calc((100svh-19rem)*0.8))]">
             <div className="min-w-0">
             <div
                 className="relative aspect-square cursor-zoom-in touch-pan-y overflow-hidden rounded-xl bg-canvas-alt sm:aspect-[4/5]"

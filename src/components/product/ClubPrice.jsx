@@ -16,7 +16,7 @@ export default function ClubPrice({ memberPrice, className, compact = false }) {
 
     if (isMember) {
         return (
-            <span className={cn('inline-flex items-center gap-1 rounded-md bg-accent-tint px-2 py-0.5 text-caption font-semibold text-accent-ink', className)}>
+            <span className={cn('inline-flex items-center gap-1 rounded-md bg-primary px-2 py-0.5 text-caption font-semibold text-accent', className)}>
                 <Crown size={12} aria-hidden="true" /> Chikit Club price
             </span>
         );
@@ -24,12 +24,13 @@ export default function ClubPrice({ memberPrice, className, compact = false }) {
     return (
         <Link
             to="/club"
-            className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-tint px-2.5 py-1 text-caption font-semibold text-primary transition-colors hover:bg-accent', // compact: a small chip on a card; its tap area still grows to a thumb's size.
+            // A solid plum tag with the price in beige, so the member price stands out the way a supermarket's loyalty-card price does.
+            className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-caption font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover', // compact: a small chip on a card; its tap area still grows to a thumb's size.
                 // On a two-column phone grid the card is narrower than "₹404 Chikit Club price", so the chip may wrap onto a second line instead of being cut off.
-                compact && "relative max-w-full whitespace-normal rounded-xl px-2 py-0.5 text-[11px] leading-tight before:absolute before:-inset-x-1 before:-inset-y-3 before:content-['']", className)}
+                compact && "relative max-w-full whitespace-normal rounded-lg px-2 py-1 text-[11px] leading-tight before:absolute before:-inset-x-1 before:-inset-y-3 before:content-['']", className)}
         >
-            <Crown size={compact ? 11 : 13} aria-hidden="true" />
-            {formatPrice(memberPrice)} <span className="font-medium">{compact ? 'Chikit Club price' : 'for Chikit Club members'}</span>
+            <Crown size={compact ? 11 : 13} className="shrink-0 text-accent" aria-hidden="true" />
+            <span className={cn('font-bold text-accent', compact ? 'text-small' : 'text-body')}>{formatPrice(memberPrice)}</span> <span className="font-medium">{compact ? 'Chikit Club price' : 'for Chikit Club members'}</span>
         </Link>
     );
 }
