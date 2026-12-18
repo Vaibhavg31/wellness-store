@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, Plus, ShoppingBag } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Check, Plus, ShoppingBag, Zap } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { formatPrice, cn } from '@/utils/formatPrice';
 import { imageUrl } from '@/services/api';
@@ -12,7 +12,8 @@ import { useToast } from '@/contexts/ToastContext';
  * single badge, then name, contents, combined price against buying separately, and a one-click add.
  */
 export default function BundleCard({ bundle, variant = 'default' }) {
-    const { addBundleToCart, isBundleInCart } = useCart();
+    const { addBundleToCart, isBundleInCart, closeCartDrawer } = useCart();
+    const navigate = useNavigate();
     const { showToast } = useToast();
     const [justAdded, setJustAdded] = useState(false);
 
@@ -31,6 +32,17 @@ export default function BundleCard({ bundle, variant = 'default' }) {
         } else {
             showToast('Could not add this bundle. Please check the stock.', 'error');
         }
+    };
+
+    // Buy now: the bundle goes in the bag (if it is not there yet) and the shopper lands on checkout.
+    const handleBuyNow = () => {
+        if (outOfStock) return;
+        if (!isBundleInCart(bundle.id) && !addBundleToCart(bundle)) {
+            showToast('Could not add this bundle. Please check the stock.', 'error');
+            return;
+        }
+        closeCartDrawer?.();
+        navigate('/checkout');
     };
 
     return (
@@ -78,9 +90,16 @@ export default function BundleCard({ bundle, variant = 'default' }) {
                             </>
                         )}
                     </p>
-                    <Button onClick={handleAdd} disabled={outOfStock || inCart} className="w-full">
-                        {inCart ? <><Check size={16} /> In your bag</> : outOfStock ? 'Out of stock' : <><ShoppingBag size={16} /> Add bundle to bag</>}
-                    </Button>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        <Button onClick={handleAdd} disabled={outOfStock || inCart} className="w-full whitespace-nowrap">
+                            {inCart ? <><Check size={16} /> In your bag</> : outOfStock ? 'Out of stock' : <><ShoppingBag size={16} /> Add bundle to bag</>}
+                        </Button>
+                        {!outOfStock && (
+                            <Button variant="outline" onClick={handleBuyNow} aria-label={`Buy now: ${bundle.title} bundle`} className="w-full whitespace-nowrap">
+                                <Zap size={16} aria-hidden="true" /> Buy now
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </div>
         </article>

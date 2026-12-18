@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
-import { BadgePercent, Gift, Package, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { BadgePercent, Gift, Package, ShoppingBag, ShoppingCart, Zap } from 'lucide-react';
 import Seo, { SITE_URL } from '@/components/seo/Seo';
 import Button from '@/components/ui/Button';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
@@ -66,14 +66,21 @@ export function OffersHubPage() {
  * "Buy 1 + 1 FREE" and the shopper pays for one. (Under the hood the pair is two units, each priced at half.)
  */
 function BogoTile({ offer, product }) {
-    const { addBogoPair, items, updateQuantity } = useCart();
+    const { addBogoPair, items, updateQuantity, closeCartDrawer } = useCart();
     const { showToast } = useToast();
+    const navigate = useNavigate();
     const soldOut = typeof product.stock === 'number' && product.stock < 2;
     const line = items.find((i) => i.product.offerId === offer.id && i.product.id === product.id);
     const sets = (line?.quantity ?? 0) / 2;
     const maxSets = Math.floor(Math.min(typeof product.stock === 'number' ? product.stock : 99, MAX_PER_ITEM * 2) / 2);
     const add = () => {
         if (!addBogoPair(offer, product)) showToast(`You can order up to ${maxSets} of these`, 'error');
+    };
+    // Buy now: the pair goes in the bag (unless it is there already) and the shopper lands on checkout.
+    const buyNow = () => {
+        if (sets === 0 && !addBogoPair(offer, product)) { showToast(`You can order up to ${maxSets} of these`, 'error'); return; }
+        closeCartDrawer?.();
+        navigate('/checkout');
     };
     const change = (next) => updateQuantity(product.id, next * 2, { variantId: line?.product.variantId, offerId: offer.id });
     return (
@@ -89,7 +96,10 @@ function BogoTile({ offer, product }) {
                     <p className="mt-1.5 text-center text-caption font-semibold text-success">Buy {sets} + {sets} FREE in your bag</p>
                 </div>
             ) : (
-                <button type="button" disabled={soldOut} onClick={add} className="mt-auto inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-primary bg-primary text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-transparent disabled:text-subtle disabled:hover:bg-transparent"><ShoppingBag size={16} aria-hidden="true" /> Add to bag</button>
+                <div className="mt-auto grid gap-2">
+                    <button type="button" disabled={soldOut} onClick={add} className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary bg-primary text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-transparent disabled:text-subtle disabled:hover:bg-transparent"><ShoppingBag size={16} aria-hidden="true" /> Add to bag</button>
+                    {!soldOut && <button type="button" onClick={buyNow} aria-label={`Buy now: ${product.title}, buy 1 get 1 free`} className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary bg-surface text-small font-semibold text-primary transition-colors hover:bg-primary-tint"><Zap size={15} aria-hidden="true" /> Buy now</button>}
+                </div>
             )}
         </div>
     );
