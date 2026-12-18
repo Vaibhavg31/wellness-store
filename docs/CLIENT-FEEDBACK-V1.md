@@ -62,3 +62,24 @@ Checked against the live shop (phone and laptop) and the Studio. Changes in this
 Already in place and re-checked: cancel and return reason lists, one coupon per order, the 9-per-product limit (and stock limit), bundle pictures side by side, pack comparison cards, Buy 1 Get 1 in pairs, Pick & Mix price rule (the picks must be worth the box price).
 
 Waiting on the client: mobile and email OTP (needs MSG91 and Brevo keys), online payment (Razorpay keys). Until online payment exists every order is cash on delivery, so every order carries the ₹50.
+
+## Round 3 (December 2026): the client's third list
+
+Checked on the live shop (laptop and phone) and in the Studio.
+
+**Studio**
+* **Orders:** filter by Website orders, Direct orders or All; on the Cancelled tab also by who cancelled (customer, shop, system). Exports follow the tab and every filter, and the file name says what it holds (for example `chikit-orders-direct-orders-cancelled-cancelled-by-admin-...`).
+* **Cancel reasons:** when the shop cancels (one order or several at once) it picks from its own list (out of stock, cannot deliver, duplicate, fake or test, and so on). Customers keep their own list.
+* **Low stock alert:** each product has its own alert number next to its stock (Products → Update stock, and the product form). Empty means 5.
+* **Purchases (new):** enter boxes, bottles in a box and the price of a box; the real cost of one bottle is worked out (box price ÷ bottles, plus any extra cost shared out). When new stock arrives at another price the page shows the old average, this purchase and the new average, with the profit per bottle. The newest purchase of a product can be undone.
+* **Reports (new):** sales, order, purchase and stock reports for today, this or last week or month, last 30 days, this year or any dates, grouped by day, week or month, with CSV and PDF downloads. Profit is an estimate from the average purchase cost, and shows only for products with a purchase entered.
+* **Product form:** tabs renamed ("2. Reels, ribbon & page") with a short guide of where each part is.
+
+**Shop**
+* **Buy now** next to Add to bag on every product (adds one to the bag, goes straight to checkout).
+* Nothing scrolls behind a popup or drawer any more (phones and laptops).
+* Top ribbon offers are links to the shop; the product page ribbon shows that product's own lines.
+* Menu: "Concerns", centred on laptops, a floating Quick help button, a sign-in or profile icon in the phone header; the bottom bar on phones is gone.
+* Bag and checkout show the cash on delivery charge from the start; online-only coupons say they need online payment.
+* Checkout: a saved address shows as one card; "Add a new address" opens its own page and returns to checkout with it selected.
+* Product page shows "27% off" beside the struck price; Share has WhatsApp, email and copy link.
