@@ -4,7 +4,7 @@ import { ArrowRight, Check, Hand, RotateCw, ZoomIn } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Price from '@/components/ui/Price';
 import Reveal from '@/components/ui/Reveal';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import { hasPack, packFor } from '@/data/packs';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { imageUrl } from '@/services/api';
@@ -142,7 +142,8 @@ export default function PackExplorerSection({ products = [] }) {
                                     </m.div>
                                 </AnimatePresence>
                                 <div className="mt-6 flex flex-wrap gap-3">
-                                    <div className="min-w-0 flex-1 sm:w-56 sm:flex-none"><AddToBag product={active} size="large" /></div>
+                                    <div className="min-w-0 flex-1 sm:w-48 sm:flex-none"><AddToBag product={active} size="large" /></div>
+                                    <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><BuyNowButton product={active} size="large" /></div>
                                     <Button to={`/product/${active.id}`} size="lg" variant="outline" className="flex-1 sm:flex-none">Details <ArrowRight size={18} aria-hidden="true" /></Button>
                                 </div>
                             </div>

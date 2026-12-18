@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crown, Heart, Share2, ShoppingBag, Star } from 'lucide-react';
+import { Crown, Heart, ShoppingBag, Star } from 'lucide-react';
 import ProductGallery from '@/components/product/ProductGallery';
 import VariantPicker from '@/components/product/VariantPicker';
 import ProductTabs from '@/components/product/ProductTabs';
 import ReviewForm from '@/components/product/ReviewForm';
 import ProductCard from '@/components/product/ProductCard';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
+import ShareMenu from '@/components/product/ShareMenu';
 import BundleCard from '@/components/product/BundleCard';
 import RecentlyViewed from '@/components/product/RecentlyViewed';
 import DeliveryCheck from '@/components/product/DeliveryCheck';
@@ -14,7 +15,7 @@ import OfferRibbon from '@/components/product/OfferRibbon';
 import PaymentAssurance from '@/components/product/PaymentAssurance';
 import ExpertChat from '@/components/product/ExpertChat';
 import ClubPrice from '@/components/product/ClubPrice';
-import { HeroIngredients, InfoBanners, ProductFaq, ProductHighlights, ProductVideos } from '@/components/product/ProductSections';
+import { HeroIngredients, InfoBanners, ProductFaq, ProductVideos } from '@/components/product/ProductSections';
 import { Banner } from '@/components/home/BannerSection';
 import Button from '@/components/ui/Button';
 import Price from '@/components/ui/Price';
@@ -27,7 +28,6 @@ import { getRelatedProducts } from '@/utils/filterProducts';
 import { humanizeSlug } from '@/utils/products';
 import { formatPrice, cn } from '@/utils/formatPrice';
 import { getProductTrustBadges } from '@/utils/productTrustBadges';
-import { copyText } from '@/utils/copyText';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useSiteContent } from '@/contexts/SiteContentContext';
@@ -120,9 +120,10 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
     const memberView = Boolean(isMember && memberPrice);
     const price = memberView ? memberPrice : listPrice;
     const originalPrice = activeVariant ? activeVariant.originalPrice : product.originalPrice;
-    // What the shopper saves against the highest price on show (the original price, or the usual price when there is no original).
-    const youSave = Math.max(0, Math.max(originalPrice || 0, listPrice) - price);
-    const discount = memberView ? 0 : (activeVariant ? activeVariant.discount : product.discount);
+    // How much cheaper the price on show is than the highest price (the original price, or the usual price when there is no original),
+    // as a percentage: "27% off", the way shoppers read a deal. Rupees saved are not repeated beside it.
+    const topPrice = Math.max(originalPrice || 0, listPrice);
+    const percentOff = topPrice > price ? Math.round(((topPrice - price) / topPrice) * 100) : 0;
     const stock = activeVariant ? activeVariant.stock : product.stock;
     const outOfStock = stock <= 0;
 
@@ -141,20 +142,12 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
         : product;
 
     const previewOnly = () => showToast('This is a preview. Nothing was added.', 'info');
-    // Phones open their own share sheet (WhatsApp, Instagram…); elsewhere the link is copied.
-    const shareProduct = async () => {
-        const url = `${window.location.origin}/product/${product.id}`;
-        if (navigator.share) {
-            try { await navigator.share({ title: product.title, text: `${product.title} on Chikit`, url }); } catch { /* closed the share sheet */ }
-            return;
-        }
-        showToast((await copyText(url)) ? 'Link copied' : url, 'success');
-    };
-
     // The one buying button: Add to bag, which turns into a quantity stepper once the product is in the bag. A draft preview adds nothing.
     const buyButton = (size) => (preview
         ? <Button size="lg" className="w-full" disabled={outOfStock} onClick={previewOnly}><ShoppingBag size={18} aria-hidden="true" /> {outOfStock ? 'Sold out' : 'Add to bag'}</Button>
         : <AddToBag product={cartProduct} size={size} />);
+    // Buy now sits beside it: straight to checkout with this product.
+    const buyNowButton = (size) => (outOfStock ? null : <BuyNowButton product={cartProduct} size={size} preview={preview} />);
 
     const handleWishlist = () => {
         if (preview) return previewOnly();
@@ -199,11 +192,10 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
 
                         <div className="mt-5 flex flex-wrap items-center gap-3 border-b border-line pb-6">
                             <Price price={listPrice} originalPrice={originalPrice} memberPrice={memberPrice} isMember={isMember} size="lg" />
-                            {discount > 0 && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-caption font-semibold text-primary-deep">{discount}% off</span>}
-                            {youSave > 0 && <span className="text-small font-medium text-success">You save {formatPrice(youSave)}</span>}
+                            {percentOff > 0 && <span className="rounded-full bg-success-tint px-2.5 py-0.5 text-caption font-semibold text-success">{percentOff}% off</span>}
                             <ClubPrice memberPrice={memberPrice} className="py-1" />
                             <p className="basis-full text-caption text-muted">MRP inclusive of all taxes</p>
-                            <OfferRibbon className="basis-full" />
+                            <OfferRibbon className="basis-full" product={product} />
                         </div>
 
                         {hasVariants && (
@@ -215,19 +207,20 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                         ) : stock <= 5 && <p className="mt-6 font-medium text-warning">Only {stock} left in stock</p>}
 
                         <div ref={buyBoxRef} className="mt-6 flex items-start gap-3">
-                            <div className="min-w-0 flex-1">{buyButton('large')}</div>
+                            <div className={cn('grid min-w-0 flex-1 gap-3', outOfStock ? 'grid-cols-1' : 'grid-cols-2 sm:flex')}>
+                                <div className="min-w-0 sm:w-48 sm:shrink-0 lg:w-44">{buyButton('large')}</div>
+                                {!outOfStock && <div className="min-w-0 sm:flex-1">{buyNowButton('large')}</div>}
+                            </div>
                             <button
                                 type="button"
                                 onClick={handleWishlist}
                                 aria-pressed={wished}
                                 aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-                                className={cn('grid size-12 shrink-0 place-items-center rounded-full border transition-colors', wished ? 'border-primary bg-primary-tint text-primary' : 'border-line-strong text-ink hover:border-primary hover:text-primary')}
+                                className={cn('grid size-11 shrink-0 place-items-center rounded-full border transition-colors sm:size-12 lg:size-11', wished ? 'border-primary bg-primary-tint text-primary' : 'border-line-strong text-ink hover:border-primary hover:text-primary')}
                             >
                                 <Heart size={20} fill={wished ? 'currentColor' : 'none'} />
                             </button>
-                            <button type="button" onClick={shareProduct} aria-label="Share this product" className="grid size-12 shrink-0 place-items-center rounded-full border border-line-strong text-ink transition-colors hover:border-primary hover:text-primary">
-                                <Share2 size={19} />
-                            </button>
+                            <ShareMenu product={product} />
                         </div>
                         <PaymentAssurance className="mt-4" />
                         {trustBadges.length > 0 && (
@@ -250,7 +243,6 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                 </div>
             </div>
 
-            <ProductHighlights product={product} />
             <InfoBanners product={product} />
             <ProductVideos product={product} />
             <HeroIngredients product={product} />
@@ -295,7 +287,10 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                             <p className="truncate text-caption text-muted">{product.title}{activeVariant ? ` · ${activeVariant.label}` : ''}</p>
                             <p className="flex items-center gap-1 font-display text-h4 text-primary">{memberView && <Crown size={14} aria-label="Chikit Club price" />}{formatPrice(price)}</p>
                         </div>
-                        <div className="w-44 shrink-0">{buyButton('card')}</div>
+                        <div className="grid shrink-0 grid-cols-2 gap-2 max-[380px]:w-[13rem] w-[15.5rem]">
+                            {buyButton('card')}
+                            {buyNowButton('card')}
+                        </div>
                     </div>
                 </div>
             )}

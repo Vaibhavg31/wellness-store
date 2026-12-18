@@ -17,6 +17,7 @@ import { limitMessageFor, lineLimit, useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useToast } from '@/contexts/ToastContext';
+import { usePaymentPlan } from '@/hooks/usePaymentPlan';
 import { formatPrice } from '@/utils/formatPrice';
 import { imageUrl } from '@/services/api';
 import { loginUrl } from '@/utils/authRedirect';
@@ -105,6 +106,9 @@ function LineEntry({ item, onRemove, onQuantity, onMoveToWishlist }) {
 
 export default function CartPage() {
     const { items, total, updateQuantity, removeFromCart, removeBundleFromCart, removeOfferGroup, syncPrices } = useCart();
+    // Cash on delivery as the only way to pay carries its charge from the start (see PriceBreakdown), so the bag total is the checkout total.
+    const plan = usePaymentPlan();
+    const payableTotal = total + (plan.codOnly ? plan.codFeeSetting : 0);
     const { addToWishlist } = useWishlist();
     const { isAuthenticated, user } = useAuth();
     const { showToast } = useToast();
@@ -208,12 +212,12 @@ export default function CartPage() {
                 </div>
             </div>
 
-            {/* Phone: the total and the checkout button stay in reach above the tab bar while the shopper reads the bag. */}
+            {/* Phone: the total and the checkout button stay in reach at the bottom while the shopper reads the bag. */}
             <div className="sticky bottom-[var(--tabbar-h,0px)] z-30 border-t border-line bg-surface px-4 py-3 shadow-[0_-10px_28px_rgb(43_15_43/0.12)] lg:hidden">
                 <div className="mx-auto flex max-w-2xl items-center gap-4">
                     <div className="min-w-0">
                         <p className="text-caption text-muted">Total</p>
-                        <p className="font-display text-h4 leading-tight text-primary">{formatPrice(total)}</p>
+                        <p className="font-display text-h4 leading-tight text-primary">{formatPrice(payableTotal)}</p>
                     </div>
                     <Button to="/checkout" size="lg" className="w-full min-w-0 flex-1">Proceed to checkout</Button>
                 </div>

@@ -27,7 +27,7 @@ import * as emailService from '../services/emailService.js';
 import { recordPurchase } from '../lib/analytics.js';
 import { clubConfig, memberPriceFor } from '../lib/club.js';
 import { bogoUnitPrice, mixBoxPricing, round2 } from '../lib/pricing.js';
-import { CANCEL_REASONS, CANCELLABLE_STATUSES, RETURN_REASONS, RETURN_WINDOW_DAYS, reasonLabel } from '../lib/orderReasons.js';
+import { ADMIN_CANCEL_REASONS, CANCEL_REASONS, CANCELLABLE_STATUSES, RETURN_REASONS, RETURN_WINDOW_DAYS, reasonLabel } from '../lib/orderReasons.js';
 import { createPaymentFlow, isAwaitingPayment, paymentDeadline, paymentWindowMinutes } from '../lib/onlinePayments.js';
 
 const router = Router();
@@ -533,6 +533,7 @@ function filtersFromQuery(query) {
         status: query.status || '', payment: query.payment || '', search: query.search || '',
         from: query.from || '', to: query.to || '', sort: query.sort || 'createdAt', order: query.order || 'desc',
         source: query.source || '',
+        cancelledBy: query.cancelledBy || '', view: query.view || '',
     };
 }
 
@@ -559,17 +560,33 @@ router.get('/orders/admin/all', asyncRoute(async (req, res) => {
     sendJson(res, orders.map(enrichOrder));
 }, 'Failed to fetch orders'));
 
+/**
+ * The tabs of the admin's Orders page (All, New, In progress, Delivered, Cancelled, Returns), as the same rules the page uses, so an
+ * export of "Cancelled" holds exactly the orders the Cancelled tab shows. packed / shipped are the older names of confirmed / out for delivery.
+ */
+const ORDER_VIEWS = {
+    all: () => true,
+    new: (o) => o.status === 'placed',
+    active: (o) => !['placed', 'delivered', 'cancelled', 'returned'].includes(o.status),
+    delivered: (o) => o.status === 'delivered',
+    cancelled: (o) => o.status === 'cancelled' || o.status === 'returned',
+    returns: (o) => Boolean(o.returnStatus),
+};
+const VIEW_NAMES = { all: 'all', new: 'new', active: 'in-progress', delivered: 'delivered', cancelled: 'cancelled', returns: 'returns' };
+const SOURCE_NAMES = { website: 'website-orders', direct: 'direct-orders' };
+
 router.get('/orders/admin/export', asyncRoute(async (req, res) => {
     requireAdmin(req);
     const filters = filtersFromQuery(req.query);
-    const orders = await repo.listAdminFiltered(filters);
+    const view = ORDER_VIEWS[filters.view] ? filters.view : 'all';
+    const orders = (await repo.listAdminFiltered(filters)).filter(ORDER_VIEWS[view]);
 
     const format = String(req.query.format || 'csv').toLowerCase();
     if (!['csv', 'pdf'].includes(format)) return sendError(res, 'Invalid export format. Use csv or pdf.', 400);
 
     const headers = ['Order ID', 'Date (India time)', 'Status', 'Source', 'Customer Name', 'Email', 'Phone', 'City', 'State',
         'Pincode', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery Fee', 'COD Charge', 'Total', 'Revenue', 'Payment',
-        'Payment Status', 'Coupon', 'Tracking', 'Carrier', 'User ID', 'Cancel Reason', 'Return Status', 'Return Reason'];
+        'Payment Status', 'Coupon', 'Tracking', 'Carrier', 'User ID', 'Cancelled By', 'Cancel Reason', 'Return Status', 'Return Reason'];
 
     const rows = orders.map((order) => {
         const shipping = order.shipping || {};
@@ -581,13 +598,17 @@ router.get('/orders/admin/export', asyncRoute(async (req, res) => {
             String(order.subtotal || 0), String(order.discountAmount || 0), String(order.deliveryFee || 0), String(order.codFee || 0), String(order.total || 0),
             String(revenueForOrder(order)), order.payment || '', order.paymentStatus || '', order.couponCode || '',
             order.trackingNumber || '', order.carrier || '', order.userId || '',
-            order.cancelReason || '', order.returnStatus || '', order.returnReason || '',
+            order.status === 'cancelled' ? (order.cancelledBy || '') : '', order.cancelReason || '', order.returnStatus || '', order.returnReason || '',
         ];
     });
 
     const from = filters.from || 'all';
     const to = filters.to || 'all';
-    const baseName = `chikit-orders-${from}-to-${to}`;
+    // The file name says what it holds: chikit-orders-direct-orders-cancelled-by-admin-2026-12-01-to-2026-12-18
+    const parts = ['chikit-orders', SOURCE_NAMES[filters.source] || 'all-orders', VIEW_NAMES[view]];
+    if (filters.cancelledBy) parts.push(`cancelled-by-${filters.cancelledBy}`);
+    if (filters.payment) parts.push(filters.payment === 'cod' ? 'cash-on-delivery' : 'paid-online');
+    const baseName = `${parts.join('-')}-${from}-to-${to}`;
 
     if (format === 'pdf') return exportTablePdf(res, `${baseName}.pdf`, 'Orders Export', headers, rows);
     sendCsv(res, `${baseName}.csv`, headers, rows);
@@ -666,7 +687,7 @@ router.post('/orders/admin/create-direct', asyncRoute(async (req, res) => {
 
 /** The short lists the cancel / return forms offer, and the rules around them, so the storefront and admin never drift from the server. */
 router.get('/orders/reasons', asyncRoute(async (req, res) => {
-    sendJson(res, { cancel: CANCEL_REASONS, return: RETURN_REASONS, returnWindowDays: RETURN_WINDOW_DAYS, cancellableStatuses: CANCELLABLE_STATUSES });
+    sendJson(res, { cancel: CANCEL_REASONS, adminCancel: ADMIN_CANCEL_REASONS, return: RETURN_REASONS, returnWindowDays: RETURN_WINDOW_DAYS, cancellableStatuses: CANCELLABLE_STATUSES });
 }, 'Failed to load reasons'));
 
 router.get('/orders/admin/:id', asyncRoute(async (req, res) => {
@@ -700,7 +721,7 @@ router.put('/orders/:id/status', asyncRoute(async (req, res) => {
         return sendError(res, 'This order is still waiting for its online payment. It confirms itself once paid; you can only cancel it until then.', 400);
     }
     if (isAwaitingPayment(existing) && status === 'cancelled') {
-        const picked = reasonLabel(CANCEL_REASONS, String(body.reason || '')) || 'Cancelled by the shop';
+        const picked = reasonLabel(ADMIN_CANCEL_REASONS, String(body.reason || '')) || 'Cancelled by the shop';
         const result = await paymentFlow.cancelUnpaid(existing, { by: 'admin', reason: picked, note: note || 'Cancelled by admin before payment' });
         if (!result.cancelled && result.paid) return sendError(res, 'The customer has just paid for this order, so it was confirmed instead of cancelled. Cancel it again if you still need to (the money is then refunded).', 409);
         return sendJson(res, enrichOrder(result.order));
@@ -715,7 +736,7 @@ router.put('/orders/:id/status', asyncRoute(async (req, res) => {
     const changes = buildStatusChange(existing, status, note || null, 'admin');
     if (status === 'cancelled' && prev !== 'cancelled') {
         changes.cancelledBy = 'admin';
-        const picked = reasonLabel(CANCEL_REASONS, String(body.reason || ''));
+        const picked = reasonLabel(ADMIN_CANCEL_REASONS, String(body.reason || ''));
         if (picked) changes.cancelReason = picked;
         if (note) changes.cancelNote = note.slice(0, 500);
     }
@@ -758,6 +779,9 @@ router.post('/orders/admin/bulk-status', asyncRoute(async (req, res) => {
 
     if (ids.length === 0) return sendError(res, 'ids array is required', 400);
     if (!ALLOWED_STATUSES.includes(status)) return sendError(res, 'Invalid status', 400);
+    // Cancelling several orders at once still records why: one reason from the shop's own list, applied to every order.
+    const bulkReason = status === 'cancelled' ? reasonLabel(ADMIN_CANCEL_REASONS, String(body.reason || '')) : null;
+    if (status === 'cancelled' && !bulkReason) return sendError(res, 'Choose why these orders are being cancelled', 400);
 
     const updated = [];
     const skipped = [];
@@ -769,7 +793,7 @@ router.post('/orders/admin/bulk-status', asyncRoute(async (req, res) => {
         const prev = existing.status || '';
         if (isAwaitingPayment(existing)) {
             if (status !== 'cancelled') { skipped.push({ id, error: 'Still waiting for its online payment' }); continue; }
-            const result = await paymentFlow.cancelUnpaid(existing, { by: 'admin', reason: 'Cancelled by the shop', note: note || 'Bulk update' });
+            const result = await paymentFlow.cancelUnpaid(existing, { by: 'admin', reason: bulkReason || 'Cancelled by the shop', note: note || 'Bulk update' });
             if (result.cancelled) updated.push(enrichOrder(result.order));
             else skipped.push({ id, error: result.paid ? 'The customer has just paid; it was confirmed instead' : 'Could not cancel' });
             continue;
@@ -786,7 +810,11 @@ router.post('/orders/admin/bulk-status', asyncRoute(async (req, res) => {
         }
 
         const changes = buildStatusChange(existing, status, note || 'Bulk update', 'admin');
-        if (status === 'cancelled' && prev !== 'cancelled') changes.cancelledBy = 'admin';
+        if (status === 'cancelled' && prev !== 'cancelled') {
+            changes.cancelledBy = 'admin';
+            if (bulkReason) changes.cancelReason = bulkReason;
+            if (note && note !== 'Bulk update') changes.cancelNote = note.slice(0, 500);
+        }
         let result = await repo.update(id, changes);
         if (result) {
             if (prev !== status) await dispatchOrderEmail(result, status, prev);

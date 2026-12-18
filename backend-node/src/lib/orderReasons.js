@@ -14,6 +14,23 @@ export const CANCEL_REASONS = [
     { id: 'other', label: 'Other reason' },
 ];
 
+/**
+ * Why the SHOP cancels an order: the admin picks from this list (the customer's own list above is only for customers), so the Orders page
+ * can tell the two apart and the shop can see what goes wrong on its side (stock, delivery area, payment, duplicates).
+ */
+export const ADMIN_CANCEL_REASONS = [
+    { id: 'out_of_stock', label: 'Item is out of stock' },
+    { id: 'cannot_deliver', label: 'We cannot deliver to this address or PIN code' },
+    { id: 'customer_asked', label: 'Customer asked us to cancel' },
+    { id: 'unreachable', label: 'Could not reach the customer to confirm' },
+    { id: 'payment_not_received', label: 'Payment was not received' },
+    { id: 'duplicate', label: 'Duplicate order' },
+    { id: 'fake_or_test', label: 'Fake or test order' },
+    { id: 'price_error', label: 'Wrong price or product listing on our side' },
+    { id: 'quality_hold', label: 'Product held back for quality check' },
+    { id: 'other', label: 'Other reason' },
+];
+
 export const RETURN_REASONS = [
     { id: 'damaged', label: 'Damaged or leaking' },
     { id: 'wrong_item', label: 'Received the wrong product' },

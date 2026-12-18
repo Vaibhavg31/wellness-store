@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Crown, Sparkles } from 'lucide-react';
 import { imageUrl } from '@/services/api';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import { formatPrice, cn } from '@/utils/formatPrice';
 
 /**
@@ -32,7 +32,7 @@ export default function ClubPriceTile({ product, member = false, active = false,
                         <span className="mt-2.5 inline-flex items-center justify-center gap-1.5 self-start rounded-full bg-primary-tint px-3 py-1 text-caption font-semibold text-primary ring-1 ring-primary/15"><Sparkles size={12} aria-hidden="true" /> You save {formatPrice(saving)}</span>
                     </span>
                 </Link>
-                <div className="p-3 pt-3"><AddToBag product={product} tone="solid" /></div>
+                <div className="space-y-2 p-3 pt-3"><AddToBag product={product} tone="solid" /><BuyNowButton product={product} /></div>
             </div>
         );
     }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import Price from '@/components/ui/Price';
 import { useDialog } from '@/hooks/useDialog';
 import { usePresence } from '@/hooks/usePresence';
@@ -32,7 +32,7 @@ export function ReelProduct({ product, compact = false, onBuy }) {
                     <Price price={product.price} originalPrice={product.originalPrice} className="text-small" />
                 </span>
             </Link>
-            <AddToBag product={product} onFirstAdd={bought} />
+            <div className="grid grid-cols-2 gap-2"><AddToBag product={product} onFirstAdd={bought} /><BuyNowButton product={product} /></div>
         </div>
     );
 }

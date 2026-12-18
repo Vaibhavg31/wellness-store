@@ -1,4 +1,5 @@
-import { Minus, Plus, ShoppingBag } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Minus, Plus, ShoppingBag, Zap } from 'lucide-react';
 import CountField from '@/components/ui/CountField';
 import { MAX_PER_ITEM, limitMessageFor, useCart } from '@/contexts/CartContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -13,17 +14,17 @@ export function QuantityStepper({ qty, max, onChange, title = 'item', size = 'ca
     const atMax = qty >= max;
     // The card stepper is slimmer on a desktop mouse (36px high, 28px buttons); on a phone it keeps the 40px / 32px touch size.
     // The small card buttons get an invisible ring so a thumb's tap area is 44px (the visible circle stays 32 / 28px).
-    const btn = cn('relative grid shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40', tall ? 'size-10 after:absolute after:-inset-0.5 after:content-[\'\']' : "size-8 after:absolute after:-inset-1.5 after:content-[''] lg:size-7 lg:after:-inset-2");
+    const btn = cn('relative grid shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40', tall ? 'size-9 after:absolute after:-inset-1 after:content-[\'\'] sm:size-10 lg:size-9' : "size-8 after:absolute after:-inset-1.5 after:content-[''] lg:size-7 lg:after:-inset-2");
     const icon = cn(!tall && 'lg:size-3.5');
     return (
-        <div className={cn('flex w-full items-center justify-between rounded-full border px-1', tone === 'dark' ? 'border-accent bg-accent' : 'border-primary/25 bg-primary-tint', tall ? 'h-12' : 'h-10 lg:h-9')} role="group" aria-label={`${title} quantity in your bag`}>
-            <button type="button" className={cn(btn, 'bg-white text-primary shadow-xs ring-1 ring-primary/15 hover:bg-primary hover:text-white')} onClick={() => onChange(qty - 1)} aria-label={qty === 1 ? (removeLabel ?? `Remove ${title} from bag`) : 'Decrease quantity'}><Minus size={tall ? 18 : 15} strokeWidth={2.5} className={icon} aria-hidden="true" /></button>
+        <div className={cn('flex w-full items-center justify-between rounded-full border px-1', tone === 'dark' ? 'border-accent bg-accent' : 'border-primary/25 bg-primary-tint', tall ? 'h-11 sm:h-12 lg:h-11' : 'h-10 lg:h-9')} role="group" aria-label={`${title} quantity in your bag`}>
+            <button type="button" className={cn(btn, 'bg-white text-primary shadow-xs ring-1 ring-primary/15 hover:bg-primary hover:text-white')} onClick={() => onChange(qty - 1)} aria-label={qty === 1 ? (removeLabel ?? `Remove ${title} from bag`) : 'Decrease quantity'}><Minus size={tall ? 16 : 15} strokeWidth={2.5} className={icon} aria-hidden="true" /></button>
             <span className="flex flex-col items-center leading-none text-primary">
-                <CountField value={qty} min={0} max={max} onCommit={onChange} limitMessage={limitMessage} label={`Quantity of ${title}`} className={cn(tall ? 'h-6 w-16 text-lead' : 'h-7 text-base lg:text-small', tone === 'dark' && 'text-primary-deep')} />
+                <CountField value={qty} min={0} max={max} onCommit={onChange} limitMessage={limitMessage} label={`Quantity of ${title}`} className={cn(tall ? 'h-6 w-14 text-lead lg:w-12 lg:text-body' : 'h-7 text-base lg:text-small', tone === 'dark' && 'text-primary-deep')} />
                 {tall && caption && <span className="mt-0.5 text-[11px] font-medium text-primary/70">{caption}</span>}
                 <span className="sr-only" aria-live="polite">{qty} {caption}</span>
             </span>
-            <button type="button" className={cn(btn, 'bg-primary text-white shadow-xs hover:bg-primary-hover disabled:hover:bg-primary')} onClick={() => onChange(qty + 1)} disabled={atMax} aria-label={atMax ? `Maximum ${max} reached` : 'Increase quantity'}><Plus size={tall ? 18 : 15} strokeWidth={2.5} className={icon} aria-hidden="true" /></button>
+            <button type="button" className={cn(btn, 'bg-primary text-white shadow-xs hover:bg-primary-hover disabled:hover:bg-primary')} onClick={() => onChange(qty + 1)} disabled={atMax} aria-label={atMax ? `Maximum ${max} reached` : 'Increase quantity'}><Plus size={tall ? 16 : 15} strokeWidth={2.5} className={icon} aria-hidden="true" /></button>
         </div>
     );
 }
@@ -84,6 +85,42 @@ export default function AddToBag({ product, size = 'card', tone = 'light', soldO
             )}
         >
             <ShoppingBag size={tall ? 18 : 16} aria-hidden="true" /> {outOfStock ? soldOutLabel : 'Add to bag'}
+        </button>
+    );
+}
+
+/**
+ * "Buy now": the quick way to buy this one product. It goes into the bag (when it is not there yet) and the shopper lands straight
+ * on checkout, with no stop at the bag. Beside Add to bag on every product tile and page; the same size and shape rules as Add to bag.
+ */
+export function BuyNowButton({ product, size = 'card', className, preview = false }) {
+    const { addToCart, quantityInBag, closeCartDrawer } = useCart();
+    const { showToast } = useToast();
+    const navigate = useNavigate();
+    const stock = typeof product.stock === 'number' ? product.stock : Infinity;
+    const outOfStock = stock <= 0;
+    const tall = size === 'large';
+    if (outOfStock) return null;
+
+    const buy = () => {
+        if (preview) { showToast('This is a preview. Nothing was bought.', 'info'); return; }
+        if (quantityInBag(product) === 0 && !addToCart(product, 1)) { showToast(`You can order up to ${MAX_PER_ITEM} of one item`, 'error'); return; }
+        closeCartDrawer?.();
+        navigate('/checkout');
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={buy}
+            aria-label={`Buy now: ${product.title}`}
+            className={cn(
+                'relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary bg-surface font-semibold text-primary transition-colors hover:bg-primary-tint',
+                tall ? 'h-11 text-body sm:h-12 lg:h-11' : 'h-10 text-small',
+                className,
+            )}
+        >
+            <Zap size={tall ? 17 : 15} aria-hidden="true" /> Buy now
         </button>
     );
 }

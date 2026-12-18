@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LazyMotion, domAnimation, m, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import Price from '@/components/ui/Price';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { DAY_RITUAL } from '@/data/dayRitual';
@@ -68,7 +68,7 @@ function Stage({ stage, index, count, progress, product, active, onAdd, last, on
                                 <span className={cn('block text-small font-semibold group-hover:underline', deep ? 'text-white' : 'text-ink')}>{product.title}</span>
                                 <Price price={product.price} originalPrice={product.originalPrice} className={deep ? '[&_*]:!text-white' : undefined} />
                             </Link>
-                            <div className="w-full max-w-56 sm:w-52"><AddToBag product={product} size="large" tone={deep ? 'dark' : 'solid'} onFirstAdd={() => onAdd(product)} /></div>
+                            <div className="flex w-full max-w-56 flex-col gap-2 sm:w-52"><AddToBag product={product} size="large" tone={deep ? 'dark' : 'solid'} onFirstAdd={() => onAdd(product)} /><BuyNowButton product={product} size="large" className={deep ? '!border-accent !bg-transparent !text-accent hover:!bg-white/10' : undefined} /></div>
                         </div>
 
                         {last && (

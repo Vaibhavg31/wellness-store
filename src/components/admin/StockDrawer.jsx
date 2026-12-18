@@ -4,7 +4,7 @@ import Drawer from '@/components/ui/Drawer';
 import Button from '@/components/ui/Button';
 import { RuleInput, fieldClass } from '@/components/admin/AdminFormUi';
 import { api } from '@/services/api';
-import { stockLines } from '@/utils/stock';
+import { alertLevel, stockLines } from '@/utils/stock';
 
 /**
  * "Update stock": the counts for each pack size in one small panel, so receiving goods does not mean opening the whole
@@ -12,6 +12,8 @@ import { stockLines } from '@/utils/stock';
  */
 export default function StockDrawer({ product, token, onClose, onSaved }) {
     const [counts, setCounts] = useState({});
+    // The stock level at or below which the shop is warned about this product (each product has its own).
+    const [alert, setAlert] = useState('5');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     // The last product is kept while the panel slides away, so it does not go blank.
@@ -21,11 +23,13 @@ export default function StockDrawer({ product, token, onClose, onSaved }) {
         if (!product) return;
         setShown(product);
         setCounts(Object.fromEntries(stockLines(product).map((line) => [line.key, String(line.stock)])));
+        setAlert(String(alertLevel(product)));
         setError('');
     }, [product]);
 
     const lines = shown ? stockLines(shown) : [];
-    const changed = lines.some((line) => counts[line.key] !== undefined && counts[line.key] !== String(line.stock));
+    const alertChanged = shown ? alert !== String(alertLevel(shown)) : false;
+    const changed = alertChanged || lines.some((line) => counts[line.key] !== undefined && counts[line.key] !== String(line.stock));
     const set = (key, value) => setCounts((c) => ({ ...c, [key]: value }));
     const step = (key, by) => set(key, String(Math.max(0, (Number(counts[key]) || 0) + by)));
 
@@ -35,12 +39,16 @@ export default function StockDrawer({ product, token, onClose, onSaved }) {
             setError('Enter a number for every size (0 if it is sold out).');
             return;
         }
+        if (alert.trim() === '' || !Number.isInteger(Number(alert)) || Number(alert) < 0) {
+            setError('The alert level must be a whole number, 0 or more.');
+            return;
+        }
         setSaving(true);
         setError('');
         try {
             const body = shown.variants?.length
-                ? { variants: lines.map((line) => ({ id: line.key, stock: Number(counts[line.key]) })) }
-                : { stock: Number(counts[lines[0].key]) };
+                ? { variants: lines.map((line) => ({ id: line.key, stock: Number(counts[line.key]) })), lowStockAlert: Number(alert) }
+                : { stock: Number(counts[lines[0].key]), lowStockAlert: Number(alert) };
             await api.put(`/api/products/${shown.id}/stock`, body, token);
             await onSaved(shown);
         } catch (err) {
@@ -65,6 +73,13 @@ export default function StockDrawer({ product, token, onClose, onSaved }) {
                         </li>
                     ))}
                 </ul>
+                <div className="rounded-xl border border-admin-border bg-admin-surface-alt p-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <label htmlFor="stock-alert" className="min-w-0 text-sm font-medium text-ink">Alert me at or below</label>
+                        <RuleInput id="stock-alert" kind="integer" type="number" min="0" value={alert} onChange={(e) => setAlert(e.target.value)} className={`${fieldClass} h-11 !w-20 text-center`} />
+                    </div>
+                    <p className="mt-1.5 text-xs text-admin-muted">When a size of this product has this many left (or fewer), it shows under Low stock on the dashboard and in the product list. Each product keeps its own number.</p>
+                </div>
                 {error && <p role="alert" className="text-sm text-danger">{error}</p>}
                 <div className="flex flex-wrap justify-end gap-2">
                     <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

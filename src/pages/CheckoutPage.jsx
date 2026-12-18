@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle, MapPin, Phone, User, CreditCard, ChevronLeft, ChevronDown, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
@@ -10,6 +10,7 @@ import { imageUrl, api, ApiError } from '@/services/api';
 import { payForOrder } from '@/utils/razorpay';
 import { checkoutRefFor, forgetCheckoutRef } from '@/utils/checkoutRef';
 import { useIntegrations } from '@/hooks/useIntegrations';
+import { usePaymentPlan } from '@/hooks/usePaymentPlan';
 import { isAwaitingPayment, paymentDeadline, shortOrderId } from '@/constants/orders';
 import PaymentDue from '@/components/checkout/PaymentDue';
 import { getAnalyticsIds, trackEvent } from '@/utils/analytics';
@@ -108,17 +109,7 @@ export default function CheckoutPage() {
     const { content, refetch: refetchContent } = useSiteContent();
     const { razorpayKeyId, razorpayReady: RAZORPAY_ENABLED } = useIntegrations();
 
-    const razorpayAvailable = useMemo(() => {
-        const globalOnline = content.payments?.onlinePaymentEnabled !== false;
-        const cartAllowsOnline = items.every((i) => i.product.onlinePaymentEnabled !== false);
-        return RAZORPAY_ENABLED && globalOnline && cartAllowsOnline;
-    }, [content.payments, items, RAZORPAY_ENABLED]);
-
-    const codAvailable = useMemo(() => {
-        const globalCod = content.payments?.codEnabled !== false;
-        const cartAllowsCod = items.every((i) => i.product.codEnabled !== false);
-        return globalCod && cartAllowsCod;
-    }, [content.payments, items]);
+    const { razorpayAvailable, codAvailable, codFeeSetting } = usePaymentPlan();
 
     const otpEnabled = content.services?.otpEnabled !== false;
     const skipPhoneVerify = DEV_SKIP_PHONE_VERIFY || !otpEnabled;
@@ -191,7 +182,6 @@ export default function CheckoutPage() {
     });
 
     // Cash on delivery costs a little extra (set in the admin); paying online never does. What the shopper pays is the bag plus that charge.
-    const codFeeSetting = Math.max(0, Math.round(Number(content.extras?.delivery?.codFee) || 0));
     const codFee = form.payment === 'cod' ? codFeeSetting : 0;
     // The bag works out its coupon discount for the way the shopper chooses to pay (an online-only coupon gives nothing on cash on delivery).
     useEffect(() => {
@@ -278,10 +268,6 @@ export default function CheckoutPage() {
             pincode: '',
         }));
         setAddressErrors({});
-    };
-
-    const enterNewAddress = () => {
-        clearAddressFields();
     };
 
     const hasAddressInput = Boolean(
@@ -756,18 +742,29 @@ export default function CheckoutPage() {
                     </CheckoutSection>
 
                     <CheckoutSection ref={addressSectionRef} icon={MapPin} title="Delivery address" className="scroll-mt-40">
-                        {savedAddresses.length > 0 && (
-                            <SavedAddressList addresses={savedAddresses} selectedId={selectedAddressId} onSelect={applySavedAddress} onNew={enterNewAddress} max={MAX_SAVED_ADDRESSES} />
-                        )}
-                        <div className={savedAddresses.length > 0 ? 'border-t border-line pt-5' : ''}>
-                            <div className="mb-4 flex items-center justify-between gap-2">
-                                <p className="text-small font-semibold text-ink">{selectedAddressId ? 'Selected address' : 'Address details'}</p>
-                                {hasAddressInput && (
-                                    <Button variant="ghost" size="sm" onClick={clearAddressFields}><X size={14} aria-hidden="true" /> Clear</Button>
+                        {savedAddresses.length > 0 ? (
+                            <>
+                                <SavedAddressList addresses={savedAddresses} selectedId={selectedAddressId} onSelect={applySavedAddress} max={MAX_SAVED_ADDRESSES} error={selectedAddressId ? Object.values(addressErrors)[0] : ''} />
+                                {/* A saved address that is missing a part (an older entry) is completed right here. */}
+                                {selectedAddressId && !addressComplete && (
+                                    <div className="mt-5 border-t border-line pt-5">
+                                        <p className="mb-4 text-small font-semibold text-ink">Complete this address</p>
+                                        <DeliveryAddressForm value={form} onChange={handleAddressFormChange} errors={addressErrors} compact />
+                                    </div>
                                 )}
+                            </>
+                        ) : (
+                            <div>
+                                <div className="mb-4 flex items-center justify-between gap-2">
+                                    <p className="text-small font-semibold text-ink">Address details</p>
+                                    {hasAddressInput && (
+                                        <Button variant="ghost" size="sm" onClick={clearAddressFields}><X size={14} aria-hidden="true" /> Clear</Button>
+                                    )}
+                                </div>
+                                <DeliveryAddressForm value={form} onChange={handleAddressFormChange} errors={addressErrors} compact />
+                                <p className="mt-3 text-caption text-muted">Saved to your account when you place the order, so next time you only choose it.</p>
                             </div>
-                            <DeliveryAddressForm value={form} onChange={handleAddressFormChange} errors={addressErrors} compact />
-                        </div>
+                        )}
                     </CheckoutSection>
 
                     <CheckoutSection icon={CreditCard} title="Payment">
@@ -829,7 +826,7 @@ export default function CheckoutPage() {
 
                         <div className="space-y-2 border-t border-line pt-4 text-small">
                             <CouponInput compact />
-                            <PriceBreakdown totalClassName="text-primary" codFee={codFee} />
+                            <PriceBreakdown totalClassName="text-primary" codFee={codFee} payment={form.payment} />
                         </div>
                         </div>
 
@@ -838,7 +835,7 @@ export default function CheckoutPage() {
                         <div className="hidden lg:block">
                             <Button size="lg" className="w-full" onClick={handlePlaceOrder} disabled={placeOrderDisabled}>{ctaLabel}</Button>
                         </div>
-                        <p className="hidden items-center justify-center gap-2 text-caption text-muted lg:flex"><Phone size={14} className="text-primary" aria-hidden="true" /> Mobile verified once per account</p>
+                        {!skipPhoneVerify && <p className="hidden items-center justify-center gap-2 text-caption text-muted lg:flex"><Phone size={14} className="text-primary" aria-hidden="true" /> Mobile verified once per account</p>}
                     </div>
                 </aside>
             </form>

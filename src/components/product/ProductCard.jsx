@@ -5,7 +5,7 @@ import Badge from '@/components/ui/Badge';
 import FadeImage from '@/components/ui/FadeImage';
 import Price from '@/components/ui/Price';
 import ClubPrice from '@/components/product/ClubPrice';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -106,7 +106,12 @@ function ProductCard({ product, priority = false, action = true, wide = false })
                     <Price price={product.price} originalPrice={product.originalPrice} memberPrice={product.memberPrice} isMember={isMember} />
                     <ClubPrice memberPrice={product.memberPrice} compact className="relative z-10 mt-1.5" />
                 </div>
-                {action && <AddToBag product={product} className="mt-3" />}
+                {action && (
+                    <div className="mt-3 space-y-2">
+                        <AddToBag product={product} />
+                        <BuyNowButton product={product} />
+                    </div>
+                )}
             </div>
         </article>
     );

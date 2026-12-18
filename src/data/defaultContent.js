@@ -254,7 +254,7 @@ export const DEFAULT_SITE_CONTENT = {
         reviewRequestDays: 1,
         expertChat: true,
         concerns: [], // [{ label, slug, search, image, icon, enabled }] → the Concern menu and /concern pages (empty = the built-in list)
-        ribbonMenu: [], // [{ key, label, enabled }] for the top ribbon (empty = New Launches, Concern, Offers, Chikit Club Card, WhatsApp Help)
+        ribbonMenu: [], // [{ key, label, enabled }] for the top ribbon (empty = New Launches, Concerns, Offers, Chikit Club Card, Quick Help)
         bottomRibbon: { words: [] },
         ribbon: { items: [] }, // [{ icon, title, sub }] running promise ribbon (empty = built from the delivery settings)
         trending: { title: 'Trending now', auto: true, keywords: [] }, // search chips under the banner: [{ label, query }]

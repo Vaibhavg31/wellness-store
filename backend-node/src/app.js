@@ -31,6 +31,8 @@ import bundleRoutes from './routes/bundleRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
+import purchaseRoutes from './routes/purchaseRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import seoRoutes from './routes/seoRoutes.js';
@@ -127,6 +129,8 @@ export function createApp() {
     app.use('/api', authRoutes);
     app.use('/api', userRoutes);
     app.use('/api', orderRoutes);
+    app.use('/api', purchaseRoutes);
+    app.use('/api', reportRoutes);
     app.use('/api', uploadRoutes);
     app.use('/api', analyticsRoutes);
     // sitemap.xml and robots.txt from the live catalogue (before the static files, so the built robots.txt is not used).

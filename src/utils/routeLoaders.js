@@ -16,6 +16,7 @@ export const pageLoaders = {
     ReviewsPage: () => import('@/pages/ReviewsPage'),
     CartPage: () => import('@/pages/CartPage'),
     CheckoutPage: () => import('@/pages/CheckoutPage'),
+    CheckoutAddressPage: () => import('@/pages/CheckoutAddressPage'),
     WishlistPage: () => import('@/pages/WishlistPage'),
     AccountPage: () => import('@/pages/AccountPage'),
     OrdersPage: () => import('@/pages/OrdersPage'),
@@ -54,6 +55,8 @@ export const pageLoaders = {
     AdminOffersPage: () => import('@/pages/admin/AdminOffersPage'),
     AdminClubPage: () => import('@/pages/admin/AdminClubPage'),
     AdminAccessPage: () => import('@/pages/admin/AdminAccessPage'),
+    AdminPurchasesPage: () => import('@/pages/admin/AdminPurchasesPage'),
+    AdminReportsPage: () => import('@/pages/admin/AdminReportsPage'),
 };
 
 /** [path prefix, loader names]. More specific prefixes come first; matched on whole path segments. */
@@ -67,7 +70,7 @@ const ROUTES = [
     ['/product', ['ProductDetailPage']],
     ['/reviews', ['ReviewsPage']],
     ['/cart', ['CartPage']],
-    ['/checkout', ['CheckoutPage']],
+    ['/checkout', ['CheckoutPage', 'CheckoutAddressPage']],
     ['/wishlist', ['WishlistPage']],
     ['/account', ['AccountPage']],
     ['/orders', ['OrdersPage', 'OrderDetailPage']],
@@ -89,7 +92,7 @@ const ADMIN_PAGES = {
     analytics: 'AdminAnalyticsPage', products: 'AdminProductsPage', categories: 'AdminCategoriesPage', reviews: 'AdminReviewsPage', feedback: 'AdminFeedbackPage',
     orders: 'AdminOrdersPage', 'direct-orders': 'AdminDirectOrdersPage', users: 'AdminUsersPage', coupons: 'AdminCouponsPage',
     bundles: 'AdminBundlesPage', offers: 'AdminOffersPage', club: 'AdminClubPage', content: 'AdminContentPage', media: 'AdminMediaPage', settings: 'AdminSettingsPage',
-    access: 'AdminAccessPage',
+    access: 'AdminAccessPage', purchases: 'AdminPurchasesPage', reports: 'AdminReportsPage',
 };
 
 const started = new Set();

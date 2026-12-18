@@ -16,6 +16,7 @@ import CheckoutSteps from '@/components/checkout/CheckoutSteps';
 import CouponInput from '@/components/checkout/CouponInput';
 import ActiveCoupons from '@/components/checkout/ActiveCoupons';
 import PriceBreakdown from '@/components/checkout/PriceBreakdown';
+import { usePaymentPlan } from '@/hooks/usePaymentPlan';
 
 /** The steps that really follow sign-in, from the shop's own switches: no mobile code step while mobile verification is off, and the payment line says what can actually be used. */
 function nextSteps({ otpOn, online, cod }) {
@@ -33,6 +34,8 @@ function nextSteps({ otpOn, online, cod }) {
  */
 export default function CheckoutLoginGate() {
     const { items, total } = useCart();
+    const plan = usePaymentPlan();
+    const codCharge = plan.codOnly ? plan.codFeeSetting : 0;
     const { content } = useSiteContent();
     const { razorpayReady } = useIntegrations();
     const steps = nextSteps({
@@ -93,7 +96,7 @@ export default function CheckoutLoginGate() {
                         <span className="grid size-12 place-items-center rounded-full bg-accent text-primary-deep"><Lock size={22} aria-hidden="true" /></span>
                         <h2 id="signin-title" className="mt-4 text-h3">Sign in to place your order</h2>
                         <p className="mt-2 max-w-md text-body text-muted">
-                            Your total is <strong className="text-ink">{formatPrice(total)}</strong>, delivery included. Sign in and you carry on right here, with your bag as it is.
+                            Your total is <strong className="text-ink">{formatPrice(total + codCharge)}</strong>, {codCharge > 0 ? 'delivery and the cash on delivery charge included' : 'delivery included'}. Sign in and you carry on right here, with your bag as it is.
                         </p>
                         {googleEnabled && (
                             <div className="mt-6 w-full sm:max-w-xs">

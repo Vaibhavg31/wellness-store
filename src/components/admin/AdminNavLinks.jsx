@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LayoutDashboard, BarChart3, Package, FolderOpen, Star, MessageSquare, Settings, ShoppingBag, PenLine, Tag, Gift, UserPlus, Users, Images, Crown, Percent, KeyRound } from 'lucide-react';
+import { LayoutDashboard, BarChart3, Package, FolderOpen, Star, MessageSquare, Settings, ShoppingBag, PenLine, Tag, Gift, UserPlus, Users, Images, Crown, Percent, KeyRound, PackagePlus, FileBarChart } from 'lucide-react';
 import { ADMIN_PATH } from '@/contexts/AuthContext';
 import { cn } from '@/utils/formatPrice';
 
@@ -11,6 +11,7 @@ export const adminNavGroups = [
         items: [
             { label: 'Dashboard', href: ADMIN_PATH, icon: LayoutDashboard },
             { label: 'Analytics', href: `${ADMIN_PATH}/analytics`, icon: BarChart3 },
+            { label: 'Reports', href: `${ADMIN_PATH}/reports`, icon: FileBarChart },
         ],
     },
     {
@@ -28,6 +29,7 @@ export const adminNavGroups = [
             { label: 'Products', href: `${ADMIN_PATH}/products`, icon: Package },
             { label: 'Categories', href: `${ADMIN_PATH}/categories`, icon: FolderOpen },
             { label: 'Bundles', href: `${ADMIN_PATH}/bundles`, icon: Gift },
+            { label: 'Purchases', href: `${ADMIN_PATH}/purchases`, icon: PackagePlus },
         ],
     },
     {

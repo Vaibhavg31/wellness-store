@@ -31,6 +31,7 @@ function validateProduct(body, creating) {
     if ('price' in body) assertRupees(body.price, 'Selling price', { max: MAX_RUPEES });
     if ('originalPrice' in body) assertRupees(body.originalPrice, 'MRP', { max: MAX_RUPEES });
     if ('stock' in body) assertWhole(body.stock, 'Stock', { min: 0, max: MAX_RUPEES });
+    if ('lowStockAlert' in body && body.lowStockAlert !== null && body.lowStockAlert !== '') assertWhole(body.lowStockAlert, 'Low stock alert', { min: 0, max: 100000 });
     if ('clubPrice' in body && body.clubPrice !== null && body.clubPrice !== '') assertRupees(body.clubPrice, 'Club price', { max: MAX_RUPEES });
     if ('images' in body) {
         if (!Array.isArray(body.images) || body.images.length > 20) throw new HttpError('A product can have 1 to 20 photos', 400);
@@ -128,6 +129,7 @@ router.post('/products', asyncRoute(async (req, res) => {
         clubEligible: body.clubEligible !== false,
         clubPrice: body.clubPrice ?? null,
         series: body.series ?? '',
+        lowStockAlert: body.lowStockAlert ?? null,
         isNew: Boolean(body.isNew ?? false),
         isBestSeller: Boolean(body.isBestSeller ?? false),
         isTrendingPinned: Boolean(body.isTrendingPinned ?? false),
@@ -159,7 +161,7 @@ router.put('/products/:id', asyncRoute(async (req, res) => {
     const allowed = ['title', 'price', 'originalPrice', 'discount', 'category', 'tags', 'rating', 'reviewCount',
         'description', 'features', 'badges', 'stock', 'images', 'isNew', 'isBestSeller', 'isTrendingPinned',
         'orbitFeatured', 'orbitSortOrder', 'showTrustBadges', 'isPublished', 'codEnabled', 'onlinePaymentEnabled', 'variants',
-        'ingredients', 'howToUse', 'nutrition', 'faqs', 'concerns', 'videos', 'infoBanners', 'highlights', 'clubEligible', 'clubPrice', 'series'];
+        'ingredients', 'howToUse', 'nutrition', 'faqs', 'concerns', 'videos', 'infoBanners', 'highlights', 'clubEligible', 'clubPrice', 'series', 'lowStockAlert'];
 
     const changes = Object.fromEntries(Object.entries(body).filter(([k]) => allowed.includes(k)));
     if ('variants' in changes && !Array.isArray(changes.variants)) delete changes.variants;
@@ -184,6 +186,8 @@ router.put('/products/:id/stock', asyncRoute(async (req, res) => {
     const product = await repo.getById(req.params.id);
     if (!product) return sendError(res, 'Product not found', 404);
     const count = (value, label) => assertWhole(value, label, { min: 0, max: 1000000 });
+    // The alert level is saved with the stock: the shop is warned about this product when its stock is at or below it.
+    const alert = body.lowStockAlert === undefined || body.lowStockAlert === null || body.lowStockAlert === '' ? undefined : assertWhole(body.lowStockAlert, 'Low stock alert', { min: 0, max: 100000 });
 
     if (product.variants?.length > 0) {
         const list = Array.isArray(body.variants) ? body.variants : [];
@@ -194,9 +198,9 @@ router.put('/products/:id/stock', asyncRoute(async (req, res) => {
             if (!known.has(id)) throw new HttpError('That pack size is no longer on this product. Close and open it again.', 400);
             return { id, stock: count(v.stock, `Stock for ${known.get(id)}`) };
         });
-        return sendJson(res, await repo.setStock(product.id, { variants }));
+        return sendJson(res, await repo.setStock(product.id, { variants, lowStockAlert: alert }));
     }
-    return sendJson(res, await repo.setStock(product.id, { stock: count(body.stock, 'Stock') }));
+    return sendJson(res, await repo.setStock(product.id, { stock: count(body.stock, 'Stock'), lowStockAlert: alert }));
 }, 'Failed to update stock'));
 
 router.delete('/products/:id', asyncRoute(async (req, res) => {

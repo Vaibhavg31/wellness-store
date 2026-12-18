@@ -64,7 +64,8 @@ export default function VariantPicker({ variants, activeId, onChange, productIma
                     const photo = imageUrl(v.image || productImage, 160);
                     const member = Boolean(isMember && v.memberPrice && v.memberPrice < v.price);
                     const shownPrice = member ? v.memberPrice : v.price;
-                    const savings = Math.max(0, Math.max(v.originalPrice || 0, v.price) - shownPrice);
+                    const topPrice = Math.max(v.originalPrice || 0, v.price);
+                    const percentOff = topPrice > shownPrice ? Math.round(((topPrice - shownPrice) / topPrice) * 100) : 0;
                     const eachPrice = units > 1 ? shownPrice / units : 0;
                     return (
                         <button
@@ -95,7 +96,7 @@ export default function VariantPicker({ variants, activeId, onChange, productIma
                                 <span className="flex flex-col items-center gap-0.5 text-center">
                                     {eachPrice > 0 && !soldOut && <span className="text-caption text-muted">{formatPrice(eachPrice)} each</span>}
                                     {!eachPrice && perDay && !soldOut && <span className="text-caption text-muted">≈ {formatPrice(perDay)}/day</span>}
-                                    {savings > 0 && !soldOut && <span className="text-caption font-semibold text-success">Save {formatPrice(savings)}</span>}
+                                    {percentOff > 0 && !soldOut && <span className="text-caption font-semibold text-success">{percentOff}% off</span>}
                                     {!isMember && v.memberPrice && !soldOut && <span className="mt-0.5 flex flex-col items-center text-center text-caption font-medium leading-tight text-accent-ink"><span className="inline-flex items-center gap-1 font-semibold"><Crown size={11} aria-hidden="true" /> {formatPrice(v.memberPrice)}</span><span>Chikit Club price</span></span>}
                                     {soldOut && <span className="text-caption font-medium text-danger">Out of stock</span>}
                                 </span>

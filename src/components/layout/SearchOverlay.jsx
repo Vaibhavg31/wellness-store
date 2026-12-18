@@ -68,7 +68,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search products or health needs…"
+                        placeholder="Search products or concerns…"
                         aria-label="Search products"
                         enterKeyHint="search"
                         autoComplete="off"

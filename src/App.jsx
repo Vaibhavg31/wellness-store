@@ -9,7 +9,7 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { loginUrl } from '@/utils/authRedirect';
 import '@/utils/leaveGuard'; // installs the Back-button guard for unsaved admin edits before the router starts listening
 import ScrollToTop from '@/components/layout/ScrollToTop';
-import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import HelpButton from '@/components/layout/HelpButton';
 import AnnouncementPopup from '@/components/layout/AnnouncementPopup';
 import BirthdayGreeting from '@/components/layout/BirthdayGreeting';
 import RouteTracker from '@/components/layout/RouteTracker';
@@ -34,6 +34,7 @@ const ClubPage = lazy(pageLoaders.ClubPage);
 const ReviewsPage = lazy(pageLoaders.ReviewsPage);
 const CartPage = lazy(pageLoaders.CartPage);
 const CheckoutPage = lazy(pageLoaders.CheckoutPage);
+const CheckoutAddressPage = lazy(pageLoaders.CheckoutAddressPage);
 const WishlistPage = lazy(pageLoaders.WishlistPage);
 const AccountPage = lazy(pageLoaders.AccountPage);
 const OrdersPage = lazy(pageLoaders.OrdersPage);
@@ -76,6 +77,8 @@ const AdminBundlesPage = lazy(pageLoaders.AdminBundlesPage);
 const AdminOffersPage = lazy(pageLoaders.AdminOffersPage);
 const AdminClubPage = lazy(pageLoaders.AdminClubPage);
 const AdminAccessPage = lazy(pageLoaders.AdminAccessPage);
+const AdminPurchasesPage = lazy(pageLoaders.AdminPurchasesPage);
+const AdminReportsPage = lazy(pageLoaders.AdminReportsPage);
 
 const STOREFRONT_ROUTES = [
     { path: 'shop', Page: ShopPage },
@@ -89,6 +92,7 @@ const STOREFRONT_ROUTES = [
     { path: 'reviews', Page: ReviewsPage },
     { path: 'cart', title: 'Your Bag', Page: CartPage, noindex: true },
     { path: 'checkout', title: 'Checkout', Page: CheckoutPage, noindex: true },
+    { path: 'checkout/address', title: 'Add delivery address', Page: CheckoutAddressPage, noindex: true },
     { path: 'wishlist', title: 'Wishlist', Page: WishlistPage, noindex: true },
     { path: 'account', title: 'My Account', Page: AccountPage, noindex: true },
     { path: 'orders', title: 'My Orders', Page: OrdersPage, noindex: true },
@@ -130,6 +134,8 @@ const ADMIN_ROUTES = [
     { path: 'media', Page: AdminMediaPage },
     { path: 'settings', Page: AdminSettingsPage },
     { path: 'access', Page: AdminAccessPage },
+    { path: 'purchases', Page: AdminPurchasesPage },
+    { path: 'reports', Page: AdminReportsPage },
 ];
 
 // Private, transactional and admin routes are kept out of search results.
@@ -190,7 +196,7 @@ export default function App() {
                                         </Suspense>
                                         </ErrorBoundary>
                                         {/* Last in DOM order so the skip link stays the first keyboard tab stop */}
-                                        <WhatsAppButton />
+                                        <HelpButton />
                                     </ToastProvider>
                                 </BrowserRouter>
                             </WishlistProvider>

@@ -2,11 +2,12 @@ import { FileSpreadsheet, FileText } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 
-export default function ExportFormatModal({ isOpen, onClose, onSelect, exporting, title = 'Export data' }) {
+export default function ExportFormatModal({ isOpen, onClose, onSelect, exporting, title = 'Export data', summary = '' }) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
+            {summary && <p className="mb-3 rounded-lg bg-primary-tint px-3 py-2 text-sm text-primary-deep"><strong>You are exporting:</strong> {summary}</p>}
             <p className="text-sm text-admin-muted mb-5">
-                Choose a format for your export. Current filters will be applied.
+                Choose a format for your export. Only what you see on the page, with its filters, is exported.
             </p>
             <div className="grid gap-3">
                 <button

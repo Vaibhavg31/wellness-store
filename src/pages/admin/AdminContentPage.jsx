@@ -813,7 +813,7 @@ export default function AdminContentPage() {
                                         onChange={(e) => updateExtras({ nav: { ...content.extras.nav, mode: e.target.value } })}
                                         className="w-full sm:w-96"
                                         options={[
-                                            { value: 'ribbon', label: 'New Launches · Concern · Offers · Club Card · WhatsApp Help (recommended)' },
+                                            { value: 'ribbon', label: 'New Launches · Concerns · Offers · Club Card · Quick Help (recommended)' },
                                             { value: 'categories', label: 'My categories (the older product-first bar)' },
                                             { value: 'links', label: 'My own list of links (About, FAQ, …)' },
                                         ]}

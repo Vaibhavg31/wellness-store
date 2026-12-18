@@ -60,7 +60,7 @@ export default function ActiveCoupons({ className = '', variant = 'default' }) {
                     <li key={coupon.id} className={cn('rounded-xl border bg-surface p-4 transition-colors', applied ? 'border-success bg-success-tint' : 'border-line', !canApply && !applied && 'opacity-80')}>
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                                <p className="truncate font-mono text-small font-semibold tracking-wider text-primary">{coupon.code}</p>
+                                <p className="flex items-center gap-2 font-mono text-small font-semibold tracking-wider text-primary"><span className="truncate">{coupon.code}</span>{coupon.onlineOnly && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wide text-primary-deep">Pay online</span>}</p>
                                 <p className="mt-1 text-small font-semibold leading-snug text-ink">{couponTerms(coupon)}</p>
                                 {coupon.title && coupon.title !== coupon.code && <p className="mt-0.5 text-caption text-muted">{coupon.title}</p>}
                             </div>
@@ -76,6 +76,7 @@ export default function ActiveCoupons({ className = '', variant = 'default' }) {
                         <ul className="mt-2 space-y-0.5 text-caption text-muted">
                             {couponConditions(coupon).map((line) => <li key={line}>{line}</li>)}
                         </ul>
+                        {coupon.onlineOnly && <p className="mt-2 text-caption text-muted">Works when you pay online. Cash on delivery orders do not get this discount.</p>}
                         <Status preview={preview} applied={applied} />
                     </li>
                 );

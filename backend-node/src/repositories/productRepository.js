@@ -10,7 +10,9 @@ const CHILD_TABLES = {
 };
 
 /** Product extras kept together in products.extras_json (see lib/migrations.js). */
-const EXTRAS_KEYS = ['concerns', 'videos', 'infoBanners', 'highlights', 'clubEligible', 'clubPrice', 'series'];
+const EXTRAS_KEYS = ['concerns', 'videos', 'infoBanners', 'highlights', 'clubEligible', 'clubPrice', 'series', 'lowStockAlert'];
+/** A product with no alert of its own is flagged when its stock reaches this many (or fewer). */
+export const DEFAULT_LOW_STOCK_ALERT = 5;
 const cleanText = (v, max) => String(v ?? '').trim().slice(0, max);
 /** An address saved by the admin: one of our own files or a link. Script-style addresses (javascript:, data:) are dropped. */
 const cleanUrl = (v, max) => { const u = cleanText(v, max); return /^(javascript|data|vbscript):/i.test(u) ? '' : u; };
@@ -36,6 +38,10 @@ function parseExtras(raw) {
         clubPrice: Number(parsed.clubPrice) > 0 ? Number(parsed.clubPrice) : null,
         // The Chikit "Well" series the product belongs to (himwell, herwell, gutwell …; see src/utils/wellRange.js), or ''.
         series: cleanText(parsed.series, 40).toLowerCase(),
+        // The stock level at or below which the shop is warned about this product (each product has its own; see Admin → Products).
+        lowStockAlert: parsed.lowStockAlert === null || parsed.lowStockAlert === undefined || parsed.lowStockAlert === '' || !Number.isFinite(Number(parsed.lowStockAlert))
+            ? DEFAULT_LOW_STOCK_ALERT
+            : Math.min(100000, Math.max(0, Math.round(Number(parsed.lowStockAlert)))),
     };
 }
 
@@ -444,12 +450,16 @@ export class ProductRepository extends BaseRepository {
      * Sets the stock counts the shop typed ("quick stock update"), without rewriting the rest of the product. A product with
      * pack sizes keeps its stock per size (`variants`: [{ id, stock }]); one without keeps a single count (`stock`).
      */
-    async setStock(id, { stock, variants = [] }) {
+    async setStock(id, { stock, variants = [], lowStockAlert }) {
         const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
         for (const v of variants) {
             await this.pool().query('UPDATE product_variants SET stock = ?, updated_at = ? WHERE id = ? AND product_id = ?', [v.stock, now, v.id, id]);
         }
         if (stock !== undefined) await this.pool().query('UPDATE products SET stock = ? WHERE id = ?', [stock, id]);
+        if (lowStockAlert !== undefined) {
+            const [rows] = await this.pool().query('SELECT extras_json FROM products WHERE id = ?', [id]);
+            await this.writeExtras(id, { lowStockAlert }, parseExtras(rows[0]?.extras_json));
+        }
         await this.pool().query('UPDATE products SET updated_at = ? WHERE id = ?', [now, id]);
         return this.getById(id);
     }

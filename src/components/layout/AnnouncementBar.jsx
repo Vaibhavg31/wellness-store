@@ -5,7 +5,8 @@ import { deliveryRule } from '@/utils/delivery';
 
 /**
  * The thin running ribbon at the very top: the coupon line, the admin's own announcements, and (when the admin has
- * added none) the store's standing promises. Always on screen, so nothing hides it.
+ * added none) the store's standing promises. Always on screen, so nothing hides it. Every line is a link: an offer or coupon
+ * with no page of its own takes the shopper to the shop.
  */
 export default function AnnouncementBar() {
     const { content } = useSiteContent();
@@ -14,7 +15,7 @@ export default function AnnouncementBar() {
     const promoOn = promo?.enabled && content.sections?.promoBanner !== false;
     const messages = [
         ...(promoOn ? [{ key: 'promo', href: promo.href || '/shop', node: <>{promo.text} <strong className="font-semibold tracking-wide">{promo.code}</strong>{promo.suffix ? ` ${promo.suffix}` : ''}</> }] : []),
-        ...extras.announcements.map((a, i) => ({ key: `extra-${i}`, href: a.href, node: a.text })),
+        ...extras.announcements.map((a, i) => ({ key: `extra-${i}`, href: a.href || '/shop', node: a.text })),
     ];
     if (messages.length === 0) return null;
 

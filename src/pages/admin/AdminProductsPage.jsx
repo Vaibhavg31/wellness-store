@@ -5,7 +5,7 @@ import { api, imageUrl } from '@/services/api';
 import { useAdminAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import Button from '@/components/ui/Button';
 import { humanizeSlug } from '@/utils/products';
-import { LOW_STOCK, isLowStock, stockLines } from '@/utils/stock';
+import { isLowStock, stockLines } from '@/utils/stock';
 import StockDrawer from '@/components/admin/StockDrawer';
 import { useToast } from '@/contexts/ToastContext';
 import {
@@ -30,7 +30,7 @@ const titleCase = (text) => String(text ?? '').replace(/\b\w/g, (c) => c.toUpper
 function StockButton({ product, onClick }) {
     const lines = stockLines(product);
     const total = lines.reduce((sum, line) => sum + line.stock, 0);
-    const low = lines.filter((line) => line.stock <= LOW_STOCK).length;
+    const low = lines.filter((line) => line.stock <= line.alert).length;
     const tone = total <= 0 ? 'bg-danger-tint text-danger' : low > 0 ? 'bg-warning-tint text-warning' : 'bg-admin-surface-alt text-ink';
     const text = total <= 0 ? 'Out of stock' : low > 0 ? (lines.length > 1 ? `${total} · ${low} size${low === 1 ? '' : 's'} low` : `Low · ${total} left`) : `${total} in stock`;
     return (

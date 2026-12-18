@@ -139,7 +139,7 @@ export default function ProductExtrasEditor({ form, update, siteContent, adminTo
             <OptionalSection
                 icon={Sparkles}
                 title="Running ribbon"
-                description="A slim ribbon of short promises that glides across the product page, right under the buy section (for example: 100% Ayurvedic, No added sugar, Lab tested). One short line each, with an icon."
+                description="The lines that glide across the product page right under the price, before the shop's own offers (for example: 100% Ayurvedic, No added sugar, Lab tested). One short line each, with an icon. They come from here, so each product can say its own thing."
                 enabled={form.highlights.length > 0}
                 onToggle={(v) => update('highlights', v ? [{ icon: 'leaf', title: '', sub: '' }] : [])}
             >

@@ -22,6 +22,7 @@ import { formatPrice } from '@/utils/formatPrice';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
 import ExportFormatModal from '@/components/admin/ExportFormatModal';
+import Modal from '@/components/ui/Modal';
 import {
     AdminPageHeader,
     AdminTabs,
@@ -68,6 +69,23 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 
 /** Returns the shop still has to act on, in the order they need it. */
 const OPEN_RETURN = ['requested', 'approved'];
+
+/** Which side of the shop an order came from: placed by the customer on the website, or entered by the shop itself (Direct order). */
+const SOURCE_FILTER_OPTIONS = [
+    { value: '', label: 'All orders' },
+    { value: 'website', label: 'Website orders' },
+    { value: 'direct', label: 'Direct orders' },
+];
+
+/** Who cancelled an order: the customer from their account, the shop's admin, or the system (an online payment that ran out of time). */
+const CANCELLED_BY_OPTIONS = [
+    { value: '', label: 'Cancelled by anyone' },
+    { value: 'customer', label: 'Cancelled by customer' },
+    { value: 'admin', label: 'Cancelled by admin' },
+    { value: 'system', label: 'Cancelled by system' },
+];
+const CANCELLED_BY_LABEL = { customer: 'Cancelled by customer', admin: 'Cancelled by admin', system: 'Cancelled by the system' };
+const VIEW_LABEL = { all: 'all orders', new: 'new orders', active: 'orders in progress', delivered: 'delivered orders', cancelled: 'cancelled orders', returns: 'returns' };
 
 const PAYMENT_FILTER_OPTIONS = [
     { value: '', label: 'All payments' },
@@ -310,10 +328,10 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
 
             {cancelOpen && !isTerminalStatus(order.status) && (
                 <div className="rounded-xl border border-danger/30 bg-danger-tint/40 p-4 space-y-3">
-                    <p className="text-sm font-medium text-ink">Why is this order being cancelled?</p>
+                    <p className="text-sm font-medium text-ink">Why is the shop cancelling this order?</p>
                     <select value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} className="w-full text-sm border border-admin-border rounded-lg px-3 py-2.5 bg-admin-surface" aria-label="Cancellation reason">
                         <option value="">Choose a reason…</option>
-                        {(reasons?.cancel ?? []).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+                        {(reasons?.adminCancel ?? []).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                     </select>
                     <textarea value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} rows={2} maxLength={500} placeholder="Note (required for Other)" aria-label="Cancellation note" className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
                     <div className="flex gap-2">
@@ -329,7 +347,7 @@ function OrderDetailPanel({ order, adminToken, onUpdated }) {
                 <SectionCard title="Why it was cancelled">
                     <p className="text-sm text-ink"><strong>{order.cancelReason || 'No reason recorded'}</strong></p>
                     {order.cancelNote && <p className="text-sm text-admin-muted mt-1">“{order.cancelNote}”</p>}
-                    <p className="text-xs text-admin-muted mt-2">Cancelled by {order.cancelledBy === 'customer' ? 'the customer' : 'admin'}{order.cancelledAt ? ` · ${formatOrderDate(order.cancelledAt)}` : ''}</p>
+                    <p className="text-xs text-admin-muted mt-2">{CANCELLED_BY_LABEL[order.cancelledBy] || 'Cancelled by admin'}{order.cancelledAt ? ` · ${formatOrderDate(order.cancelledAt)}` : ''}</p>
                     {order.payment === 'razorpay' && order.paymentStatus === 'paid' && order.refundStatus !== 'refunded' && (
                         <p className="mt-2 rounded-md bg-warning-tint px-2.5 py-1.5 text-xs text-warning">Paid online: {refundLabel(order) ? `${refundLabel(order).toLowerCase()}.` : 'not refunded yet. Use the refund button under Online payment.'}</p>
                     )}
@@ -447,6 +465,7 @@ export default function AdminOrdersPage() {
         status: '',
         payment: '',
         source: '',
+        cancelledBy: '',
         from: '',
         to: '',
         sort: 'createdAt',
@@ -468,6 +487,7 @@ export default function AdminOrdersPage() {
         if (f.status) params.set('status', f.status);
         if (f.payment) params.set('payment', f.payment);
         if (f.source) params.set('source', f.source);
+        if (f.cancelledBy) params.set('cancelledBy', f.cancelledBy);
         if (f.from) params.set('from', f.from);
         if (f.to) params.set('to', f.to);
         if (f.sort) params.set('sort', f.sort);
@@ -507,7 +527,7 @@ export default function AdminOrdersPage() {
 
     useEffect(() => {
         fetchOrders(filters);
-    }, [adminToken, filters.status, filters.payment, filters.source, filters.from, filters.to, filters.sort, filters.order, filters.search]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [adminToken, filters.status, filters.payment, filters.source, filters.cancelledBy, filters.from, filters.to, filters.sort, filters.order, filters.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // A link to one order (the dashboard's recent orders: ?open=<id>) opens it once the list has arrived.
     const openedFromLink = useRef(false);
@@ -555,14 +575,23 @@ export default function AdminOrdersPage() {
     }, [orders, view]);
 
     // Why customers cancel or return: the count of each reason among the orders shown, biggest first, so the pattern is easy to see.
-    const reasonCounts = useMemo(() => {
+    // Cancellations are tallied apart by who cancelled: the customers' reasons and the shop's own are different lists.
+    const reasonGroups = useMemo(() => {
         if (view !== 'cancelled' && view !== 'returns') return [];
-        const tally = new Map();
+        const groups = view === 'returns'
+            ? [{ key: 'return', title: 'Why customers return', tally: new Map() }]
+            : [
+                { key: 'customer', title: 'Why customers cancel', tally: new Map() },
+                { key: 'admin', title: 'Why the shop cancels', tally: new Map() },
+                { key: 'system', title: 'Cancelled by the system', tally: new Map() },
+            ];
         visibleOrders.forEach((o) => {
-            const why = view === 'returns' ? o.returnReason : o.cancelReason;
-            if (why) tally.set(why, (tally.get(why) || 0) + 1);
+            const why = view === 'returns' ? o.returnReason : (o.status === 'cancelled' ? o.cancelReason : null);
+            if (!why) return;
+            const group = view === 'returns' ? groups[0] : groups.find((g) => g.key === (o.cancelledBy || 'admin'));
+            if (group) group.tally.set(why, (group.tally.get(why) || 0) + 1);
         });
-        return [...tally.entries()].sort((a, b) => b[1] - a[1]);
+        return groups.map((g) => ({ ...g, rows: [...g.tally.entries()].sort((a, b) => b[1] - a[1]) })).filter((g) => g.rows.length > 0);
     }, [visibleOrders, view]);
 
     const allSelected = visibleOrders.length > 0 && selected.size === visibleOrders.length;
@@ -598,14 +627,30 @@ export default function AdminOrdersPage() {
         }
     };
 
-    const bulkAction = async (status) => {
+    // Cancelling is never silent: the shop says why (from its own list of reasons) before several orders are cancelled together.
+    const [bulkCancel, setBulkCancel] = useState(null);
+    const adminReasons = useOrderReasons();
+    const startBulk = (status) => {
+        if (!status) return;
+        if (status === 'cancelled') setBulkCancel({ reason: '', note: '', error: '' });
+        else bulkAction(status);
+    };
+    const confirmBulkCancel = async () => {
+        if (!bulkCancel?.reason) { setBulkCancel((c) => ({ ...c, error: 'Choose why these orders are being cancelled.' })); return; }
+        if (bulkCancel.reason === 'other' && bulkCancel.note.trim().length < 3) { setBulkCancel((c) => ({ ...c, error: 'Add a short note for "Other".' })); return; }
+        const { reason, note } = bulkCancel;
+        setBulkCancel(null);
+        await bulkAction('cancelled', { reason, note: note.trim() || undefined });
+    };
+    const bulkAction = async (status, { reason, note } = {}) => {
         if (!adminToken || selected.size === 0 || !status) return;
         setBulkLoading(true);
         try {
             const res = await api.post('/api/orders/admin/bulk-status', {
                 ids: [...selected],
                 status,
-                note: `Bulk ${getStatusLabel(status)}`,
+                reason,
+                note: note || `Bulk ${getStatusLabel(status)}`,
             }, adminToken);
             setBulkStatus('');
             await fetchOrders(filters, { silent: true });
@@ -660,6 +705,7 @@ export default function AdminOrdersPage() {
             status: '',
             payment: '',
             source: '',
+            cancelledBy: '',
             from: '',
             to: '',
             sort: 'createdAt',
@@ -667,7 +713,7 @@ export default function AdminOrdersPage() {
         });
     };
 
-    const hasActiveFilters = view !== 'all' || filters.payment || filters.from || filters.to || filters.search;
+    const hasActiveFilters = view !== 'all' || filters.payment || filters.source || filters.cancelledBy || filters.from || filters.to || filters.search;
 
     const exportOrders = async (format) => {
         if (!adminToken) return;
@@ -677,12 +723,16 @@ export default function AdminOrdersPage() {
             const from = filters.from || 'all';
             const to = filters.to || 'all';
             const ext = format === 'pdf' ? 'pdf' : 'csv';
-            const query = buildQuery(filters);
-            const formatParam = query ? `${query}&format=${format}` : `?format=${format}`;
+            const params = new URLSearchParams(buildQuery(filters));
+            params.set('format', format);
+            params.set('view', view);
+            const nameParts = ['chikit-orders', { website: 'website-orders', direct: 'direct-orders' }[filters.source] || 'all-orders', { active: 'in-progress' }[view] || view];
+            if (filters.cancelledBy) nameParts.push(`cancelled-by-${filters.cancelledBy}`);
+            if (filters.payment) nameParts.push(filters.payment === 'cod' ? 'cash-on-delivery' : 'paid-online');
             await api.download(
-                `/api/orders/admin/export${formatParam}`,
+                `/api/orders/admin/export?${params.toString()}`,
                 adminToken,
-                `chikit-orders-${from}-to-${to}.${ext}`,
+                `${nameParts.join('-')}-${from}-to-${to}.${ext}`,
             );
             setExportModalOpen(false);
         } catch (err) {
@@ -735,18 +785,26 @@ export default function AdminOrdersPage() {
                 </p>
             )}
 
-            {reasonCounts.length > 0 && (
-                <div className="rounded-xl border border-admin-border bg-admin-surface p-4">
-                    <p className="text-[11px] font-medium tracking-[0.15em] uppercase text-admin-muted mb-2.5">{view === 'returns' ? 'Why customers return' : 'Why customers cancel'}</p>
-                    <ul className="flex flex-wrap gap-2">
-                        {reasonCounts.map(([why, n]) => <li key={why} className="rounded-full bg-canvas-alt px-3 py-1 text-xs text-ink">{why} <strong className="ml-1 text-primary">{n}</strong></li>)}
-                    </ul>
+            {reasonGroups.length > 0 && (
+                <div className="grid gap-3 md:grid-cols-2">
+                    {reasonGroups.map((group) => (
+                        <div key={group.key} className="rounded-xl border border-admin-border bg-admin-surface p-4">
+                            <p className="text-[11px] font-medium tracking-[0.15em] uppercase text-admin-muted mb-2.5">{group.title}</p>
+                            <ul className="flex flex-wrap gap-2">
+                                {group.rows.map(([why, n]) => <li key={why} className="rounded-full bg-canvas-alt px-3 py-1 text-xs text-ink">{why} <strong className="ml-1 text-primary">{n}</strong></li>)}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
             )}
 
             <AdminFilterBar>
                 <AdminSearchInput value={searchInput} onChange={setSearchInput} placeholder="Search order, customer, email or phone…" />
+                <AdminSelect value={filters.source} onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))} options={SOURCE_FILTER_OPTIONS} aria-label="Filter by order type" />
                 <AdminSelect value={filters.payment} onChange={(e) => setFilters((f) => ({ ...f, payment: e.target.value }))} options={PAYMENT_FILTER_OPTIONS} aria-label="Filter by payment" />
+                {view === 'cancelled' && (
+                    <AdminSelect value={filters.cancelledBy} onChange={(e) => setFilters((f) => ({ ...f, cancelledBy: e.target.value }))} options={CANCELLED_BY_OPTIONS} aria-label="Filter by who cancelled" />
+                )}
                 <AdminDateRange
                     from={filters.from}
                     to={filters.to}
@@ -763,11 +821,11 @@ export default function AdminOrdersPage() {
                                 <option key={s.value} value={s.value}>{s.adminLabel}</option>
                             ))}
                         </select>
-                        <button type="button" disabled={bulkLoading || !bulkStatus} onClick={() => bulkAction(bulkStatus)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-canvas hover:bg-primary-hover disabled:opacity-50">
+                        <button type="button" disabled={bulkLoading || !bulkStatus} onClick={() => startBulk(bulkStatus)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-canvas hover:bg-primary-hover disabled:opacity-50">
                             Apply
                         </button>
                         {BULK_ACTIONS.map(({ status, label, icon: Icon }) => (
-                            <button key={status} type="button" disabled={bulkLoading} onClick={() => bulkAction(status)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-admin-surface-alt border border-admin-border-light hover:bg-canvas-alt disabled:opacity-50">
+                            <button key={status} type="button" disabled={bulkLoading} onClick={() => startBulk(status)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-admin-surface-alt border border-admin-border-light hover:bg-canvas-alt disabled:opacity-50">
                                 <Icon size={12} />
                                 {label}
                             </button>
@@ -830,6 +888,7 @@ export default function AdminOrdersPage() {
                                             <div className="flex shrink-0 flex-col items-end gap-1.5">
                                                 <OrderStatusBadge status={displayStatus(order)} />
                                                 {order.returnStatus && <span className="text-[11px] font-medium text-warning">{RETURN_STATUS_LABELS[order.returnStatus]}</span>}
+                                                {normalizeStatus(order.status) === 'cancelled' && order.cancelledBy && <span className="text-[11px] font-medium text-danger">{CANCELLED_BY_LABEL[order.cancelledBy]}</span>}
                                             </div>
                                         </div>
                                         <div className="mt-3 flex items-center justify-end gap-2 pl-8">
@@ -930,6 +989,7 @@ export default function AdminOrdersPage() {
                                             <td className="p-4">
                                                 <OrderStatusBadge status={displayStatus(order)} />
                                                 {order.returnStatus && <p className="mt-1 text-[11px] font-medium text-warning">{RETURN_STATUS_LABELS[order.returnStatus]}</p>}
+                                                {normalizeStatus(order.status) === 'cancelled' && order.cancelledBy && <p className="mt-1 text-[11px] font-medium text-danger">{CANCELLED_BY_LABEL[order.cancelledBy]}</p>}
                                                 {(order.cancelReason || order.returnReason) && <p className="mt-1 max-w-[11rem] text-[11px] leading-snug text-admin-muted">{order.returnStatus ? order.returnReason : order.cancelReason}</p>}
                                             </td>
                                             <td className="p-4 text-xs text-admin-muted whitespace-nowrap">
@@ -1000,12 +1060,31 @@ export default function AdminOrdersPage() {
                 )}
             </Drawer>
 
+            <Modal isOpen={!!bulkCancel} onClose={() => setBulkCancel(null)} title={`Cancel ${selected.size} order${selected.size === 1 ? '' : 's'}`} size="sm">
+                {bulkCancel && (
+                    <div className="space-y-3">
+                        <p className="text-sm text-admin-muted">Stock goes back on the shelf and paid online orders are refunded. Tell the shop's records why.</p>
+                        <select value={bulkCancel.reason} onChange={(e) => setBulkCancel((c) => ({ ...c, reason: e.target.value, error: '' }))} className="w-full text-sm border border-admin-border rounded-lg px-3 py-2.5 bg-admin-surface" aria-label="Cancellation reason">
+                            <option value="">Choose a reason…</option>
+                            {(adminReasons?.adminCancel ?? []).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+                        </select>
+                        <textarea value={bulkCancel.note} onChange={(e) => setBulkCancel((c) => ({ ...c, note: e.target.value }))} rows={2} maxLength={500} placeholder="Note (required for Other)" aria-label="Cancellation note" className="w-full text-sm border border-admin-border rounded-lg px-3 py-2 bg-admin-surface" />
+                        {bulkCancel.error && <p className="rounded-md bg-danger-tint px-2.5 py-1.5 text-xs text-danger" role="alert">{bulkCancel.error}</p>}
+                        <div className="flex justify-end gap-2 pt-1">
+                            <Button size="sm" variant="outline" onClick={() => setBulkCancel(null)}>Keep orders</Button>
+                            <Button size="sm" onClick={confirmBulkCancel} className="normal-case tracking-normal">Confirm cancel</Button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
             <ExportFormatModal
                 isOpen={exportModalOpen}
                 onClose={() => setExportModalOpen(false)}
                 onSelect={exportOrders}
                 exporting={exporting}
                 title="Export orders"
+                summary={`${visibleOrders.length} ${VIEW_LABEL[view]}${filters.source ? ` · ${SOURCE_FILTER_OPTIONS.find((o) => o.value === filters.source)?.label}` : ''}${filters.payment ? ` · ${PAYMENT_FILTER_OPTIONS.find((o) => o.value === filters.payment)?.label}` : ''}${filters.cancelledBy && view === 'cancelled' ? ` · ${CANCELLED_BY_OPTIONS.find((o) => o.value === filters.cancelledBy)?.label}` : ''}${filters.from || filters.to ? ` · ${filters.from || 'start'} to ${filters.to || 'today'}` : ''}`}
             />
         </div>
     );

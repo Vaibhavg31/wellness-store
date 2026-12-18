@@ -99,6 +99,45 @@ const TABLES = [
         PRIMARY KEY (id),
         KEY idx_admin_login_log_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    // Stock bought from suppliers (Admin → Purchases): what a box cost, how many bottles it held, and what one bottle really cost.
+    `CREATE TABLE IF NOT EXISTS purchases (
+        id VARCHAR(64) NOT NULL,
+        product_id VARCHAR(64) NOT NULL,
+        variant_id VARCHAR(64) NOT NULL DEFAULT '',
+        product_title VARCHAR(300) NOT NULL,
+        variant_label VARCHAR(150) NOT NULL DEFAULT '',
+        supplier VARCHAR(150) NOT NULL DEFAULT '',
+        reference VARCHAR(100) NOT NULL DEFAULT '',
+        purchased_on DATE NOT NULL,
+        entry_mode VARCHAR(10) NOT NULL DEFAULT 'box',
+        boxes INT NOT NULL DEFAULT 1,
+        units_per_box INT NOT NULL DEFAULT 1,
+        box_price DECIMAL(14,2) NOT NULL DEFAULT 0,
+        quantity INT NOT NULL,
+        goods_cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+        extra_cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+        total_cost DECIMAL(14,2) NOT NULL DEFAULT 0,
+        unit_cost DECIMAL(14,4) NOT NULL DEFAULT 0,
+        stock_before INT NOT NULL DEFAULT 0,
+        avg_cost_before DECIMAL(14,4) NOT NULL DEFAULT 0,
+        avg_cost_after DECIMAL(14,4) NOT NULL DEFAULT 0,
+        added_to_stock TINYINT(1) NOT NULL DEFAULT 1,
+        note VARCHAR(500) NOT NULL DEFAULT '',
+        created_by VARCHAR(255) NOT NULL DEFAULT '',
+        created_at DATETIME(6) NOT NULL,
+        PRIMARY KEY (id),
+        KEY idx_purchases_date (purchased_on),
+        KEY idx_purchases_product (product_id, variant_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    // The running average cost of one bottle of each product (or pack size) on the shelf, and what the last purchase cost.
+    `CREATE TABLE IF NOT EXISTS stock_costs (
+        product_id VARCHAR(64) NOT NULL,
+        variant_id VARCHAR(64) NOT NULL DEFAULT '',
+        avg_cost DECIMAL(14,4) NOT NULL DEFAULT 0,
+        last_cost DECIMAL(14,4) NOT NULL DEFAULT 0,
+        updated_at DATETIME(6) NOT NULL,
+        PRIMARY KEY (product_id, variant_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 const COLUMNS = [

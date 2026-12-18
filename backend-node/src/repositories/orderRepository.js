@@ -450,6 +450,11 @@ export class OrderRepository extends BaseRepository {
             params.push(filters.source);
         }
 
+        if (['admin', 'customer', 'system'].includes(filters.cancelledBy)) {
+            sql += ' AND o.cancelled_by = ?';
+            params.push(filters.cancelledBy);
+        }
+
         if (filters.status) {
             const statuses = String(filters.status).split(',').map((s) => s.trim());
             sql += ` AND o.status IN (${statuses.map(() => '?').join(', ')})`;

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { AnimatePresence, animate, m, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import Price from '@/components/ui/Price';
-import AddToBag from '@/components/product/AddToBag';
+import AddToBag, { BuyNowButton } from '@/components/product/AddToBag';
 import { imageUrl } from '@/services/api';
 import { sampleColour } from '@/utils/sampleColour';
 import { cn } from '@/utils/formatPrice';
@@ -245,7 +245,7 @@ export default function HeroDeck({ items }) {
                     </AnimatePresence>
                 </div>
                 {current.product && (
-                    <AddToBag product={current.product} className="w-36 shrink-0 sm:w-44" />
+                    <div className="flex w-36 shrink-0 flex-col gap-1.5 sm:w-44"><AddToBag product={current.product} /><BuyNowButton product={current.product} /></div>
                 )}
             </div>
 

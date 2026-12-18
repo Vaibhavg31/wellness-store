@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useMemo } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown, Headset } from 'lucide-react';
 import Drawer from '@/components/ui/Drawer';
 import Logo from '@/components/ui/Logo';
 import { useCategoryLink } from '@/components/layout/CategoryNav';
@@ -70,11 +70,13 @@ export default function MobileNav({ isOpen, onClose, links }) {
                             {ribbon.new && <li><NavLink to="/new-launches" onClick={onClose} className={({ isActive }) => cn(row, 'flex items-center gap-2', isActive ? 'bg-primary-tint text-primary-deep' : 'text-ink hover:bg-primary-soft')}>{ribbon.new}</NavLink></li>}
                             {ribbon.offers && <li><NavLink to="/offers" onClick={onClose} className={({ isActive }) => cn(row, 'flex items-center justify-between', isActive ? 'bg-primary-tint text-primary-deep' : 'text-ink hover:bg-primary-soft')}>{ribbon.offers}{offers.length > 0 && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 font-sans text-caption font-semibold text-primary-deep">{offers.length} live</span>}</NavLink></li>}
                             {ribbon.club && clubOn && <li><NavLink to="/club" onClick={onClose} className={({ isActive }) => cn(row, 'flex items-center gap-2', isActive ? 'bg-primary-tint text-primary-deep' : 'text-ink hover:bg-primary-soft')}><Crown size={20} className="text-accent-ink" aria-hidden="true" />{member ? 'My Chikit Club Card' : ribbon.club}</NavLink></li>}
-                            {ribbon.help && whatsappOn && <li><a href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" onClick={onClose} className={cn(row, 'flex items-center gap-2 text-ink hover:bg-primary-soft')}><WhatsAppIcon size={20} className="text-[#1FA855]" />{ribbon.help}</a></li>}
+                            {ribbon.help && (whatsappOn
+                                ? <li><a href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" onClick={onClose} className={cn(row, 'flex items-center gap-2 text-ink hover:bg-primary-soft')}><WhatsAppIcon size={20} className="text-[#1FA855]" />{ribbon.help}</a></li>
+                                : <li><NavLink to="/contact" onClick={onClose} className={({ isActive }) => cn(row, 'flex items-center gap-2', isActive ? 'bg-primary-tint text-primary-deep' : 'text-ink hover:bg-primary-soft')}><Headset size={20} className="text-primary" aria-hidden="true" />{ribbon.help}</NavLink></li>)}
                         </ul>
                         {ribbon.concern && concerns.length > 0 && (
                             <>
-                                <p className="eyebrow mb-2 mt-6 px-4">Shop by health need</p>
+                                <p className="eyebrow mb-2 mt-6 px-4">Shop by concern</p>
                                 <ul className="grid grid-cols-2 gap-1">
                                     {concerns.map((c) => <li key={c.slug}><Link to={`/concern/${c.slug}`} onClick={onClose} className="block rounded-lg px-4 py-2.5 text-small font-medium text-ink transition-colors hover:bg-primary-soft">{c.label}</Link></li>)}
                                 </ul>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Activity, Bean, ChevronDown, Crown, Droplet, Droplets, FlaskConical, Heart, Leaf, Mars, ShieldCheck, Smile, Sparkles, Sun, Venus, Zap } from 'lucide-react';
+import { Activity, Bean, ChevronDown, Crown, Droplet, Droplets, FlaskConical, Headset, Heart, Leaf, Mars, ShieldCheck, Smile, Sparkles, Sun, Venus, Zap } from 'lucide-react';
 import CategoryNav from '@/components/layout/CategoryNav';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 import { useSiteContent } from '@/contexts/SiteContentContext';
@@ -52,7 +52,7 @@ export function ConcernTile({ concern, onClick }) {
 }
 
 /**
- * The shop's top ribbon: New Launches, Concern, Offers, Chikit Club Card and WhatsApp Help. Concern and Offers open a
+ * The shop's top ribbon: New Launches, Concerns, Offers, Chikit Club Card and Quick Help. Concern and Offers open a
  * panel (see RibbonPanels). Used twice, like the strip it replaces: inline in the header on desktop and as the second
  * row on phones. The older category / custom-link bar is still available from Content → Homepage → Navigation.
  */
@@ -73,7 +73,6 @@ export default function ShopRibbon({ variant = 'desktop', openMenu, onToggle }) 
     const visible = items.filter((item) => {
         if (item.key === 'concern') return concerns.length > 0;
         if (item.key === 'club') return clubOn;
-        if (item.key === 'help') return whatsappOn;
         return true;
     });
 
@@ -122,12 +121,18 @@ export default function ShopRibbon({ variant = 'desktop', openMenu, onToggle }) 
                             </NavLink>
                         );
                     case 'help':
-                        return (
+                        // Quick help: the shop's WhatsApp chat once a real number is saved, otherwise the contact page.
+                        // On a 1024px screen the full row is wider than the header, so there only the icon shows; the label returns from 1280px.
+                        return whatsappOn ? (
                             <a key="help" href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className={cn(pillBase, size, pillIdle)}>
                                 <WhatsAppIcon size={16} className="text-[#1FA855]" />
-                                {/* On a 1024px screen the full row (with the sign-in avatar) is wider than the header, which pushed the bag icon off the edge; the label returns from 1280px. */}
                                 <span className={variant === 'desktop' ? 'lg:sr-only xl:not-sr-only' : undefined}>{item.label}</span>
                             </a>
+                        ) : (
+                            <NavLink key="help" to="/contact" className={({ isActive }) => cn(pillBase, size, isActive ? pillOpen : pillIdle)}>
+                                <Headset size={16} className="text-primary" aria-hidden="true" />
+                                <span className={variant === 'desktop' ? 'lg:sr-only xl:not-sr-only' : undefined}>{item.label}</span>
+                            </NavLink>
                         );
                     default:
                         return null;
@@ -143,7 +148,7 @@ export default function ShopRibbon({ variant = 'desktop', openMenu, onToggle }) 
             </nav>
         );
     }
-    return <nav aria-label="Main navigation" className="ml-3 hidden min-w-0 flex-1 items-center gap-0.5 lg:flex xl:ml-6">{nav}</nav>;
+    return <nav aria-label="Main navigation" className="hidden min-w-0 items-center justify-center gap-0.5 lg:flex">{nav}</nav>;
 }
 
 /** The drop-down panels under the header: every concern as a tile, and the live offer pages as a list. */
@@ -169,7 +174,7 @@ export function RibbonPanels({ openMenu, onClose }) {
             {openMenu === 'concern' && (
                 <div className="container-page py-6 lg:py-5">
                     <div className="mb-4 flex items-end justify-between gap-4 lg:mb-2">
-                        <p className="eyebrow">Shop by health need</p>
+                        <p className="eyebrow">Shop by concern</p>
                         <Link to="/shop" onClick={onClose} className="text-small font-medium text-primary hover:underline">All products</Link>
                     </div>
                     <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 lg:gap-x-2 lg:gap-y-0.5 xl:grid-cols-6">

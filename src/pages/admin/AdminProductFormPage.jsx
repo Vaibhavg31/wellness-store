@@ -99,12 +99,14 @@ const emptyProduct = {
     faqs: [],
     concerns: [],
     series: '',
-    videos: [],
+    // A new product starts with one empty reel and one empty ribbon line already open, so where to add them is plain; empty ones are not saved.
+    videos: [{ url: '', poster: '', title: '' }],
     infoBanners: [],
-    highlights: [],
+    highlights: [{ icon: 'leaf', title: '', sub: '' }],
     clubEligible: true,
     clubPrice: '',
     stock: '',
+    lowStockAlert: '',
     images: [],
     variants: [],
     isNew: false,
@@ -205,6 +207,7 @@ export default function AdminProductFormPage() {
                     clubEligible: p.clubEligible !== false,
                     clubPrice: p.clubPrice ?? '',
                     stock: p.stock,
+                    lowStockAlert: p.lowStockAlert ?? '',
                     images: p.images,
                     variants: (p.variants ?? []).map((v) => makeVariant({
                         id: v.id,
@@ -558,6 +561,8 @@ export default function AdminProductFormPage() {
                 highlights: form.highlights.filter((h) => h.title.trim()).map((h) => ({ icon: h.icon, title: h.title.trim(), sub: (h.sub ?? '').trim() })),
                 clubEligible: form.clubEligible,
                 clubPrice: Number(form.clubPrice) > 0 ? Number(form.clubPrice) : null,
+                // Empty = the shop's usual alert level (5).
+                lowStockAlert: String(form.lowStockAlert).trim() === '' ? null : Number(form.lowStockAlert),
                 discount: computedDiscount,
                 variants: cleanVariants,
                 // Deliberately NOT sending enable3dPreview: this form has no UI for it, and sending
@@ -608,9 +613,9 @@ export default function AdminProductFormPage() {
                 value={section}
                 onChange={setSection}
                 tabs={[
-                    { value: 'basics', label: '1. Basics' },
-                    { value: 'page', label: '2. Product page' },
-                    { value: 'selling', label: '3. Labels' },
+                    { value: 'basics', label: '1. Basics & photos' },
+                    { value: 'page', label: '2. Reels, ribbon & page' },
+                    { value: 'selling', label: '3. Labels & payment' },
                 ]}
             />
 
@@ -624,6 +629,16 @@ export default function AdminProductFormPage() {
                 )}
 
                 <div hidden={section !== 'basics'} className="space-y-4">
+                <div className="rounded-xl border border-primary/20 bg-primary-tint/50 p-4 text-sm">
+                    <p className="font-semibold text-ink">Where things are on this form</p>
+                    <ul className="mt-2 grid gap-1.5 text-admin-muted sm:grid-cols-2">
+                        <li><strong className="text-ink">Photos:</strong> on this tab, in the Photos box below. Upload as many as you like; the first is the cover.</li>
+                        <li><strong className="text-ink">Price, stock and the low stock alert:</strong> on this tab, in Pricing &amp; stock.</li>
+                        <li><strong className="text-ink">Reels (videos):</strong> tab 2. Upload a video file, or paste a YouTube or Instagram link.</li>
+                        <li><strong className="text-ink">Running ribbon:</strong> tab 2. The lines that glide under the price on the product page.</li>
+                    </ul>
+                    <button type="button" onClick={() => setSection('page')} className="mt-3 inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm font-semibold text-primary hover:bg-primary-tint">Go to reels and running ribbon</button>
+                </div>
                 <ReadyChecklist items={checklist} />
                 <FormSection>
                     <SectionHeader
@@ -791,6 +806,11 @@ export default function AdminProductFormPage() {
                             </div>
                         </div>
                     )}
+                    <div className="max-w-xs">
+                        <FormLabel>Low stock alert</FormLabel>
+                        <RuleInput kind="integer" type="number" min="0" value={form.lowStockAlert} onChange={(e) => update('lowStockAlert', e.target.value)} className={fieldClass} placeholder="5" />
+                        <p className="mt-1.5 text-xs text-admin-muted">Warn me when this product is down to this many (or fewer){optional.variants ? ' in any size' : ''}. Leave empty for the usual 5. Each product has its own.</p>
+                    </div>
                     {Number.isFinite(price) && price > 0 && Number.isFinite(originalPrice) && originalPrice > 0 && (
                         <div className="rounded-xl border border-admin-border bg-admin-surface-alt p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                             <span className="text-admin-muted">
