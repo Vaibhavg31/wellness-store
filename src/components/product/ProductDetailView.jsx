@@ -206,8 +206,9 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                             <p className="mt-6 font-medium text-danger">Out of stock</p>
                         ) : stock <= 5 && <p className="mt-6 font-medium text-warning">Only {stock} left in stock</p>}
 
-                        <div ref={buyBoxRef} className="mt-6 flex items-start gap-3">
-                            <div className={cn('grid min-w-0 flex-1 gap-3', outOfStock ? 'grid-cols-1' : 'grid-cols-2 sm:flex')}>
+                        {/* On a phone the two buy buttons take a full row (each is half the screen, so the "2 in your bag" stepper and "Buy now" fit), and Save / Share sit under them as two equal buttons; from sm up they are one row with round icon buttons. */}
+                        <div ref={buyBoxRef} className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:items-start">
+                            <div className={cn('col-span-2 grid min-w-0 gap-3 sm:flex-1', outOfStock ? 'grid-cols-1' : 'grid-cols-2 sm:flex')}>
                                 <div className="min-w-0 sm:w-48 sm:shrink-0 lg:w-44">{buyButton('large')}</div>
                                 {!outOfStock && <div className="min-w-0 sm:flex-1">{buyNowButton('large')}</div>}
                             </div>
@@ -216,9 +217,10 @@ export default function ProductDetailView({ product, reviews = [], refetchReview
                                 onClick={handleWishlist}
                                 aria-pressed={wished}
                                 aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-                                className={cn('grid size-11 shrink-0 place-items-center rounded-full border transition-colors sm:size-12 lg:size-11', wished ? 'border-primary bg-primary-tint text-primary' : 'border-line-strong text-ink hover:border-primary hover:text-primary')}
+                                className={cn('flex h-11 w-full items-center justify-center gap-2 rounded-full border transition-colors sm:size-12 sm:w-12 sm:shrink-0 lg:size-11 lg:w-11', wished ? 'border-primary bg-primary-tint text-primary' : 'border-line-strong text-ink hover:border-primary hover:text-primary')}
                             >
                                 <Heart size={20} fill={wished ? 'currentColor' : 'none'} />
+                                <span className="text-small font-medium sm:hidden">{wished ? 'Saved' : 'Save'}</span>
                             </button>
                             <ShareMenu product={product} />
                         </div>

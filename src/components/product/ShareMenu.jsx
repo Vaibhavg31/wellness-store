@@ -40,9 +40,10 @@ export default function ShareMenu({ product, className }) {
     };
 
     return (
-        <div ref={ref} className={cn('relative', className)}>
-            <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Share this product" className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink transition-colors hover:border-primary hover:text-primary sm:size-12 lg:size-11">
+        <div ref={ref} className={cn('relative w-full sm:w-auto', className)}>
+            <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Share this product" className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line-strong text-ink transition-colors hover:border-primary hover:text-primary sm:size-12 sm:w-12 sm:shrink-0 lg:size-11 lg:w-11">
                 <Share2 size={19} />
+                <span className="text-small font-medium sm:hidden">Share</span>
             </button>
             {open && (
                 <div role="menu" aria-label="Share this product" className="absolute bottom-full right-0 z-30 mb-2 w-56 animate-fade-in overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-lg">
