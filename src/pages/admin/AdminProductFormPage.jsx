@@ -30,6 +30,7 @@ import { resolveBadgeLabel } from '@/utils/productTrustBadges';
 import Button from '@/components/ui/Button';
 import ProductContentEditor from '@/components/admin/ProductContentEditor';
 import ProductExtrasEditor from '@/components/admin/ProductExtrasEditor';
+import CostHint from '@/components/admin/CostHint';
 import ProductPreviewDrawer from '@/components/admin/ProductPreviewDrawer';
 import { draftToProduct } from '@/utils/productDraft';
 import { AdminTabs } from '@/components/admin/AdminUi';
@@ -145,6 +146,7 @@ const VARIANT_LABEL_PLACEHOLDERS = ['e.g. Small', 'e.g. Large', 'e.g. 3 Month Su
 export default function AdminProductFormPage() {
     const { id } = useParams();
     const isNew = !id || id === 'new';
+    const [costs, setCosts] = useState({});
     const navigate = useNavigate();
     const { adminToken } = useAdminAuth();
     const { content: siteContent } = useSiteContent();
@@ -180,6 +182,8 @@ export default function AdminProductFormPage() {
     useEffect(() => {
         if (!adminToken) return;
         api.get('/api/categories/admin/all', adminToken).then(setCategories).catch(() => setCategories([]));
+        // What each bottle (or pack size) costs the shop, from the purchases entered so far: shown under the price so it can be set with the cost in view.
+        api.get('/api/purchases/admin/costs', adminToken).then((r) => setCosts(r?.costs ?? {})).catch(() => setCosts({}));
         if (!isNew && id) {
             api.get(`/api/products/admin/${id}`, adminToken).then((p) => {
                 const loaded = {
@@ -806,6 +810,7 @@ export default function AdminProductFormPage() {
                             </div>
                         </div>
                     )}
+                    {!optional.variants && <CostHint cost={isNew ? undefined : costs[`${id}|`]} price={Number(form.price)} saved={!isNew} unit="bottle" />}
                     <div className="max-w-xs">
                         <FormLabel>Low stock alert</FormLabel>
                         <RuleInput kind="integer" type="number" min="0" value={form.lowStockAlert} onChange={(e) => update('lowStockAlert', e.target.value)} className={fieldClass} placeholder="5" />
@@ -914,6 +919,7 @@ export default function AdminProductFormPage() {
                                             />
                                         </div>
                                     </div>
+                                    <CostHint cost={!isNew && v.id ? costs[`${id}|${v.id}`] : undefined} price={Number(v.price)} saved={!isNew && Boolean(v.id)} unit="pack" />
                                     <details className="group rounded-lg border border-admin-border-light bg-white">
                                         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-primary">
                                             <span>More options<span className="ml-1.5 font-normal text-admin-muted">{[v.netQuantity, v.tag, Number(v.clubPrice) > 0 ? `Club ₹${v.clubPrice}` : '', v.image ? 'own photo' : ''].filter(Boolean).join(' · ') || 'size text, ribbon, club price, photo'}</span></span>
