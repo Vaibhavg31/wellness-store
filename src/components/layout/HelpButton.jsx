@@ -98,7 +98,7 @@ export default function HelpButton() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Chat with us on WhatsApp"
-                    className="group inline-flex size-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_-6px_rgba(18,140,70,0.6)] ring-[3px] ring-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1FBA59] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-[#1FA855] focus-visible:ring-offset-2 sm:size-auto sm:h-14 sm:px-5"
+                    className="group inline-flex size-[3.125rem] items-center justify-center gap-2 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_-6px_rgba(18,140,70,0.6)] ring-[3px] ring-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1FBA59] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-[#1FA855] focus-visible:ring-offset-2 sm:h-14 sm:w-auto sm:min-w-[9.5rem] sm:px-5"
                 >
                     <WhatsAppIcon size={26} />
                     <span className="hidden text-small font-semibold sm:inline">WhatsApp</span>
@@ -109,7 +109,7 @@ export default function HelpButton() {
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-label={open ? 'Close help' : 'Need help? Open quick help'}
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-3.5 text-white shadow-[0_8px_24px_-6px_rgba(96,36,96,0.55)] ring-[3px] ring-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-primary focus-visible:ring-offset-2 sm:h-14 sm:px-5"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-3.5 text-white shadow-[0_8px_24px_-6px_rgba(96,36,96,0.55)] ring-[3px] ring-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-primary focus-visible:ring-offset-2 sm:h-14 sm:min-w-[9.5rem] sm:px-5"
             >
                 {open ? <X size={22} aria-hidden="true" /> : <Headset size={22} aria-hidden="true" />}
                 <span className="hidden text-small font-semibold sm:inline">{open ? 'Close' : 'Quick help'}</span>
