@@ -76,7 +76,7 @@ export default function AddToBag({ product, size = 'card', tone = 'light', soldO
             // The spoken name starts with the words on the button (WCAG "label in name"), so voice control users can say "Add to bag".
             aria-label={outOfStock ? `${soldOutLabel}: ${product.title}` : `Add to bag: ${product.title}`}
             className={cn(
-                'relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full border font-semibold transition-colors',
+                'relative z-10 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border font-semibold transition-colors',
                 dark
                     ? cn('border-accent bg-accent text-primary-deep hover:bg-accent-hover', tall ? 'h-12 text-body' : 'h-11 text-small')
                     : cn('border-primary bg-primary text-white hover:bg-primary-hover', tall ? 'h-12 text-body' : 'h-11 text-small'),
@@ -84,7 +84,7 @@ export default function AddToBag({ product, size = 'card', tone = 'light', soldO
                 className,
             )}
         >
-            <ShoppingBag size={tall ? 18 : 16} aria-hidden="true" /> {outOfStock ? soldOutLabel : 'Add to bag'}
+            <ShoppingBag size={tall ? 18 : 16} className={tall ? 'max-sm:hidden' : undefined} aria-hidden="true" /> {outOfStock ? soldOutLabel : 'Add to bag'}
         </button>
     );
 }
@@ -115,12 +115,12 @@ export function BuyNowButton({ product, size = 'card', className, preview = fals
             onClick={buy}
             aria-label={`Buy now: ${product.title}`}
             className={cn(
-                'relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary bg-surface font-semibold text-primary transition-colors hover:bg-primary-tint',
+                'relative z-10 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary bg-surface font-semibold text-primary transition-colors hover:bg-primary-tint',
                 tall ? 'h-11 text-body sm:h-12 lg:h-11' : 'h-10 text-small',
                 className,
             )}
         >
-            <Zap size={tall ? 17 : 15} aria-hidden="true" /> Buy now
+            <Zap size={tall ? 17 : 15} className={tall ? 'max-sm:hidden' : undefined} aria-hidden="true" /> Buy now
         </button>
     );
 }

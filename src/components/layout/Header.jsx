@@ -15,7 +15,7 @@ import { cn } from '@/utils/formatPrice';
 const SearchOverlay = lazy(() => import('@/components/layout/SearchOverlay'));
 
 const iconButton =
-    'relative grid size-10 shrink-0 min-[340px]:size-11 place-items-center rounded-full text-ink transition-colors hover:bg-primary-soft hover:text-primary active:bg-primary-tint';
+    'relative grid size-9 shrink-0 min-[380px]:size-10 min-[430px]:size-11 place-items-center rounded-full text-ink transition-colors hover:bg-primary-soft hover:text-primary active:bg-primary-tint';
 
 function CountBadge({ count }) {
     if (!count) return null;
@@ -105,7 +105,7 @@ export default function Header() {
         <header ref={headerRef} onMouseLeave={scheduleClose} onMouseEnter={() => clearTimeout(leaveTimer.current)} className={cn('pointer-events-none sticky top-0 z-50 transition-transform duration-300 ease-[var(--ease-out-soft)] lg:pointer-events-auto', tuckAway && '-translate-y-full lg:pointer-events-none')} inert={tuckAway ? true : undefined}>
             <div ref={mainRowRef} className={cn('pointer-events-auto relative z-10 border-b bg-accent transition-shadow duration-300', scrolled ? 'border-line shadow-sm' : 'border-transparent')}>
             {/* Phones: menu, logo, then the icons on the right. Desktop: logo | the menu exactly in the middle | the icons. */}
-            <div className="container-page flex h-16 items-center gap-2 min-[340px]:gap-4 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="container-page flex h-16 items-center gap-1 min-[380px]:gap-2 min-[430px]:gap-4 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
                 <button type="button" className={cn(iconButton, 'lg:hidden -ml-2')} onClick={() => setMenuOpen(true)} aria-label="Open menu">
                     <Menu size={22} />
                 </button>
@@ -114,11 +114,11 @@ export default function Header() {
 
                 <ShopRibbon variant="desktop" openMenu={openMenu} onToggle={toggleMenu} />
 
-                <div className="ml-auto flex shrink-0 items-center gap-0 min-[340px]:gap-0.5 sm:gap-1 lg:justify-self-end">
+                <div className="ml-auto flex shrink-0 items-center gap-0 min-[430px]:gap-0.5 sm:gap-1 lg:justify-self-end">
                     <button type="button" className={iconButton} onClick={() => setSearchOpen(true)} aria-label="Search">
                         <Search size={20} />
                     </button>
-                    <NavLink to="/wishlist" className={iconButton} aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}` : ''}`}>
+                    <NavLink to="/wishlist" className={cn(iconButton, 'max-[339px]:hidden')} aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}` : ''}`}>
                         <Heart size={20} />
                         <CountBadge count={wishlistCount} />
                     </NavLink>

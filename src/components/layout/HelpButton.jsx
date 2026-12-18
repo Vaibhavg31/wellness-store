@@ -29,6 +29,8 @@ function useFieldFocused() {
 
 // Pages with their own buy / pay bar fixed to the bottom of a phone screen: the button stays off there on phones (the desktop keeps it).
 const HAS_BOTTOM_BAR = /^\/(product\/|offers\/|cart|checkout)/;
+// The checkout keeps its buttons and its order summary in the corner, so the floating button is left off there on every screen.
+const NEVER_SHOWN = /^\/checkout/;
 
 const item = 'flex min-h-12 items-center gap-3 rounded-xl px-3 text-small font-medium text-ink transition-colors hover:bg-primary-soft';
 
@@ -57,7 +59,7 @@ export default function HelpButton() {
         return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
     }, [open]);
 
-    if (pathname.startsWith(ADMIN_PATH) || pathname.startsWith(PREVIEW_PATH)) return null;
+    if (pathname.startsWith(ADMIN_PATH) || pathname.startsWith(PREVIEW_PATH) || NEVER_SHOWN.test(pathname)) return null;
 
     return (
         <div

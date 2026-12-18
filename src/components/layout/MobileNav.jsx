@@ -14,7 +14,7 @@ import { activeConcerns } from '@/utils/concerns';
 import { ribbonItems } from '@/utils/ribbonMenu';
 import { cn } from '@/utils/formatPrice';
 
-/** Pages every shopper may need, always in the menu (the wishlist icon is hidden in the phone header). */
+/** Pages every shopper may need, always in the menu (the wishlist icon is hidden in the header of the narrowest phones). */
 const ESSENTIAL_LINKS = [
     { label: 'Wishlist', href: '/wishlist' },
     { label: 'Track your order', href: '/track-order' },

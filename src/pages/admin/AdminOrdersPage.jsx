@@ -713,6 +713,12 @@ export default function AdminOrdersPage() {
         });
     };
 
+    // The "who cancelled" filter only exists on the Cancelled tab, so it is dropped when another tab is opened (it would hide orders with no way to see why).
+    const changeView = (next) => {
+        setView(next);
+        if (next !== 'cancelled') setFilters((f) => (f.cancelledBy ? { ...f, cancelledBy: '' } : f));
+    };
+
     const hasActiveFilters = view !== 'all' || filters.payment || filters.source || filters.cancelledBy || filters.from || filters.to || filters.search;
 
     const exportOrders = async (format) => {
@@ -767,7 +773,7 @@ export default function AdminOrdersPage() {
             <AdminTabs
                 label="Show orders"
                 value={view}
-                onChange={setView}
+                onChange={changeView}
                 tabs={[
                     { value: 'all', label: 'All', count: orders.length },
                     { value: 'new', label: 'New', count: stats.placed },
