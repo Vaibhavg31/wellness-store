@@ -35,7 +35,8 @@ const NEVER_SHOWN = /^\/(checkout|cart)/;
 const item = 'flex min-h-12 items-center gap-3 rounded-xl px-3 text-small font-medium text-ink transition-colors hover:bg-primary-soft';
 
 /**
- * "Need help?", the floating help button in the bottom right corner of every shop page. It opens a small card with the quickest ways
+ * The floating buttons in the bottom right corner of every shop page: a green WhatsApp button (only once the shop has saved a real number in
+ * Admin → Content → Store details) stacked above "Need help?". Need help opens a small card with the quickest ways
  * to get an answer: chat on WhatsApp (only once the shop has saved a real number in Admin → Content → Store details), track an order,
  * the questions people ask most, the contact page and the shop's e-mail. It stays out of the way while a form field is being typed in.
  */
@@ -90,6 +91,18 @@ export default function HelpButton() {
                         {email && <li><a href={`mailto:${email}`} className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><Mail size={18} aria-hidden="true" /></span><span className="min-w-0 truncate">{email}</span></a></li>}
                     </ul>
                 </div>
+            )}
+            {whatsappOn && !open && (
+                <a
+                    href={getWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat with us on WhatsApp"
+                    className="group inline-flex size-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_-6px_rgba(18,140,70,0.6)] ring-[3px] ring-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1FBA59] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-[#1FA855] focus-visible:ring-offset-2 sm:size-auto sm:h-14 sm:px-5"
+                >
+                    <WhatsAppIcon size={26} />
+                    <span className="hidden text-small font-semibold sm:inline">WhatsApp</span>
+                </a>
             )}
             <button
                 type="button"
