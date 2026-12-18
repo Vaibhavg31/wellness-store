@@ -8,7 +8,7 @@ export const PH = {
     email: 'you@example.com',
     phone: '98765 43210',
     password: 'Your password',
-    newPassword: 'At least 8 characters',
+    newPassword: 'Min. 8 characters',
     currentPassword: 'Your current password',
     confirmPassword: 'Type it once more',
     pincode: 'e.g. 400001',
