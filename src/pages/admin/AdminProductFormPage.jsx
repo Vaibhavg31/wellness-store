@@ -810,7 +810,7 @@ export default function AdminProductFormPage() {
                             </div>
                         </div>
                     )}
-                    {!optional.variants && <CostHint cost={isNew ? undefined : costs[`${id}|`]} price={Number(form.price)} saved={!isNew} unit="bottle" />}
+                    {!optional.variants && <CostHint cost={isNew ? undefined : costs[`${id}|`]} price={Number(form.price)} saved={!isNew} />}
                     <div className="max-w-xs">
                         <FormLabel>Low stock alert</FormLabel>
                         <RuleInput kind="integer" type="number" min="0" value={form.lowStockAlert} onChange={(e) => update('lowStockAlert', e.target.value)} className={fieldClass} placeholder="5" />
@@ -919,7 +919,7 @@ export default function AdminProductFormPage() {
                                             />
                                         </div>
                                     </div>
-                                    <CostHint cost={!isNew && v.id ? costs[`${id}|${v.id}`] : undefined} price={Number(v.price)} saved={!isNew && Boolean(v.id)} unit="pack" />
+                                    <CostHint cost={!isNew && v.id ? costs[`${id}|${v.id}`] : undefined} price={Number(v.price)} saved={!isNew && Boolean(v.id)} label={v.label?.trim() || 'this size'} />
                                     <details className="group rounded-lg border border-admin-border-light bg-white">
                                         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-primary">
                                             <span>More options<span className="ml-1.5 font-normal text-admin-muted">{[v.netQuantity, v.tag, Number(v.clubPrice) > 0 ? `Club ₹${v.clubPrice}` : '', v.image ? 'own photo' : ''].filter(Boolean).join(' · ') || 'size text, ribbon, club price, photo'}</span></span>
