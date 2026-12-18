@@ -344,7 +344,7 @@ export default function AdminContentPage() {
                         </div>
                         <div className="grid sm:grid-cols-2 gap-4">
                             <AdminField label="Button Label">
-                                <Input value={content.videoBanner.ctaLabel} onChange={(e) => update('videoBanner', { ...content.videoBanner, ctaLabel: e.target.value })} placeholder="Shop Now" />
+                                <Input value={content.videoBanner.ctaLabel} onChange={(e) => update('videoBanner', { ...content.videoBanner, ctaLabel: e.target.value })} placeholder="e.g. Shop now" />
                             </AdminField>
                             <AdminField label="Button Link">
                                 <Input kind="link" value={content.videoBanner.ctaHref} onChange={(e) => update('videoBanner', { ...content.videoBanner, ctaHref: e.target.value })} placeholder="/shop" />
@@ -372,7 +372,7 @@ export default function AdminContentPage() {
                         </AdminField>
                         <div className="grid sm:grid-cols-2 gap-4">
                             <AdminField label="Primary Button">
-                                <Input value={content.hero.primaryCta?.label} onChange={(e) => update('hero', { ...content.hero, primaryCta: { ...content.hero.primaryCta, label: e.target.value } })} placeholder="Label" />
+                                <Input value={content.hero.primaryCta?.label} onChange={(e) => update('hero', { ...content.hero, primaryCta: { ...content.hero.primaryCta, label: e.target.value } })} placeholder="e.g. Shop now" />
                             </AdminField>
                             <AdminField label="Primary Link">
                                 <Input kind="link" value={content.hero.primaryCta?.href} onChange={(e) => update('hero', { ...content.hero, primaryCta: { ...content.hero.primaryCta, href: e.target.value } })} placeholder="/shop" />
@@ -454,7 +454,7 @@ export default function AdminContentPage() {
                                 <div className="grid sm:grid-cols-2 gap-4">
                                     <AdminField label="Small heading (optional)"><Input maxLength={90} value={top.video.subtitle} onChange={(e) => patchVideo({ subtitle: e.target.value })} /></AdminField>
                                     <AdminField label="Big heading (optional)"><Input maxLength={90} value={top.video.title} onChange={(e) => patchVideo({ title: e.target.value })} /></AdminField>
-                                    <AdminField label="Button text (optional)"><Input maxLength={30} value={top.video.ctaLabel} onChange={(e) => patchVideo({ ctaLabel: e.target.value })} placeholder="Shop Now" /></AdminField>
+                                    <AdminField label="Button text (optional)"><Input maxLength={30} value={top.video.ctaLabel} onChange={(e) => patchVideo({ ctaLabel: e.target.value })} placeholder="e.g. Shop now" /></AdminField>
                                     <AdminField label="Button link"><Input kind="link" maxLength={200} value={top.video.ctaHref} onChange={(e) => patchVideo({ ctaHref: e.target.value })} placeholder="/shop" /></AdminField>
                                 </div>
                                 {!top.video.url && <p className="text-xs text-danger">No video uploaded yet. Until you upload one, nothing shows in this section.</p>}
@@ -631,7 +631,7 @@ export default function AdminContentPage() {
                                                     options={[{ value: '', label: 'Choose a category' }, ...categories.map((c) => ({ value: c.slug, label: c.label }))]}
                                                 />
                                             </AdminField>
-                                            <AdminField label="Subtitle (optional)"><Input value={item.subtitle} maxLength={120} placeholder="Fresh picks this month" onChange={(e) => patch({ subtitle: e.target.value })} /></AdminField>
+                                            <AdminField label="Subtitle (optional)"><Input value={item.subtitle} maxLength={120} placeholder="e.g. Fresh picks this month" onChange={(e) => patch({ subtitle: e.target.value })} /></AdminField>
                                             <div className="flex gap-2">
                                                 <Button variant="outline" size="sm" disabled={index === 0} onClick={() => move(-1)} aria-label="Move shelf up">↑</Button>
                                                 <Button variant="outline" size="sm" disabled={index === items.length - 1} onClick={() => move(1)} aria-label="Move shelf down">↓</Button>
@@ -754,8 +754,8 @@ export default function AdminContentPage() {
                                 <AdminField label="Email address">
                                     <Input kind="email" value={content.contact.email} onChange={(e) => update('contact', { ...content.contact, email: e.target.value })} />
                                 </AdminField>
-                                <AdminField label="WhatsApp number" hint="Digits only, with the country code first: 91 and then the 10-digit number, e.g. 916353259781. A pasted +91 63532 59781 is tidied for you. The chat button opens this number. Leave it empty to hide the WhatsApp buttons.">
-                                    <Input kind="digits" maxLength={15} inputMode="numeric" placeholder="916353259781" value={content.contact.whatsappNumber} onChange={(e) => update('contact', { ...content.contact, whatsappNumber: e.target.value })} />
+                                <AdminField label="WhatsApp number" hint="Digits only, with the country code first: 91 and then the 10-digit number, e.g. 919876543210. A pasted +91 98765 43210 is tidied for you. The chat button opens this number. Leave it empty to hide the WhatsApp buttons.">
+                                    <Input kind="digits" maxLength={15} inputMode="numeric" placeholder="919876543210" value={content.contact.whatsappNumber} onChange={(e) => update('contact', { ...content.contact, whatsappNumber: e.target.value })} />
                                 </AdminField>
                                 <AdminField label="WhatsApp number as shown on the site" hint="How customers see it written, e.g. +91 63532 59781">
                                     <Input kind="phoneDisplay" value={content.contact.whatsappDisplay} onChange={(e) => update('contact', { ...content.contact, whatsappDisplay: e.target.value })} />
@@ -1020,7 +1020,7 @@ export default function AdminContentPage() {
 
                             {content.popup.type === 'coupon' && (
                                 <AdminField label="Coupon Code">
-                                    <Input kind="code" value={content.popup.couponCode} onChange={(e) => update('popup', { ...content.popup, couponCode: e.target.value })} placeholder="WELCOME10" />
+                                    <Input kind="code" value={content.popup.couponCode} onChange={(e) => update('popup', { ...content.popup, couponCode: e.target.value })} placeholder="e.g. WELCOME10" />
                                 </AdminField>
                             )}
 
@@ -1058,7 +1058,7 @@ export default function AdminContentPage() {
                                         const patch = (change) => updateExtras({ spin: { ...content.extras.spin, segments: content.extras.spin.segments.map((s, i) => (i === index ? { ...s, ...change } : s)) } });
                                         return (
                                             <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1fr_5.5rem_auto] sm:items-end">
-                                                <AdminField label="Label on wheel"><Input value={segment.label} maxLength={24} placeholder="10% OFF" onChange={(e) => patch({ label: e.target.value })} /></AdminField>
+                                                <AdminField label="Label on wheel"><Input value={segment.label} maxLength={24} placeholder="e.g. 10% OFF" onChange={(e) => patch({ label: e.target.value })} /></AdminField>
                                                 <AdminField label="Prize">
                                                     <AdminSelect
                                                         aria-label={`Slice ${index + 1} prize`}
@@ -1085,7 +1085,7 @@ export default function AdminContentPage() {
 
                             <div className="grid sm:grid-cols-2 gap-4">
                                 <AdminField label="CTA Button Label">
-                                    <Input value={content.popup.ctaLabel} onChange={(e) => update('popup', { ...content.popup, ctaLabel: e.target.value })} placeholder="Shop Now" />
+                                    <Input value={content.popup.ctaLabel} onChange={(e) => update('popup', { ...content.popup, ctaLabel: e.target.value })} placeholder="e.g. Shop now" />
                                 </AdminField>
                                 <AdminField label="CTA Link">
                                     <Input kind="link" value={content.popup.ctaHref} onChange={(e) => update('popup', { ...content.popup, ctaHref: e.target.value })} placeholder="/shop" />

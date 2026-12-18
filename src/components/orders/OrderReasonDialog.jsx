@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button';
 import { api } from '@/services/api';
 import { cn } from '@/utils/formatPrice';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 let cachedReasons = null;
 
@@ -104,7 +105,7 @@ export default function OrderReasonDialog({ mode, order, token, isOpen, onClose,
             {reason && (
                 <div className="mt-4">
                     <label htmlFor="reason-note" className="mb-1.5 block text-small font-medium text-ink">{copy.noteHint}{needsNote ? '' : ' (optional)'}</label>
-                    <textarea id="reason-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-small focus:border-primary focus:outline-none" />
+                    <textarea id="reason-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} placeholder={PH.reasonNote} className="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-small focus:border-primary focus:outline-none" />
                 </div>
             )}
         </Modal>

@@ -6,6 +6,7 @@ import { useToast } from '@/contexts/ToastContext';
 import Button from '@/components/ui/Button';
 import { formatPrice } from '@/utils/formatPrice';
 import { couponTerms } from '@/utils/couponPreview';
+import { PH } from '@/constants/placeholders';
 
 /**
  * The coupon box in the bag and at checkout. Says in plain words what is applied, how many rupees it takes off, what the limit
@@ -104,7 +105,7 @@ export default function CouponInput({ compact = false }) {
                     value={input}
                     onChange={(e) => setInput(clean('code', e.target.value))}
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleApply())}
-                    placeholder="Enter code"
+                    placeholder={PH.code}
                     aria-label="Coupon code"
                     autoCapitalize="characters"
                     autoComplete="off"

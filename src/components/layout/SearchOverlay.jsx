@@ -74,7 +74,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
                         autoComplete="off"
                         autoCapitalize="off"
                         spellCheck={false}
-                        className="h-11 min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                        className="h-11 min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-placeholder focus:outline-none [&::-webkit-search-cancel-button]:hidden"
                     />
                     {query && (
                         <button type="button" onClick={(e) => { setQuery(''); e.currentTarget.form?.querySelector('input')?.focus(); }} className="grid size-9 shrink-0 place-items-center rounded-full bg-canvas-alt text-muted hover:text-ink" aria-label="Clear search">

@@ -287,12 +287,12 @@ export default function AdminPurchasesPage() {
                         </div>
                         <div>
                             <FormLabel>Bill number</FormLabel>
-                            <input type="text" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} className={fieldClass} placeholder="Optional" />
+                            <input type="text" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} className={fieldClass} placeholder="e.g. Bill no. 1042" />
                         </div>
                     </div>
                     <div>
                         <FormLabel>Note</FormLabel>
-                        <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} placeholder="Optional" />
+                        <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} placeholder="e.g. Paid by bank transfer" />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-admin-surface-alt px-3 py-2">
                         <div>

@@ -154,7 +154,7 @@ export default function ProductExtrasEditor({ form, update, siteContent, adminTo
                             </div>
                             <div>
                                 <FormLabel>Short line</FormLabel>
-                                <input value={h.title} maxLength={40} onChange={(e) => setHighlight(i, { title: e.target.value })} className={fieldClass} placeholder="100% Ayurvedic" aria-label={`Ribbon item ${i + 1} text`} />
+                                <input value={h.title} maxLength={40} onChange={(e) => setHighlight(i, { title: e.target.value })} className={fieldClass} placeholder="e.g. 100% Ayurvedic" aria-label={`Ribbon item ${i + 1} text`} />
                             </div>
                             <div className="flex items-center justify-end gap-1">
                                 <button type="button" className={moveButton} onClick={() => moveHighlight(i, -1)} disabled={i === 0} aria-label={`Move ribbon item ${i + 1} up`}><ArrowUp size={15} /></button>

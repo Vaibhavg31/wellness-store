@@ -12,6 +12,7 @@ import { api } from '@/services/api';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { hasInstagramUrl } from '@/utils/socialLinks';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', message: '' };
 
@@ -70,10 +71,10 @@ export default function ContactPage() {
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-5">
-                        <Input kind="name" label="Full name" value={form.name} onChange={set('name')} autoComplete="name" required />
-                        <Input kind="email" label="Email" type="email" value={form.email} onChange={set('email')} autoComplete="email" required />
-                        <Input kind="phone" label="Phone (optional)" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
-                        <Textarea label="Message" value={form.message} onChange={set('message')} rows={5} placeholder="How can we help you?" required />
+                        <Input kind="name" label="Full name" placeholder={PH.name} value={form.name} onChange={set('name')} autoComplete="name" required />
+                        <Input kind="email" label="Email" type="email" placeholder={PH.email} value={form.email} onChange={set('email')} autoComplete="email" required />
+                        <Input kind="phone" label="Phone (optional)" type="tel" placeholder={PH.phone} value={form.phone} onChange={set('phone')} autoComplete="tel" />
+                        <Textarea label="Message" value={form.message} onChange={set('message')} rows={5} placeholder={PH.message} required />
                         {error && <p className="text-small text-danger" role="alert">{error}</p>}
                         <Button type="submit" size="lg" loading={submitting}>Send message</Button>
                     </form>

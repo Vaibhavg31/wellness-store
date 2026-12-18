@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import VerifyAnimation from '@/components/ui/VerifyAnimation';
 import { api } from '@/services/api';
+import { PH } from '@/constants/placeholders';
 function normalizePhone(value) {
     const digits = String(value || '').replace(/\D/g, '');
     return digits.length > 10 ? digits.slice(-10) : digits;
@@ -269,7 +270,7 @@ export default function CheckoutInlineOtp({
                                             confirmOtp(e);
                                         }
                                     }}
-                                    placeholder="000000"
+                                    placeholder={PH.otp}
                                     className="w-full text-center text-xl tracking-[0.35em] px-4 py-3 bg-canvas border border-line rounded-xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/25 font-medium text-ink"
                                     disabled={verifying}
                                     autoFocus

@@ -199,7 +199,7 @@ export default function AdminOffersPage() {
                         <p className="mt-2 text-xs text-admin-muted">{kind.help}{editing && ' The type cannot be changed after the page is created.'}</p>
                     </div>
 
-                    <Input label="Page title" value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder="Pick & Mix: any 3 for ₹1499" />
+                    <Input label="Page title" value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Pick & Mix: any 3 for ₹1499" />
                     <Input label="One-line summary (optional)" value={form.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Choose any 3 products. Each product can be picked once." />
                     <div>
                         <label className="mb-2 block text-xs uppercase tracking-[0.15em] text-admin-muted" htmlFor="offer-desc">Description (optional)</label>

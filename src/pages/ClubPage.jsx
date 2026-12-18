@@ -19,6 +19,7 @@ import { loginUrl } from '@/utils/authRedirect';
 import { lookupPincode, isValidPincode } from '@/utils/pincodeLookup';
 import { cn } from '@/utils/formatPrice';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const GENDERS = [
     { value: 'female', label: 'Female' },
@@ -108,7 +109,7 @@ function MobileStep({ user, token, status, onDone }) {
                     <p className="text-small text-muted">We confirm it with a one-time SMS code.</p>
                 </div>
             </div>
-            <Input kind="phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} disabled={otpActive} onChange={(e) => { setPhone(e.target.value); setError(''); }} error={!otpActive ? error : ''} placeholder="10-digit number" />
+            <Input kind="phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} disabled={otpActive} onChange={(e) => { setPhone(e.target.value); setError(''); }} error={!otpActive ? error : ''} placeholder={PH.phone} />
             {!otpActive && <Button className="mt-4 w-full" size="lg" onClick={start} loading={busy}>{alreadyVerified ? 'Continue' : 'Send OTP'}</Button>}
             <CheckoutInlineOtp phone={digits} token={token} active={otpActive} onCancel={() => setOtpActive(false)} onVerified={(verified) => onDone(verified || digits)} />
         </div>
@@ -171,7 +172,7 @@ function EmailStep({ user, token, status, onDone }) {
             {!alreadyVerified && !sent && <Button className="w-full" size="lg" onClick={send} loading={busy}>Email me a code</Button>}
             {!alreadyVerified && sent && (
                 <form onSubmit={verify} className="space-y-4">
-                    <Input kind="otp" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }} placeholder="000000" className="text-center text-xl tracking-[0.35em]" autoFocus />
+                    <Input kind="otp" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }} placeholder={PH.otp} className="text-center text-xl tracking-[0.35em]" autoFocus />
                     {debugCode && <p className="rounded-md bg-warning-tint px-3 py-2 text-caption text-warning">Test server: email is not set up here, so the code is <strong className="font-mono">{debugCode}</strong>.</p>}
                     <div className="grid gap-2 sm:grid-cols-2">
                         <Button type="submit" size="lg" disabled={code.length !== 6} loading={busy}>Confirm</Button>
@@ -251,7 +252,7 @@ function DetailsStep({ user, token, onJoined }) {
                     <p className="text-small text-muted">For your card and a birthday surprise.</p>
                 </div>
             </div>
-            <Input kind="name" label="Full name" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />
+            <Input kind="name" label="Full name" autoComplete="name" placeholder={PH.name} value={form.name} onChange={set('name')} error={errors.name} />
             <div className="grid gap-4 sm:grid-cols-2">
                 <Input label="Date of birth" type="date" max={today} autoComplete="bday" value={form.dob} onChange={set('dob')} error={errors.dob} />
                 <Select label="Gender" value={form.gender} onChange={set('gender')} error={errors.gender}>
@@ -259,12 +260,12 @@ function DetailsStep({ user, token, onJoined }) {
                     {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
                 </Select>
             </div>
-            <Input label="Address" autoComplete="street-address" value={form.address} onChange={set('address')} error={errors.address} placeholder="House / flat, street, area" />
-            <Input label="Landmark (optional)" value={form.landmark} onChange={set('landmark')} />
+            <Input label="Address" autoComplete="street-address" value={form.address} onChange={set('address')} error={errors.address} placeholder={PH.street} />
+            <Input label="Landmark (optional)" placeholder={PH.landmark} value={form.landmark} onChange={set('landmark')} />
             <div className="grid gap-4 sm:grid-cols-3">
-                <Input kind="pincode" label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} onChange={set('pincode')} error={errors.pincode} />
-                <Input kind="place" label="City" autoComplete="address-level2" value={form.city} onChange={set('city')} error={errors.city} />
-                <Input kind="place" label="State" autoComplete="address-level1" value={form.state} onChange={set('state')} error={errors.state} />
+                <Input kind="pincode" label="PIN code" placeholder={PH.pincode} inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} onChange={set('pincode')} error={errors.pincode} />
+                <Input kind="place" label="City" placeholder={PH.city} autoComplete="address-level2" value={form.city} onChange={set('city')} error={errors.city} />
+                <Input kind="place" label="State" placeholder={PH.state} autoComplete="address-level1" value={form.state} onChange={set('state')} error={errors.state} />
             </div>
             {formError && <p className="rounded-md border border-danger/30 bg-danger-tint px-3 py-2 text-small text-danger" role="alert">{formError}</p>}
             <Button type="submit" size="lg" className="w-full" loading={busy}>Get my Chikit Club Card</Button>

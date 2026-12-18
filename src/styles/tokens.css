@@ -36,7 +36,8 @@
   --color-surface:        #FFFFFF;  /* cards, inputs, drawers */
   --color-ink:            #241720;  /* body + headings */
   --color-muted:          #62545E;  /* secondary text */
-  --color-subtle:         #8F8089;  /* placeholders, disabled text (not for content) */
+  --color-subtle:         #8F8089;  /* disabled text (not for content) */
+  --color-placeholder:    #7A6B75;  /* hint text inside empty fields: 5.0:1 on white, clearly lighter than typed text */
   --color-line:           #F0E2D2;  /* decorative hairlines: a warm sand, not grey */
   --color-line-strong:    #9A8794;  /* input borders (3:1 on white) */
 
@@ -60,6 +61,7 @@
   --color-admin-border:       #E6E3DE;
   --color-admin-border-light: #EEECE8;
   --color-admin-muted:        #6B6560;
+  --color-admin-placeholder:  #7C746E;
 
   /* Typography */
   --font-display: "Lora", Georgia, serif;

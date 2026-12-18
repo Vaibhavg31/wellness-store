@@ -25,7 +25,7 @@ const SUMMARY_COLS = {
 };
 
 export const adminControlClass =
-    'admin-control text-sm text-ink placeholder:text-admin-muted';
+    'admin-control text-sm text-ink placeholder:text-admin-placeholder';
 
 export function AdminPageHeader({ title, subtitle, actions }) {
     return (

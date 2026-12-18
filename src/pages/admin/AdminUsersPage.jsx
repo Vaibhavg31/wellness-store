@@ -627,7 +627,7 @@ export default function AdminUsersPage() {
                                             aria-label="Mobile number"
                                             value={phoneInput}
                                             onChange={(e) => setPhoneInput(e.target.value)}
-                                            placeholder="10-digit mobile number"
+                                            placeholder="98765 43210"
                                         />
                                         <Button
                                             variant="turmeric"

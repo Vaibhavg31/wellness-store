@@ -9,6 +9,7 @@ import SignInPrompt from '@/components/auth/SignInPrompt';
 import DeliveryAddressForm from '@/components/checkout/DeliveryAddressForm';
 import { validateDeliveryAddress } from '@/utils/validateAddress';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const MAX_ADDRESSES = 3;
 
@@ -68,9 +69,9 @@ export default function CheckoutAddressPage() {
             ) : (
                 <form className="mt-6 space-y-4 rounded-lg border border-line bg-surface p-5 sm:p-6" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
                     {error && <p className="rounded-lg bg-danger-tint px-4 py-3 text-small text-danger" role="alert">{error}</p>}
-                    <Input label="Save it as" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Home, Work…" />
-                    <Input kind="name" label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} autoComplete="name" required />
-                    <Input kind="phone" label="Mobile number (optional)" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={user?.phone || 'Uses your account mobile'} autoComplete="tel" />
+                    <Input label="Save it as" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={PH.addressLabel} />
+                    <Input kind="name" label="Full name" placeholder={PH.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} autoComplete="name" required />
+                    <Input kind="phone" label="Mobile number (optional)" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={PH.phone} hint="Leave empty to use your account mobile" autoComplete="tel" />
                     <DeliveryAddressForm value={form} onChange={setForm} errors={errors} />
                     <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                         <Button type="submit" size="lg" disabled={loading} className="sm:flex-1">{loading ? 'Saving…' : 'Save and use this address'}</Button>

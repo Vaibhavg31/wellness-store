@@ -128,7 +128,7 @@ export default function OfferPanel({ offer, onClose, onUnlocked, preview = false
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="you@example.com"
                                             aria-invalid={Boolean(error)}
-                                            className="mb-3 h-12 w-full rounded-full border border-line-strong bg-surface px-5 text-body text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                            className="mb-3 h-12 w-full rounded-full border border-line-strong bg-surface px-5 text-body text-ink placeholder:text-placeholder focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                         />
                                     </>
                                 )}

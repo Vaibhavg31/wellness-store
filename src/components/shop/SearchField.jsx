@@ -12,7 +12,7 @@ export default function SearchField({ value, onChange, placeholder = 'Search…'
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="h-11 w-full rounded-full border border-line-strong bg-surface pl-11 pr-10 text-small text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
+                className="h-11 w-full rounded-full border border-line-strong bg-surface pl-11 pr-10 text-small text-ink placeholder:text-placeholder focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
             />
             {value && (
                 <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-ink">

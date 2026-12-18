@@ -4,6 +4,7 @@ import AuthShell from '@/components/auth/AuthShell';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { api } from '@/services/api';
+import { PH } from '@/constants/placeholders';
 
 export default function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
@@ -58,8 +59,8 @@ export default function ResetPasswordPage() {
                 <p className="rounded-lg bg-success-tint p-5 text-center text-ink" role="status">Password updated. Redirecting to sign in…</p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <Input label="New password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
-                    <Input label="Confirm password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} autoComplete="new-password" />
+                    <Input label="New password" type="password" placeholder={PH.newPassword} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
+                    <Input label="Confirm password" type="password" placeholder={PH.confirmPassword} value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} autoComplete="new-password" />
                     {error && <p className="text-center text-small text-danger" role="alert">{error}</p>}
                     <Button size="lg" className="w-full" type="submit" loading={loading}>Update password</Button>
                 </form>

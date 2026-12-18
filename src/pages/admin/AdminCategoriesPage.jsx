@@ -220,7 +220,7 @@ export default function AdminCategoriesPage() {
                 admin
             >
                 <div className="space-y-4">
-                    <Input label="Name" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Protein & Fitness" />
+                    <Input label="Name" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="e.g. Protein & Fitness" />
                     {editing && <p className="-mt-2 text-xs text-admin-muted">Page address: <span className="font-mono">/category/{form.slug}</span></p>}
                     <div>
                         <label className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Category Image</label>

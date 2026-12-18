@@ -342,8 +342,8 @@ export default function AdminCouponsPage() {
 
                     <StepTitle n="1">The discount</StepTitle>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Input kind="code" label="Coupon code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="SAVE100" hint="What the customer types. Letters and numbers." />
-                        <Input label="Name (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Diwali offer" />
+                        <Input kind="code" label="Coupon code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="e.g. SAVE100" hint="What the customer types. Letters and numbers." />
+                        <Input label="Name (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Diwali offer" />
                     </div>
                     <div role="group" aria-label="Type of discount" className="grid grid-cols-3 gap-2">
                         {[
@@ -368,7 +368,7 @@ export default function AdminCouponsPage() {
                     </div>
                     <label className="block">
                         <span className="mb-1.5 block text-small font-medium text-ink">Line shown to customers (optional)</span>
-                        <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} maxLength={255} className="w-full rounded-lg border border-line px-4 py-3 text-sm" placeholder="10% off on your first order" />
+                        <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} maxLength={255} className="w-full rounded-lg border border-line px-4 py-3 text-sm" placeholder="e.g. 10% off on your first order" />
                     </label>
 
                     <StepTitle n="2">Who can use it, and when</StepTitle>

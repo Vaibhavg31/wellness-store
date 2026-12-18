@@ -774,7 +774,7 @@ export default function AdminProductFormPage() {
                                     value={form.price}
                                     onChange={(e) => update('price', e.target.value)}
                                     className={fieldClass}
-                                    placeholder="2499"
+                                    placeholder="e.g. 2499"
                                     required
                                 />
                             </div>
@@ -787,7 +787,7 @@ export default function AdminProductFormPage() {
                                     value={form.originalPrice}
                                     onChange={(e) => update('originalPrice', e.target.value)}
                                     className={fieldClass}
-                                    placeholder="3499"
+                                    placeholder="e.g. 3499"
                                     required
                                 />
                             </div>
@@ -800,7 +800,7 @@ export default function AdminProductFormPage() {
                                     value={form.stock}
                                     onChange={(e) => update('stock', e.target.value)}
                                     className={fieldClass}
-                                    placeholder="10"
+                                    placeholder="e.g. 10"
                                     required
                                 />
                             </div>
@@ -884,7 +884,7 @@ export default function AdminProductFormPage() {
                                                 value={v.price}
                                                 onChange={(e) => updateVariant(i, { price: e.target.value })}
                                                 className={fieldClass}
-                                                placeholder="1799"
+                                                placeholder="e.g. 1799"
                                                 required
                                             />
                                         </div>
@@ -897,7 +897,7 @@ export default function AdminProductFormPage() {
                                                 value={v.originalPrice}
                                                 onChange={(e) => updateVariant(i, { originalPrice: e.target.value })}
                                                 className={fieldClass}
-                                                placeholder="2697"
+                                                placeholder="e.g. 2697"
                                             />
                                         </div>
                                         <div>
@@ -909,7 +909,7 @@ export default function AdminProductFormPage() {
                                                 value={v.stock}
                                                 onChange={(e) => updateVariant(i, { stock: e.target.value })}
                                                 className={fieldClass}
-                                                placeholder="40"
+                                                placeholder="e.g. 40"
                                                 required
                                             />
                                         </div>

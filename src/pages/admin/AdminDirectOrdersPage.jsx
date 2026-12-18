@@ -554,7 +554,7 @@ export default function AdminDirectOrdersPage() {
                                     value={form.shipping.phone}
                                     onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, phone: e.target.value } }))}
                                     className={fieldClass}
-                                    placeholder="10-digit mobile"
+                                    placeholder="98765 43210"
                                 />
                             </div>
                         </div>
@@ -574,7 +574,7 @@ export default function AdminDirectOrdersPage() {
                                         value={form.email}
                                         onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                                         className={fieldClass}
-                                        placeholder="customer@email.com"
+                                        placeholder="customer@example.com"
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
@@ -583,7 +583,7 @@ export default function AdminDirectOrdersPage() {
                                         value={form.shipping.address}
                                         onChange={(e) => setForm((f) => ({ ...f, shipping: { ...f.shipping, address: e.target.value } }))}
                                         className={fieldClass}
-                                        placeholder="Street, building, area"
+                                        placeholder="House or flat no., building, street"
                                     />
                                 </div>
                                 <div>
@@ -763,7 +763,7 @@ export default function AdminDirectOrdersPage() {
                                         value={form.carrier}
                                         onChange={(e) => setForm((f) => ({ ...f, carrier: e.target.value }))}
                                         className={fieldClass}
-                                        placeholder="Delhivery, BlueDart…"
+                                        placeholder="e.g. Delhivery or BlueDart"
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
@@ -788,7 +788,7 @@ export default function AdminDirectOrdersPage() {
                                 onChange={(e) => setForm((f) => ({ ...f, adminNotes: e.target.value }))}
                                 rows={3}
                                 className={`${fieldClass} resize-none rounded-xl`}
-                                placeholder="Walk-in sale, WhatsApp order reference, etc."
+                                placeholder="e.g. Walk-in sale or WhatsApp order"
                             />
                         </OptionalSection>
 

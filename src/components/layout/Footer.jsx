@@ -58,7 +58,7 @@ function NewsletterForm() {
                 {...fieldProps({ kind: 'email', type: 'email' }, { onChange: (e) => setEmail(e.target.value) })}
                 placeholder="Your email"
                 autoComplete="email"
-                className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-small text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-small text-ink placeholder:text-placeholder focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <Button type="submit" loading={loading}>Subscribe</Button>
         </form>

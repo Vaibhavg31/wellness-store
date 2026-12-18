@@ -297,8 +297,8 @@ export default function AdminBundlesPage() {
                         <div className="p-3 rounded-lg bg-danger-tint border border-danger/30 text-danger text-sm">{error}</div>
                     )}
 
-                    <Input label="Bundle Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Complete Wellness Kit" />
-                    <Input label="Subtitle (optional)" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Frequently Bought Together" />
+                    <Input label="Bundle Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Complete wellness kit" />
+                    <Input label="Subtitle (optional)" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="e.g. Frequently bought together" />
                     <div>
                         <label htmlFor="bundle-description" className="block text-xs tracking-[0.15em] uppercase text-admin-muted mb-2">Description (optional)</label>
                         <textarea

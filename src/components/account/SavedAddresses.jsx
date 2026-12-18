@@ -8,6 +8,7 @@ import DeliveryAddressForm from '@/components/checkout/DeliveryAddressForm';
 import { formatIndianAddress } from '@/utils/formatAddress';
 import { validateDeliveryAddress } from '@/utils/validateAddress';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const MAX_ADDRESSES = 3;
 
@@ -143,13 +144,14 @@ export default function SavedAddresses() {
 
             {editing ? (
                 <div className="bg-canvas rounded-2xl p-6 border border-line/40 space-y-4">
-                    <Input label="Label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Home, Work…" />
-                    <Input kind="name" label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} required />
+                    <Input label="Label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={PH.addressLabel} />
+                    <Input kind="name" label="Full name" placeholder={PH.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} required />
                     <Input kind="phone"
                         label="Phone (optional)"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        placeholder={user?.phone || 'Uses your account mobile at checkout'}
+                        placeholder={PH.phone}
+                        hint="Leave empty to use your account mobile"
                     />
                     <DeliveryAddressForm value={form} onChange={setForm} errors={errors} />
                     <div className="flex gap-3 pt-2">

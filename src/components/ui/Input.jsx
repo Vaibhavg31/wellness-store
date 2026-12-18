@@ -5,7 +5,7 @@ import { fieldProps } from '@/utils/fieldRules';
 
 export const fieldClass = (error) =>
     cn(
-        'w-full rounded-md border bg-surface px-4 text-body text-ink placeholder:text-subtle',
+        'w-full rounded-md border bg-surface px-4 text-body text-ink placeholder:text-placeholder',
         'transition-[border-color,box-shadow] duration-200',
         'focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20',
         'disabled:bg-disabled disabled:text-subtle',

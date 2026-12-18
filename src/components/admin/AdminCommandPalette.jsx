@@ -87,7 +87,7 @@ function Palette({ onClose }) {
                         aria-controls="admin-palette-list"
                         aria-activedescendant={results[active] ? `palette-${results[active].key}` : undefined}
                         aria-label="Search the admin"
-                        className="h-12 w-full bg-transparent text-body text-ink placeholder:text-subtle focus:outline-none"
+                        className="h-12 w-full bg-transparent text-body text-ink placeholder:text-placeholder focus:outline-none"
                     />
                     <kbd className="hidden shrink-0 rounded border border-admin-border px-1.5 py-0.5 text-caption text-admin-muted sm:block">Esc</kbd>
                 </div>

@@ -12,6 +12,7 @@ import ParcelDetails from '@/components/orders/ParcelDetails';
 import { api } from '@/services/api';
 import { formatPrice } from '@/utils/formatPrice';
 import { deliveryText, formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
+import { PH } from '@/constants/placeholders';
 
 /** Public order lookup: order ID + the email or phone used on the order. No sign-in required. */
 export default function TrackOrderPage() {
@@ -41,8 +42,8 @@ export default function TrackOrderPage() {
             <div className="container-page py-8 lg:py-12">
                 <div className="mx-auto max-w-2xl">
                     <form onSubmit={submit} className="space-y-4 rounded-lg border border-line bg-surface p-5 sm:p-6" noValidate={false}>
-                        <Input kind="orderId" label="Order ID" value={form.orderId} onChange={(e) => setForm({ ...form, orderId: e.target.value })} placeholder="Found in your confirmation message" autoComplete="off" required />
-                        <Input label="Email or phone number" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="The one used on the order" autoComplete="email" required />
+                        <Input kind="orderId" label="Order ID" value={form.orderId} onChange={(e) => setForm({ ...form, orderId: e.target.value })} placeholder={PH.orderId} autoComplete="off" required />
+                        <Input label="Email or phone number" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder={PH.orderContact} autoComplete="email" required />
                         {error && <p className="rounded-lg bg-danger-tint px-4 py-3 text-small text-danger" role="alert">{error}</p>}
                         <Button type="submit" size="lg" className="w-full" loading={loading}><PackageSearch size={18} aria-hidden="true" /> Track order</Button>
                         <p className="text-center text-caption text-muted">Have an account? <Link to="/orders" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">See all your orders</Link></p>

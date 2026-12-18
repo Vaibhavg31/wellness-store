@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { loginUrl } from '@/utils/authRedirect';
 import { cn } from '@/utils/formatPrice';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const MAX_IMAGES = 4;
 
@@ -102,7 +103,7 @@ export default function ReviewForm({ product, onSubmitted }) {
                         ))}
                     </div>
                 </fieldset>
-                <Textarea label="Your review" value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} rows={4} required minLength={10} placeholder="Share your experience…" />
+                <Textarea label="Your review" value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} rows={4} required minLength={10} placeholder={PH.review} />
                 <div>
                     <p className="mb-2 text-small font-medium text-ink">Add photos <span className="font-normal text-muted">(optional, up to {MAX_IMAGES})</span></p>
                     <div className="flex flex-wrap gap-2.5">

@@ -15,6 +15,7 @@ import { useAuth, ADMIN_PATH } from '@/contexts/AuthContext';
 import { useCustomerSession } from '@/hooks/useCustomerSession';
 import { BRAND_NAME, BRAND_DESCRIPTION } from '@/constants';
 import { ApiError } from '@/services/api';
+import { PH } from '@/constants/placeholders';
 
 function getSafeRedirect(path) {
     if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/login')) {
@@ -193,10 +194,10 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleEmailSubmit} className="space-y-4">
-                {panel === 'signup' && <Input kind="name" label="Full name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />}
-                <Input kind="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-                <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={panel === 'signin' ? 'current-password' : 'new-password'} />
-                {panel === 'signup' && <Input label="Confirm password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" />}
+                {panel === 'signup' && <Input kind="name" label="Full name" placeholder={PH.name} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />}
+                <Input kind="email" label="Email" type="email" placeholder={PH.email} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                <Input label="Password" type="password" placeholder={panel === 'signin' ? PH.password : PH.newPassword} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={panel === 'signin' ? 'current-password' : 'new-password'} />
+                {panel === 'signup' && <Input label="Confirm password" type="password" placeholder={PH.confirmPassword} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" />}
                 {panel === 'signin' && (
                     <div className="flex items-center justify-between text-small">
                         <label className="flex min-h-10 cursor-pointer items-center gap-2 text-muted">
@@ -345,8 +346,8 @@ export default function LoginPage() {
                         </button>
                         {showStudioLogin && (
                             <form onSubmit={handleAdminLogin} className="mt-4 space-y-4">
-                                <Input label="Username or email" value={adminUser} onChange={(e) => setAdminUser(e.target.value)} required />
-                                <Input label="Password" type="password" value={adminPass} onChange={(e) => setAdminPass(e.target.value)} required />
+                                <Input label="Username or email" placeholder="Your admin username or email" value={adminUser} onChange={(e) => setAdminUser(e.target.value)} required />
+                                <Input label="Password" type="password" placeholder={PH.password} value={adminPass} onChange={(e) => setAdminPass(e.target.value)} required />
                                 <Button size="lg" className="w-full" type="submit" loading={loading}>Enter Studio</Button>
                             </form>
                         )}

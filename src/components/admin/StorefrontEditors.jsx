@@ -75,7 +75,7 @@ export function ConcernsEditor({ extras, onChange, adminToken }) {
                     <div className="grid gap-3 sm:grid-cols-2">
                         <AdminField label="Name">{/* The web address is made from the name only while the concern is new: renaming one must not break its link or the products ticked for it. */}
                         <Input value={c.label} maxLength={40} onChange={(e) => patch(i, { label: e.target.value, ...(c.fresh || !c.slug ? { fresh: true, slug: concernSlug(e.target.value) } : {}) })} /></AdminField>
-                        <AdminField label="Keywords" hint="Products with these words (or ticked for this concern on the product page) appear on its page."><Input value={c.search} maxLength={160} placeholder="digest, gut, aloe" onChange={(e) => patch(i, { search: e.target.value })} /></AdminField>
+                        <AdminField label="Keywords" hint="Products with these words (or ticked for this concern on the product page) appear on its page."><Input value={c.search} maxLength={160} placeholder="e.g. digest, gut, aloe" onChange={(e) => patch(i, { search: e.target.value })} /></AdminField>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
                         <AdminField label="Icon (when no picture)">
@@ -137,8 +137,8 @@ export function TrendingEditor({ extras, onChange }) {
             <div className="space-y-2">
                 {t.keywords.map((k, i) => (
                     <div key={i} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                        <AdminField label={i === 0 ? 'Shown as' : undefined}><Input value={k.label} maxLength={30} placeholder="ashwagandha" onChange={(e) => patchWord(i, { label: e.target.value })} /></AdminField>
-                        <AdminField label={i === 0 ? 'Searches for' : undefined}><Input value={k.query} maxLength={60} placeholder="ashwagandha" onChange={(e) => patchWord(i, { query: e.target.value })} /></AdminField>
+                        <AdminField label={i === 0 ? 'Shown as' : undefined}><Input value={k.label} maxLength={30} placeholder="e.g. ashwagandha" onChange={(e) => patchWord(i, { label: e.target.value })} /></AdminField>
+                        <AdminField label={i === 0 ? 'Searches for' : undefined}><Input value={k.query} maxLength={60} placeholder="e.g. ashwagandha" onChange={(e) => patchWord(i, { query: e.target.value })} /></AdminField>
                         <RowTools index={i} count={t.keywords.length} onMove={(a, b) => set({ keywords: move(t.keywords, a, b) })} onRemove={() => set({ keywords: t.keywords.filter((_, x) => x !== i) })} />
                     </div>
                 ))}

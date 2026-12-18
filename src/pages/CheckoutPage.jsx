@@ -35,6 +35,7 @@ import ActiveCoupons from '@/components/checkout/ActiveCoupons';
 import PriceBreakdown from '@/components/checkout/PriceBreakdown';
 import CartLinePrice, { isClubLine } from '@/components/cart/CartLinePrice';
 import BagNotice from '@/components/cart/BagNotice';
+import { PH } from '@/constants/placeholders';
 
 const OTP_FLOW_KEY = 'chikit-checkout-otp-flow';
 const MAX_SAVED_ADDRESSES = 3;
@@ -710,12 +711,12 @@ export default function CheckoutPage() {
                 <div className="order-2 space-y-6 lg:order-1 lg:col-span-3">
                     <CheckoutSection icon={User} title="Contact details">
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Input kind="name" label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" required />
-                            <Input kind="email" label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" required />
+                            <Input kind="name" label="Full name" placeholder={PH.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" required />
+                            <Input kind="email" label="Email" type="email" placeholder={PH.email} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" required />
                             <div className="sm:col-span-2" ref={otpSectionRef}>
                                 <div className="flex items-end gap-2">
                                     <div className="min-w-0 flex-1">
-                                        <Input kind="phone" label="Mobile number" type="tel" value={form.phone} onChange={onPhoneChange} placeholder="98765 43210" autoComplete="tel" required disabled={otpActive && !isPhoneVerified} />
+                                        <Input kind="phone" label="Mobile number" type="tel" value={form.phone} onChange={onPhoneChange} placeholder={PH.phone} autoComplete="tel" required disabled={otpActive && !isPhoneVerified} />
                                     </div>
                                     {normalizePhone(form.phone).length === 10 && !isPhoneVerified && !otpActive && !skipPhoneVerify && (
                                         <Button variant="outline" onClick={openPhoneVerify} className="shrink-0">Verify mobile</Button>

@@ -13,6 +13,10 @@
     html::-webkit-scrollbar-thumb { background: rgb(96 36 96 / 0.3); border-radius: 999px; border: 2px solid var(--color-canvas); }
     html::-webkit-scrollbar-thumb:hover { background: rgb(96 36 96 / 0.5); }
   }
+  /* One look for every empty field, including the plain ones outside the shared Input: readable grey, never faded by the browser, and a
+     hint that is too long for a small phone ends in "…" instead of being cut mid-letter. */
+  input, textarea { text-overflow: ellipsis; }
+  input::placeholder, textarea::placeholder { color: var(--color-placeholder); opacity: 1; }
   body {
     overflow-x: clip;
     background: var(--color-canvas);

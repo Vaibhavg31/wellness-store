@@ -5,6 +5,7 @@ import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
 import { lookupPincode, isValidPincode } from '@/utils/pincodeLookup';
 import { formatIndianAddress } from '@/utils/formatAddress';
+import { PH } from '@/constants/placeholders';
 
 export default function DeliveryAddressForm({ value, onChange, errors = {}, compact = false }) {
     const [lookupState, setLookupState] = useState('idle');
@@ -80,7 +81,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                             setLookupState('idle');
                         }
                     }}
-                    placeholder="6-digit PIN"
+                    placeholder={PH.pincode}
                     autoComplete="postal-code"
                     required
                     error={errors.pincode}
@@ -149,7 +150,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                 rows={2}
                 required
                 error={errors.address}
-                placeholder="House / Flat no., Building, Street, Area"
+                placeholder={PH.street}
                 className="!resize-none !rounded-xl !px-4"
             />
 
@@ -157,7 +158,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                 label="Landmark (optional)"
                 value={value.landmark || ''}
                 onChange={(e) => update({ landmark: e.target.value })}
-                placeholder="Near metro, mall, landmark, etc."
+                placeholder={PH.landmark}
                 className={inputClass}
             />
 
@@ -171,7 +172,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                         label="City / District"
                         value={value.city}
                         onChange={(e) => update({ city: e.target.value })}
-                        placeholder="e.g. Mumbai"
+                        placeholder={PH.city}
                         autoComplete="address-level2"
                         required
                         error={errors.city}
@@ -187,7 +188,7 @@ export default function DeliveryAddressForm({ value, onChange, errors = {}, comp
                         label="State"
                         value={value.state || ''}
                         onChange={(e) => update({ state: e.target.value })}
-                        placeholder="e.g. Maharashtra"
+                        placeholder={PH.state}
                         autoComplete="address-level1"
                         required
                         error={errors.state}

@@ -51,7 +51,7 @@ export default function NewsletterSection() {
                                 {...fieldProps({ kind: 'email', type: 'email' }, { onChange: (e) => setEmail(e.target.value) })}
                                 placeholder="Your email address"
                                 autoComplete="email"
-                                className="h-12 w-full min-w-0 rounded-full sm:flex-1 bg-surface px-5 text-body text-ink placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                className="h-12 w-full min-w-0 rounded-full sm:flex-1 bg-surface px-5 text-body text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-primary/30"
                             />
                             <Button type="submit" size="lg" loading={loading}>{nl.buttonLabel}</Button>
                         </form>

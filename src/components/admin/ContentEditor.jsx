@@ -40,7 +40,7 @@ export function AdminTextarea({ value, onChange, rows = 3, placeholder, id }) {
             onChange={onChange}
             rows={rows}
             placeholder={placeholder}
-            className="w-full px-4 py-3 bg-admin-surface-alt border border-line text-ink placeholder:text-admin-muted/50 focus:outline-none focus:border-accent-ink focus:ring-1 focus:ring-accent-ink/30 transition-all font-light resize-none rounded-lg text-sm"
+            className="w-full px-4 py-3 bg-admin-surface-alt border border-line text-ink placeholder:text-admin-placeholder focus:outline-none focus:border-accent-ink focus:ring-1 focus:ring-accent-ink/30 transition-all font-light resize-none rounded-lg text-sm"
         />
     );
 }
@@ -276,7 +276,7 @@ export function ColorField({ label, hint, value, onChange }) {
                     className="w-11 h-11 rounded-lg border border-admin-border cursor-pointer bg-transparent p-0.5 flex-shrink-0"
                     aria-label={label}
                 />
-                <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="#602460" className="flex-1" />
+                <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="e.g. #602460" className="flex-1" />
             </div>
         </AdminField>
     );

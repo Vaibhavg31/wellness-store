@@ -6,6 +6,7 @@ import { api } from '@/services/api';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
+import { PH } from '@/constants/placeholders';
 
 const card = 'rounded-xl border border-line bg-surface p-5 sm:p-6';
 
@@ -69,7 +70,7 @@ export default function AccountDetails() {
                     <h2 id="account-details" className="font-display text-xl text-ink">Your details</h2>
                 </div>
                 <div className="space-y-4">
-                    <Input kind="name" label="Full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" error={nameError || undefined} />
+                    <Input kind="name" label="Full name" placeholder={PH.name} value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" error={nameError || undefined} />
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="min-w-0">
                             <p className="text-small font-medium text-ink">Email</p>
@@ -91,9 +92,9 @@ export default function AccountDetails() {
                 </div>
                 {!hasPassword && <p className="-mt-2 mb-4 text-small text-muted">You signed up with Google. Set a password to also sign in with your email.</p>}
                 <div className="space-y-4">
-                    {hasPassword && <Input label="Current password" type="password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />}
-                    <Input label="New password" type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" hint="At least 8 characters" />
-                    <Input label="Confirm new password" type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+                    {hasPassword && <Input label="Current password" type="password" placeholder={PH.currentPassword} value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />}
+                    <Input label="New password" type="password" placeholder={PH.newPassword} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" hint="At least 8 characters" />
+                    <Input label="Confirm new password" type="password" placeholder={PH.confirmPassword} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
                     {pwError && <p role="alert" className="text-small text-danger">{pwError}</p>}
                     <Button type="submit" size="sm" loading={savingPw} disabled={!pw.next}>{hasPassword ? 'Change password' : 'Set password'}</Button>
                 </div>
