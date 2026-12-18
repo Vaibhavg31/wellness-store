@@ -59,7 +59,7 @@ export default function DeliveryCheck({ price }) {
                     maxLength={6}
                     value={pincode}
                     onChange={(e) => { setPincode(e.target.value.replace(/\D/g, '')); setState({ status: 'idle', place: null }); }}
-                    placeholder="Enter 6-digit pincode"
+                    placeholder="6-digit pincode"
                     aria-invalid={state.status === 'invalid' || state.status === 'notfound'}
                     className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-small text-ink placeholder:text-placeholder focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
