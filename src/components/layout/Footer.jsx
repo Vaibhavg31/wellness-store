@@ -148,7 +148,7 @@ export default function Footer() {
                     </ul>
                 </div>
 
-                <nav aria-label="Footer" className={`grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-4 ${homeHasSignup ? 'lg:col-span-9' : 'lg:col-span-6'}`}>
+                <nav aria-label="Footer" className={`grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-[1.35fr_1fr_1fr_1fr]${homeHasSignup ? 'lg:col-span-9' : 'lg:col-span-6'}`}>
                     <div>
                         <h2 className={heading}>Shop</h2>
                         <ul className="space-y-1">
@@ -192,7 +192,7 @@ export default function Footer() {
             </div>
 
             <div className="border-t border-primary/15">
-                <div className="container-page flex flex-col items-center justify-between gap-3 py-5 text-caption text-ink/70 sm:flex-row">
+                <div className="container-page flex flex-col items-center justify-between gap-3 py-5 text-caption text-ink/70 sm:flex-row sm:pr-44">
                     <p>© {new Date().getFullYear()} {content.brandName}. All rights reserved.</p>
                     <p>
                         {DEVELOPER_CREDIT}{' '}
