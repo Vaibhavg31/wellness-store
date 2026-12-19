@@ -185,7 +185,7 @@ export default function Footer() {
                     </div>
                 </nav>
 
-                <div className={homeHasSignup ? 'hidden' : 'min-w-0 sm:col-span-2 lg:col-span-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:border-t lg:border-primary/15 lg:pt-10'}>
+                <div className={homeHasSignup ? 'hidden' : 'min-w-0 sm:col-span-2 lg:col-span-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:border-t lg:border-primary/15 lg:pr-44 lg:pt-10'}>
                     <div className="lg:max-w-md">
                         <h2 className={heading.replace('mb-4', 'mb-2')}>{footer.newsletterTitle}</h2>
                         <p className="mb-4 text-small text-ink/75 lg:mb-0">{footer.newsletterDescription}</p>
