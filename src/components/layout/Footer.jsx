@@ -11,6 +11,7 @@ import { useCategories } from '@/hooks/useApi';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { api } from '@/services/api';
 import { fieldProps } from '@/utils/fieldRules';
+import { cn } from '@/utils/formatPrice';
 import { hasInstagramUrl } from '@/utils/socialLinks';
 import { addressLines, callNumber, mapsHref } from '@/utils/contactInfo';
 import { DEVELOPER_CREDIT, DEVELOPER_NAME, DEVELOPER_URL } from '@/constants';
@@ -148,7 +149,7 @@ export default function Footer() {
                     </ul>
                 </div>
 
-                <nav aria-label="Footer" className={`grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-[1.35fr_1fr_1fr_1fr]${homeHasSignup ? 'lg:col-span-9' : 'lg:col-span-6'}`}>
+                <nav aria-label="Footer" className={cn('grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-[1.35fr_1fr_1fr_1fr]', homeHasSignup ? 'lg:col-span-9' : 'lg:col-span-6')}>
                     <div>
                         <h2 className={heading}>Shop</h2>
                         <ul className="space-y-1">
