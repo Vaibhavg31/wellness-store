@@ -149,7 +149,7 @@ export default function Footer() {
                     </ul>
                 </div>
 
-                <nav aria-label="Footer" className={cn('grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-[1.35fr_1fr_1fr_1fr]', homeHasSignup ? 'lg:col-span-9' : 'lg:col-span-6')}>
+                <nav aria-label="Footer" className={cn('grid min-w-0 grid-cols-2 gap-x-6 gap-y-8 sm:col-span-2 sm:grid-cols-[1.35fr_1fr_1fr_1fr]', 'lg:col-span-9')}>
                     <div>
                         <h2 className={heading}>Shop</h2>
                         <ul className="space-y-1">
@@ -185,10 +185,12 @@ export default function Footer() {
                     </div>
                 </nav>
 
-                <div className={homeHasSignup ? 'hidden' : 'min-w-0 sm:col-span-2 lg:col-span-3'}>
-                    <h2 className={heading.replace('mb-4', 'mb-2')}>{footer.newsletterTitle}</h2>
-                    <p className="mb-4 text-small text-ink/75">{footer.newsletterDescription}</p>
-                    <NewsletterForm />
+                <div className={homeHasSignup ? 'hidden' : 'min-w-0 sm:col-span-2 lg:col-span-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:border-t lg:border-primary/15 lg:pt-10'}>
+                    <div className="lg:max-w-md">
+                        <h2 className={heading.replace('mb-4', 'mb-2')}>{footer.newsletterTitle}</h2>
+                        <p className="mb-4 text-small text-ink/75 lg:mb-0">{footer.newsletterDescription}</p>
+                    </div>
+                    <div className="lg:w-full lg:max-w-md"><NewsletterForm /></div>
                 </div>
             </div>
 
