@@ -1,6 +1,7 @@
 import { formatIndianAddress } from '@/utils/formatAddress';
 import { deliveryText, formatOrderDate, paymentLabel, shortOrderId } from '@/constants/orders';
 import { formatPrice } from '@/utils/formatPrice';
+import { addressLines, callNumber } from '@/utils/contactInfo';
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -8,8 +9,10 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&
 function storeContact(content) {
     const contact = content?.contact ?? {};
     const lines = [];
+    lines.push(...addressLines(contact));
     if (contact.email) lines.push(contact.email);
-    if (contact.whatsappDisplay && !/0{5}/.test(contact.whatsappDisplay.replace(/\D/g, ''))) lines.push(contact.whatsappDisplay);
+    const call = callNumber(contact);
+    if (call) lines.push(call.display);
     return lines;
 }
 

@@ -750,21 +750,27 @@ export default function AdminContentPage() {
                                 </AdminField>
                             </AdminSection>
 
-                            <AdminSection title="Contact details" description="Shown on the Contact page and used by the WhatsApp chat button">
+                            <AdminSection title="Contact details" description="Shown in the footer, on the Contact page, in the help card, on invoices and at the end of order emails. A detail left empty is simply not shown.">
                                 <AdminField label="Email address">
                                     <Input kind="email" value={content.contact.email} onChange={(e) => update('contact', { ...content.contact, email: e.target.value })} />
+                                </AdminField>
+                                <AdminField label="Phone number for calls" hint="Shown as a tap-to-call link. Leave it empty to use the WhatsApp number below.">
+                                    <Input kind="phoneDisplay" placeholder="e.g. +91 98765 43210" value={content.contact.phone ?? ''} onChange={(e) => update('contact', { ...content.contact, phone: e.target.value })} />
+                                </AdminField>
+                                <AdminField label="Opening hours (support timings)" hint="e.g. 10 AM to 7 PM">
+                                    <Input maxLength={80} placeholder="e.g. 10 AM to 7 PM" value={content.contact.businessHours} onChange={(e) => update('contact', { ...content.contact, businessHours: e.target.value })} />
+                                </AdminField>
+                                <AdminField label="Shop address" hint="Press Enter for a new line. It opens in Maps when a customer taps it. Leave it empty to hide it.">
+                                    <AdminTextarea maxLength={400} rows={3} placeholder={'e.g. Shop no. 12, Example Complex,\nMain Road, Mumbai 400001'} value={content.contact.address ?? ''} onChange={(e) => update('contact', { ...content.contact, address: e.target.value })} />
                                 </AdminField>
                                 <AdminField label="WhatsApp number" hint="Digits only, with the country code first: 91 and then the 10-digit number, e.g. 919876543210. A pasted +91 98765 43210 is tidied for you. The chat button opens this number. Leave it empty to hide the WhatsApp buttons.">
                                     <Input kind="digits" maxLength={15} inputMode="numeric" placeholder="919876543210" value={content.contact.whatsappNumber} onChange={(e) => update('contact', { ...content.contact, whatsappNumber: e.target.value })} />
                                 </AdminField>
-                                <AdminField label="WhatsApp number as shown on the site" hint="How customers see it written, e.g. +91 63532 59781">
+                                <AdminField label="WhatsApp number as shown on the site" hint="How customers see it written, e.g. +91 98765 43210">
                                     <Input kind="phoneDisplay" value={content.contact.whatsappDisplay} onChange={(e) => update('contact', { ...content.contact, whatsappDisplay: e.target.value })} />
                                 </AdminField>
                                 <AdminField label="First message in the WhatsApp chat" hint="Already typed for the customer, so they only need to press Send">
                                     <Input value={content.contact.whatsappDefaultMessage ?? ''} onChange={(e) => update('contact', { ...content.contact, whatsappDefaultMessage: e.target.value })} />
-                                </AdminField>
-                                <AdminField label="Opening hours">
-                                    <Input value={content.contact.businessHours} onChange={(e) => update('contact', { ...content.contact, businessHours: e.target.value })} />
                                 </AdminField>
                             </AdminSection>
 

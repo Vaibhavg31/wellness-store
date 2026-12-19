@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/ui/LegalPage';
+import SupportContact from '@/components/ui/SupportContact';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { deliveryRule } from '@/utils/delivery';
 
@@ -36,7 +37,7 @@ export default function TermsPage() {
                 },
                 {
                     title: 'Contact',
-                    body: <p>Questions about these terms? Visit our <Link to="/contact" className="text-primary underline">contact page</Link>.</p>,
+                    body: <p>Questions about these terms? Visit our <Link to="/contact" className="text-primary underline">contact page</Link><SupportContact contact={content.contact} />.</p>,
                 },
             ]}
         />

@@ -553,6 +553,8 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `contact_whatsapp_display` varchar(50) NOT NULL,
   `contact_whatsapp_default_message` text NOT NULL,
   `contact_business_hours` varchar(255) NOT NULL,
+  `contact_address` varchar(500) NOT NULL DEFAULT '',
+  `contact_phone` varchar(50) NOT NULL DEFAULT '',
   `social_instagram_handle` varchar(100) NOT NULL,
   `social_instagram_url` text NOT NULL,
   `social_instagram_tagline` text NOT NULL,

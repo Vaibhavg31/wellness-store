@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CircleHelp, Headset, Mail, PackageSearch, X } from 'lucide-react';
+import { CircleHelp, Headset, Mail, PackageSearch, Phone, X } from 'lucide-react';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 import { ADMIN_PATH } from '@/contexts/AuthContext';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { PREVIEW_PATH } from '@/utils/productPreview';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { cn } from '@/utils/formatPrice';
+import { callNumber } from '@/utils/contactInfo';
 
 const FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
@@ -49,6 +50,7 @@ export default function HelpButton() {
     const ref = useRef(null);
     const email = content.contact?.email;
     const hours = content.contact?.businessHours;
+    const call = callNumber(content.contact);
 
     useEffect(() => setOpen(false), [pathname]);
     useEffect(() => {
@@ -77,7 +79,7 @@ export default function HelpButton() {
                     <div className="flex items-start justify-between gap-3 bg-accent px-4 py-3.5">
                         <div>
                             <p className="font-display text-h4 leading-tight text-primary-deep">Need help?</p>
-                            <p className="mt-0.5 text-caption text-ink/75">{hours ? `We are here ${hours}` : 'Choose how you would like to reach us'}</p>
+                            <p className="mt-0.5 text-caption text-ink/75">{hours ? `Support timings: ${hours}` : 'Choose how you would like to reach us'}</p>
                         </div>
                         <button type="button" onClick={() => setOpen(false)} aria-label="Close help" className="-mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-ink/70 hover:bg-white/50"><X size={18} /></button>
                     </div>
@@ -88,6 +90,7 @@ export default function HelpButton() {
                         <li><Link to="/track-order" className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><PackageSearch size={18} aria-hidden="true" /></span>Track your order</Link></li>
                         <li><Link to="/faq" className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><CircleHelp size={18} aria-hidden="true" /></span>Questions and answers</Link></li>
                         <li><Link to="/contact" className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><Headset size={18} aria-hidden="true" /></span>Contact us</Link></li>
+                        {call && <li><a href={call.href} className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><Phone size={18} aria-hidden="true" /></span><span className="min-w-0 truncate">Call {call.display}</span></a></li>}
                         {email && <li><a href={`mailto:${email}`} className={item}><span className="grid size-9 place-items-center rounded-full bg-primary-tint text-primary"><Mail size={18} aria-hidden="true" /></span><span className="min-w-0 truncate">{email}</span></a></li>}
                     </ul>
                 </div>

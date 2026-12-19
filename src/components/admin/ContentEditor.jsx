@@ -32,10 +32,11 @@ export function AdminField({ label, hint, children }) {
     );
 }
 
-export function AdminTextarea({ value, onChange, rows = 3, placeholder, id }) {
+export function AdminTextarea({ value, onChange, rows = 3, placeholder, id, maxLength }) {
     return (
         <textarea
             id={id}
+            maxLength={maxLength}
             value={value}
             onChange={onChange}
             rows={rows}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/ui/LegalPage';
+import SupportContact from '@/components/ui/SupportContact';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 
 export default function RefundPolicyPage() {
@@ -31,7 +32,7 @@ export default function RefundPolicyPage() {
                 },
                 {
                     title: 'How to start a return',
-                    body: <p>Reach us through the <Link to="/contact" className="text-primary underline">contact page</Link>{contact?.email ? <> or at <a href={`mailto:${contact.email}`} className="text-primary underline">{contact.email}</a></> : null}, quoting your order number from <Link to="/orders" className="text-primary underline">My orders</Link>.</p>,
+                    body: <p>Reach us through the <Link to="/contact" className="text-primary underline">contact page</Link><SupportContact contact={contact} />, quoting your order number from <Link to="/orders" className="text-primary underline">My orders</Link>.</p>,
                 },
             ]}
         />

@@ -103,8 +103,23 @@ function paymentLabel(order) {
     return 'Cash on Delivery';
 }
 
-function wrapEmail(title, bodyHtml, brand, tagline) {
+/** "Call +91 97240 20699 (10 AM to 7 PM)" for the foot of a customer email; empty when no usable number is saved. */
+async function supportLine() {
+    try {
+        const { contact = {} } = await new SettingsRepository().get();
+        const shown = String(contact.phone || '').trim() || String(contact.whatsappDisplay || '').trim();
+        const digits = shown.replace(/\D/g, '');
+        if (!/^\d{10,15}$/.test(digits) || /^(?:91)?0+$/.test(digits)) return '';
+        const hours = String(contact.businessHours || '').trim();
+        return `Call ${esc(shown)}${hours ? ` (${esc(hours)})` : ''}`;
+    } catch {
+        return '';
+    }
+}
+
+async function wrapEmail(title, bodyHtml, brand, tagline) {
     const year = new Date().getFullYear();
+    const support = await supportLine();
     return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title></head>
@@ -118,7 +133,7 @@ function wrapEmail(title, bodyHtml, brand, tagline) {
 </td></tr>
 <tr><td style="padding:28px 32px 32px;">${bodyHtml}</td></tr>
 <tr><td style="padding:20px 32px;background:#faf7f2;text-align:center;">
-<p style="margin:0 0 6px;font-size:12px;color:#8b7355;">Questions? Reply to this email. We are happy to help.</p>
+<p style="margin:0 0 6px;font-size:12px;color:#8b7355;">Questions? Reply to this email${support ? `, or ${support.charAt(0).toLowerCase()}${support.slice(1)}` : ''}. We are happy to help.</p>
 <p style="margin:0;font-size:11px;color:#b0a08d;">© ${year} ${esc(brand)}. All rights reserved.</p>
 </td></tr>
 </table>
@@ -255,7 +270,7 @@ ${renderShipping(order)}
 <a href="${orderUrl}" style="display:inline-block;padding:14px 32px;background:#2c241c;color:#ffffff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:600;">View order details</a>
 </p>`;
 
-    return wrapEmail(headline, body, brand, tagline);
+    return await wrapEmail(headline, body, brand, tagline);
 }
 
 async function orderPlacedMail(order) {
@@ -370,7 +385,7 @@ ${itemsHtml}
 <a href="${adminUrl}" style="display:inline-block;padding:12px 28px;background:#2c241c;color:#fff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:600;">Open admin panel</a>
 </p>`;
 
-    const html = wrapEmail('New order received', body, brand, tagline);
+    const html = await wrapEmail('New order received', body, brand, tagline);
 
     for (const adminEmail of admins) {
         await sendTransactionalEmail(adminEmail, `New order ${shortId}: ${total}`, html, null, { tags: ['order', 'admin', 'new_order'] });
@@ -473,6 +488,6 @@ export async function sendPasswordReset(to, name, resetUrl) {
 <p style="margin:0 0 8px;font-size:13px;color:#8b7355;">This link expires in 1 hour.</p>
 <p style="margin:0;font-size:12px;color:#b0a08d;">If you did not request this, ignore this email. Your password stays the same.<br>© ${year} ${brand}</p>`;
 
-    const html = wrapEmail('Reset your password', body, brand, await brandTagline());
+    const html = await wrapEmail('Reset your password', body, brand, await brandTagline());
     return sendTransactionalEmail(to, `Reset your ${brand} password`, html, name, { tags: ['password-reset', 'auth'] });
 }

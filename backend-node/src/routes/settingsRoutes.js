@@ -57,6 +57,10 @@ function assertValidSettings(c) {
         if (wa && (!/^[+()\d\s-]+$/.test(wa) || !/^\d{10,15}$/.test(wa.replace(/\D/g, '')))) throw new HttpError('WhatsApp number must be 10 to 15 digits with the country code, e.g. 919876543210 (leave it empty to hide the WhatsApp button)', 400);
         assertText(contact.whatsappDisplay, 'WhatsApp display number', 50);
         assertText(contact.businessHours, 'Business hours', 255);
+        assertText(contact.address, 'Address', 500);
+        assertText(contact.phone, 'Phone number', 50);
+        const callNo = String(contact.phone ?? '').trim();
+        if (callNo && (!/^[+()\d\s-]+$/.test(callNo) || !/^\d{10,15}$/.test(callNo.replace(/\D/g, '')))) throw new HttpError('Phone number must be 10 to 15 digits, e.g. +91 98765 43210 (leave it empty to hide it)', 400);
     }
 
     const social = sectionOf(c, 'social');

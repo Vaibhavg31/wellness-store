@@ -141,6 +141,9 @@ const TABLES = [
 ];
 
 const COLUMNS = [
+    // Shop address and the number customers call (shown in the footer and on the Contact page). Empty = not shown.
+    ['site_settings', 'contact_address', 'VARCHAR(500) NOT NULL DEFAULT \'\''],
+    ['site_settings', 'contact_phone', 'VARCHAR(50) NOT NULL DEFAULT \'\''],
     // Product extras kept as one JSON value: { concerns: [slug], videos: [{ url, poster, title }], infoBanners: [{ image, alt }], clubEligible, clubPrice }
     ['products', 'extras_json', 'LONGTEXT NULL'],
     // Pack options: how many bottles/packs a variant holds (drawn as that many bottles) and its own member price.

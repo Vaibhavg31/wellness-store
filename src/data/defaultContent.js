@@ -49,7 +49,9 @@ export const DEFAULT_SITE_CONTENT = {
         whatsappNumber: WHATSAPP_NUMBER,
         whatsappDisplay: WHATSAPP_DISPLAY,
         whatsappDefaultMessage: WHATSAPP_DEFAULT_MESSAGE,
-        businessHours: 'Mon to Sat: 10:00 AM to 7:00 PM IST',
+        businessHours: '10 AM to 7 PM',
+        address: '',
+        phone: '+91 97240 20699',
     },
 
     social: {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Seo, { SITE_URL } from '@/components/seo/Seo';
-import { Clock, Mail, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 import PageHeader from '@/components/ui/PageHeader';
 import Input from '@/components/ui/Input';
@@ -13,6 +13,7 @@ import { useSiteContent } from '@/contexts/SiteContentContext';
 import { hasInstagramUrl } from '@/utils/socialLinks';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
 import { PH } from '@/constants/placeholders';
+import { addressLines, callNumber, mapsHref } from '@/utils/contactInfo';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', message: '' };
 
@@ -36,6 +37,8 @@ export default function ContactPage() {
     const { contact, social, contactPage } = content;
     const { available: whatsappOn, getWhatsAppUrl } = useWhatsApp();
     const instagramUrl = social.instagramUrl?.trim();
+    const call = callNumber(contact);
+    const addr = addressLines(contact);
 
     const [form, setForm] = useState(EMPTY_FORM);
     const [submitted, setSubmitted] = useState(false);
@@ -101,9 +104,10 @@ export default function ContactPage() {
                     </div>
 
                     <ul className="space-y-6">
-                        {whatsappOn && <ContactRow icon={Phone} label="Phone / WhatsApp" value={contact.whatsappDisplay} href={getWhatsAppUrl()} />}
-                        <ContactRow icon={Mail} label="Email" value={contact.email} href={`mailto:${contact.email}`} />
-                        <ContactRow icon={Clock} label="Hours" value={contact.businessHours} />
+                        {call && <ContactRow icon={Phone} label="Call us" value={call.display} href={call.href} />}
+                        {contact.email && <ContactRow icon={Mail} label="Email" value={contact.email} href={`mailto:${contact.email}`} />}
+                        {contact.businessHours && <ContactRow icon={Clock} label="Support timings" value={contact.businessHours} />}
+                        {addr.length > 0 && <ContactRow icon={MapPin} label="Visit us" value={addr.map((line, i) => <span key={i} className="block">{line}</span>)} href={mapsHref(contact)} />}
                     </ul>
                 </div>
             </div>

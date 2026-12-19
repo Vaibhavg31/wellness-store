@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import LegalPage from '@/components/ui/LegalPage';
+import SupportContact from '@/components/ui/SupportContact';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { deliveryRule } from '@/utils/delivery';
 
@@ -36,7 +37,7 @@ export default function ShippingPolicyPage() {
                 },
                 {
                     title: 'Need help?',
-                    body: <p>Reach us via the <Link to="/contact" className="text-primary underline">contact page</Link>{contact?.email ? <> or at <a href={`mailto:${contact.email}`} className="text-primary underline">{contact.email}</a></> : null}.</p>,
+                    body: <p>Reach us via the <Link to="/contact" className="text-primary underline">contact page</Link><SupportContact contact={contact} />.</p>,
                 },
             ]}
         />
