@@ -9,7 +9,7 @@ import { useToast } from '@/contexts/ToastContext';
 export function AdminSection({ title, description, children }) {
     return (
         <div className="bg-canvas rounded-2xl shadow-sm p-6 mb-6">
-            <h3 className="font-display text-xl text-ink mb-1">{title}</h3>
+            <h2 className="font-display text-xl text-ink mb-1">{title}</h2>
             {description && <p className="text-sm text-admin-muted mb-5">{description}</p>}
             {children}
         </div>

@@ -73,7 +73,7 @@ function Section({ section }) {
                 {rows.length === 0 ? (
                     <AdminEmptyState title="Nothing in these dates" />
                 ) : (
-                    <div className="max-h-[32rem] overflow-auto">
+                    <div className="max-h-[32rem] overflow-auto" tabIndex={0} role="region" aria-label={`${section.title}, scrollable table`}>
                         <table className="w-full text-sm">
                             <thead className="sticky top-0 z-10">
                                 <tr className="border-b border-admin-border bg-admin-surface-alt text-left">

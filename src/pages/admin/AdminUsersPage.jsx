@@ -506,7 +506,7 @@ export default function AdminUsersPage() {
                                             Joined <ArrowUpDown size={12} />
                                         </button>
                                     </th>
-                                    <th className="p-4 w-24" />
+                                    <th className="p-4 w-24"><span className="sr-only">Actions</span></th>
                                 </tr>
                             </thead>
                             <tbody>
