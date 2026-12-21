@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import Hero from '@/components/home/Hero';
 import Seo from '@/components/seo/Seo';
 import FeatureRibbon from '@/components/home/FeatureRibbon';
-import { BannerSlider, PromoBanners } from '@/components/home/BannerSection';
+import { BannerSkeleton, BannerSlider, PromoBanners } from '@/components/home/BannerSection';
 import CategoryScroller from '@/components/home/CategoryScroller';
 import TrendingNow from '@/components/home/TrendingNow';
 import MostLoved from '@/components/home/MostLoved';
@@ -66,7 +66,7 @@ function buildSections({ products, loading }) {
 
 export default function HomePage() {
     const { products, loading, error, refetch } = useProducts();
-    const { content } = useSiteContent();
+    const { content, pending } = useSiteContent();
     const sections = content.sections ?? {};
     const renderers = buildSections({ products, loading });
     const shown = Object.keys(sections).filter((key) => sections[key] !== false && renderers[key]);
@@ -75,7 +75,9 @@ export default function HomePage() {
         <>
             <Seo path="/" />
             <h1 className="sr-only">Chikit: Ayurveda and Wellness</h1>
-            {shown.map((key, i) => (
+            {/* A first visit has no saved copy of the shop's section order yet: hold the top banner's space instead of showing the built-in order and then reshuffling it. */}
+            {pending && <BannerSkeleton />}
+            {!pending && shown.map((key, i) => (
                 <div key={key} className="contents">
                     {renderers[key]()}
                     {/* Said once, near the top, when the products could not be fetched (their sections are then empty). */}

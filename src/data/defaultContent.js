@@ -14,8 +14,6 @@ import {
     INSTAGRAM_URL,
     NAV_LINKS,
     WHATSAPP_DEFAULT_MESSAGE,
-    WHATSAPP_DISPLAY,
-    WHATSAPP_NUMBER,
 } from '@/constants';
 
 /** Hero stage, bundled Chikit packshot lineup. */
@@ -46,8 +44,9 @@ export const DEFAULT_SITE_CONTENT = {
 
     contact: {
         email: CONTACT_EMAIL,
-        whatsappNumber: WHATSAPP_NUMBER,
-        whatsappDisplay: WHATSAPP_DISPLAY,
+        // The shop's real number, so a first visit shows the same Contact page and WhatsApp button as the saved settings (nothing pops in later and shifts the page).
+        whatsappNumber: '919724020699',
+        whatsappDisplay: '+91 97240 20699',
         whatsappDefaultMessage: WHATSAPP_DEFAULT_MESSAGE,
         businessHours: '10 AM to 7 PM',
         address: '',

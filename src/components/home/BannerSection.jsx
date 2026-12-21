@@ -84,6 +84,11 @@ function SlideContent({ banner, priority, phoneRatio }) {
  * (scroll-snap), auto-advances, pauses on hover/focus, and shows phone artwork on small screens when the admin
  * added it. Announcements, offers or plain brand images all work: a slide is just an image with optional text.
  */
+/** The space the top banner will take, shown before anything is known, so the page does not jump when it arrives. */
+export function BannerSkeleton() {
+    return <section className="bg-canvas" aria-busy="true" aria-label="Loading promotions"><div className={`skeleton w-full rounded-none ${savedPhoneRatio()} sm:aspect-[21/8]`} /></section>;
+}
+
 export function BannerSlider() {
     const { content } = useSiteContent();
     const { mode, autoplaySeconds, video } = content.extras.topSlider;
@@ -115,7 +120,7 @@ export function BannerSlider() {
 
     if (mode === 'video') return video.url ? <TopVideo video={video} /> : null;
     // Reserve the space while banners load, so the page below does not jump down when they arrive.
-    if (loading) return <section className="bg-canvas" aria-busy="true" aria-label="Loading promotions"><div className={`skeleton w-full rounded-none ${savedPhoneRatio()} sm:aspect-[21/8]`} /></section>;
+    if (loading) return <BannerSkeleton />;
     if (count === 0) return null;
 
     return (

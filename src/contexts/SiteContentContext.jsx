@@ -6,6 +6,7 @@ import { deepMerge } from '@/utils/deepMerge';
 const SiteContentContext = createContext({
     content: DEFAULT_SITE_CONTENT,
     loading: true,
+    pending: true,
     refetch: () => {},
 });
 
@@ -73,8 +74,8 @@ export function SiteContentProvider({ children }) {
     }, [raw]);
 
     const value = useMemo(
-        () => ({ content, loading, refetch: fetchContent }),
-        [content, loading, fetchContent],
+        () => ({ content, loading, pending: loading && raw === null, refetch: fetchContent }),
+        [content, loading, raw, fetchContent],
     );
 
     return (
