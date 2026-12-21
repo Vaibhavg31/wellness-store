@@ -47,6 +47,9 @@ function editDistance(a, b, max) {
 /** How many typos a word of this length may contain and still count as a match. */
 const typoBudget = (length) => (length >= 8 ? 2 : length >= 5 ? 1 : 0);
 
+/** A four-letter word typed with two neighbouring letters swapped ("hiar" for "hair"). Shorter words are never guessed at, so other typos do not match. */
+const swappedNeighbours = (a, b) => a.length === 4 && b.length === 4 && [...a].sort().join('') === [...b].sort().join('') && editDistance(a, b, 1) === 1;
+
 /** What is searchable about a product, split into weighted word lists (built once per product). */
 const indexCache = new WeakMap();
 function indexFor(product, categoryLabel) {
@@ -76,7 +79,7 @@ function scoreToken(token, index) {
             let score = 0;
             if (word === token) score = weight * 1.25;
             else if (!wholeWordOnly && token.length >= 2 && word.startsWith(token)) score = weight * (0.7 + 0.3 * (token.length / word.length));
-            else if (!wholeWordOnly && token.length >= 4 && editDistance(token, word, typoBudget(token.length)) <= typoBudget(token.length)) score = weight * 0.5;
+            else if (!wholeWordOnly && token.length >= 4 && (editDistance(token, word, typoBudget(token.length)) <= typoBudget(token.length) || swappedNeighbours(token, word))) score = weight * 0.5;
             if (score > best) best = score;
         }
     }

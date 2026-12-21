@@ -52,3 +52,11 @@ test('punctuation people copy in does not break it', () => {
     assert.deepEqual(find('hair, skin & nails'), ['biotin']);
     assert.deepEqual(find('"neem" (face)'), ['face']);
 });
+
+test('two neighbouring letters swapped in a four-letter word still find it, other four-letter typos do not', () => {
+    assert.deepEqual(find('hiar'), ['biotin']);
+    assert.deepEqual(find('hiar skin'), ['biotin']);
+    assert.deepEqual(find('wsah').sort(), ['body', 'face']);
+    assert.deepEqual(find('wish'), []);
+    assert.deepEqual(find('hail'), []);
+});

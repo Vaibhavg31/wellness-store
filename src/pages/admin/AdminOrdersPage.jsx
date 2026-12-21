@@ -871,13 +871,16 @@ export default function AdminOrdersPage() {
                                 return (
                                     <li key={order.id} data-row className={`relative p-4 ${selected.has(order.id) ? 'bg-primary/5' : ''}`}>
                                         <div className="flex items-start gap-3">
-                                            <input
-                                                type="checkbox"
-                                                className="mt-1 size-5 shrink-0"
-                                                checked={selected.has(order.id)}
-                                                onChange={() => toggleOne(order.id)}
-                                                aria-label={`Select order ${order.id}`}
-                                            />
+                                            {/* The tick box is 20 px; its label is a 44 px square so a thumb can hit it. */}
+                                            <label className="-my-3 -ml-3 grid size-11 shrink-0 cursor-pointer place-items-center">
+                                                <input
+                                                    type="checkbox"
+                                                    className="size-5"
+                                                    checked={selected.has(order.id)}
+                                                    onChange={() => toggleOne(order.id)}
+                                                    aria-label={`Select order ${order.id}`}
+                                                />
+                                            </label>
                                             <button type="button" onClick={() => setDetailOrder(order)} className="min-w-0 flex-1 text-left" aria-label={`Open order ${shortOrderId(order.id)} from ${order.shipping?.name || 'a customer'}`}>
                                                 <span className="flex flex-wrap items-center gap-2">
                                                     <span className="font-mono text-xs text-ink">{shortOrderId(order.id)}</span>

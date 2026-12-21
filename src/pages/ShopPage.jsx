@@ -150,6 +150,8 @@ export default function ShopPage() {
                         </div>
                     </div>
                     {error ? <div className="container-page py-8"><LoadError onRetry={refetch} /></div> : <CategoryScroller products={products} loading={loading} />}
+                    {/* A shop with nothing on sale (every product switched off) still says so, instead of showing an empty page. */}
+                    {!loading && !error && products.length === 0 && <div className="container-page py-10"><ProductGrid products={[]} emptyMessage="New products are on the way. Please check back soon." /></div>}
                 </>
             )}
 

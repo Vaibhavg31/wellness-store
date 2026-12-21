@@ -87,7 +87,7 @@ export default function AdminClubPage() {
             ]} />
 
             <AdminSection title="Club settings" description="Set one discount for the whole range here; for a single product use its own Club price on the product page, or leave it out of the club.">
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={club.enabled} onChange={(e) => setClub({ ...club, enabled: e.target.checked })} /> The club is open (member prices show, new members can join)</label>
+                <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={club.enabled} onChange={(e) => setClub({ ...club, enabled: e.target.checked })} /> The club is open (member prices show, new members can join)</label>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input label="Card name" value={club.cardName} maxLength={40} onChange={(e) => setClub({ ...club, cardName: e.target.value })} />
                     <Input label="Member discount (%)" kind="integer" type="number" min="0" max="60" value={club.discountPercent} onChange={(e) => setClub({ ...club, discountPercent: e.target.value })} />
@@ -97,7 +97,7 @@ export default function AdminClubPage() {
                     <StringListEditor items={club.benefits} onChange={(benefits) => setClub({ ...club, benefits })} placeholder="e.g. Early access to new launches" />
                 </AdminField>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={club.showPrices !== false} onChange={(e) => setClub({ ...club, showPrices: e.target.checked })} /> Show products with their usual and Club price (home page band and the Club page)</label>
+                    <label className="flex min-h-11 items-center gap-2 self-end text-sm"><input type="checkbox" className="size-4" checked={club.showPrices !== false} onChange={(e) => setClub({ ...club, showPrices: e.target.checked })} /> Show products with their usual and Club price (home page band and the Club page)</label>
                     {club.showPrices !== false && <Input label="How many products to show" kind="integer" type="number" min="3" max="12" value={club.priceCount ?? 8} onChange={(e) => setClub({ ...club, priceCount: e.target.value })} />}
                 </div>
                 {club.showPrices !== false && <p className="text-xs text-admin-muted">These are your best sellers that have a Club price, with the rupees the Club saves. No percentage is shown to shoppers.</p>}
